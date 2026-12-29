@@ -1,0 +1,128 @@
+// Real sketch, firmware and patched ESP32Drop public headers. Only startup
+// calls and the Arduino/IDF peripherals are simulated. No radio, TLS or SDK.
+#include "../../firmware/AirPaper/AirPaper.ino"
+#include "ad_pack.h"
+#include "driver/gpio.h"
+#include "driver/spi_master.h"
+#include <cassert>
+#include <cstdlib>
+#include <iostream>
+#include <iterator>
+#include <string>
+#include <thread>
+#include <vector>
+
+static std::string scenario;
+static std::atomic<int64_t> ms{0};
+static int bootStep, psram, touches, resets, refreshes, cmd;
+static int level[19], mode[19];
+static bool bus, device;
+static void *dma;
+static size_t sent;
+static int64_t refreshAt;
+
+int64_t esp_timer_get_time() { return ms.load() * 1000; }
+void delay(unsigned n) { ms += n; }
+void vTaskDelay(unsigned n) { delay(n); }
+esp_err_t awdl_begin() { ++bootStep; return scenario == "awdl" ? -1 : ESP_OK; }
+int ad_begin(const char *name, uint32_t limit) {
+    assert(bootStep == 1 && !strcmp(name, "AirPaper") && limit == airpaper::Archive::MaxArchive);
+    ++bootStep;
+    return scenario == "drop" ? -1 : 0;
+}
+
+void *heap_caps_malloc(size_t n, unsigned caps) {
+    if (caps & MALLOC_CAP_DMA) {
+        assert(!dma && n == 2880 && caps == (MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
+        if (scenario == "dma") return nullptr;
+        return dma = std::malloc(n);
+    }
+    assert(caps == (MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+    if (!psram++) assert(n == sizeof(airpaper::Storage));
+    return scenario == "ram" ? nullptr : std::malloc(n);
+}
+void heap_caps_free(void *p) { assert(p == dma); std::free(p); dma = nullptr; }
+
+int gpio_config(const gpio_config_t *cfg) {
+    ++touches;
+    for (int i = 0; i < 19; ++i) if ((cfg->pin_bit_mask >> i) & 1) mode[i] = cfg->mode;
+    return ESP_OK;
+}
+int gpio_set_level(gpio_num_t pin, int v) {
+    ++touches;
+    if (pin == 18 && v) { // Pins must be isolated before cutting power.
+        for (int i : {4,5,6,7,15,16,17}) assert(mode[i] == GPIO_MODE_INPUT);
+    }
+    if (pin == 15 && !v) ++resets;
+    level[pin] = v;
+    return ESP_OK;
+}
+int gpio_get_level(gpio_num_t pin) {
+    assert(pin == 4 && mode[4] == GPIO_MODE_INPUT);
+    return cmd != 0x12 || ms - refreshAt >= 100;
+}
+int spi_bus_initialize(int host, const spi_bus_config_t *cfg, int ch) {
+    assert(!bus && host == SPI2_HOST && ch == SPI_DMA_CH_AUTO);
+    assert(cfg->mosi_io_num == 7 && cfg->sclk_io_num == 6 && cfg->max_transfer_sz == 2880);
+    assert(!level[18] && level[17] && mode[17] == GPIO_MODE_OUTPUT && mode[18] == GPIO_MODE_OUTPUT);
+    bus = true;
+    return ESP_OK;
+}
+int spi_bus_add_device(int host, const spi_device_interface_config_t *cfg, spi_device_handle_t *out) {
+    assert(bus && host == SPI2_HOST && cfg->spics_io_num == 5 && !cfg->mode && cfg->clock_speed_hz == 2000000);
+    if (scenario == "spi") return -1;
+    device = true;
+    *out = &device;
+    return ESP_OK;
+}
+int spi_device_polling_transmit(spi_device_handle_t h, spi_transaction_t *t) {
+    assert(h == &device && device && level[17] && !level[18]);
+    if (t->length == 8) {
+        assert(t->flags == SPI_TRANS_USE_TXDATA);
+        if (!level[16]) {
+            cmd = t->tx_data[0];
+            if (cmd == 0x12) { ++refreshes; refreshAt = ms; }
+        }
+    } else {
+        assert(level[16] && !t->flags && t->tx_buffer == dma && cmd == 0x10 && t->length == 2880*8);
+        sent += t->length / 8;
+    }
+    return ESP_OK;
+}
+int spi_bus_remove_device(spi_device_handle_t h) {
+    assert(device && h == &device);
+    device = false;
+    return ESP_OK;
+}
+int spi_bus_free(int host) {
+    assert(bus && !device && host == SPI2_HOST);
+    bus = false;
+    return ESP_OK;
+}
+
+int main(int argc, char **argv) {
+    assert(argc == 2);
+    scenario = argv[1];
+    setup();
+    loop();
+    assert(!touches && !dma && psram == 1);
+    assert(bootStep == (scenario == "ram" ? 0 : scenario == "awdl" ? 1 : 2));
+    if (bootStep != 2 || scenario == "drop") { assert(!receiver); return 0; }
+
+    std::vector<uint8_t> jpeg(std::istreambuf_iterator<char>(std::cin), {});
+    AdPackFile file{"photo.jpg", jpeg.data(), uint32_t(jpeg.size()), 0};
+    std::vector<uint8_t> raw(ad_pack_bound(&file, 1));
+    assert(ad_pack_cpio(raw.data(), raw.size(), &file, 1) == raw.size());
+    assert(raw.size() < airpaper::RingSize && airpaper_open() && airpaper_feed(raw.data(), raw.size()));
+    std::thread producer([] { assert(airpaper_finish()); });
+    loop(); // Decode first; wait for the producer to commit.
+    producer.join();
+    assert(!touches && psram >= 2);
+    loop();
+    loop();
+    assert(!airpaper_open() && !bus && !device && !dma);
+    if (scenario == "dma") assert(!touches);
+    else assert(touches && level[18] && mode[18] == GPIO_MODE_OUTPUT);
+    if (scenario == "ok") assert(resets == 2 && sent == 172800 && refreshes == 1 && cmd == 7);
+    else assert(!sent && !refreshes);
+}
