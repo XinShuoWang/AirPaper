@@ -1,0 +1,1136 @@
+diff --git a/ESP32Drop/src/airdrop/core/ad_airpaper.h b/ESP32Drop/src/airdrop/core/ad_airpaper.h
+new file mode 100644
+index 0000000..b60e397
+--- /dev/null
++++ b/ESP32Drop/src/airdrop/core/ad_airpaper.h
+@@ -0,0 +1,189 @@
++#pragma once
++// AirPaper's bounded /Upload reader. One instance on the listener task. No
++// archive-sized allocations, including when HTTP uses a single huge chunk.
++#include "ad_http.h"
++#include <miniz.h>
++
++extern "C" {
++bool airpaper_open();
++bool airpaper_feed(const uint8_t *, size_t);
++bool airpaper_finish();
++void airpaper_abort();
++bool airpaper_available();   // nonblocking: also called from the AWDL frame task
++}
++
++namespace airpaper_port {
++
++struct Scratch {
++  tinfl_decompressor codec;
++  uint8_t dict[TINFL_LZ_DICT_SIZE];
++};
++
++class Upload {
++ public:
++  Upload(HttpRdr &reader, Scratch &scratch, uint32_t cap, void (*progress)(uint32_t))
++      : r(reader), work(scratch), limit(cap), touch(progress) {}
++
++  const char *receive(bool chunks, int length) {
++    if (!airpaper_open()) return "403 Forbidden";
++    chunked = chunks;
++    bool valid = chunks || length > 0;
++    if (!chunks && valid) valid = beginBlock(static_cast<uint32_t>(length));
++    if (valid && decode() && span() == 0 && !r.poisoned && airpaper_finish())
++      return "200 OK";
++    airpaper_abort();
++    return tooLarge ? "413 Content Too Large" : "400 Bad Request";
++  }
++
++ private:
++  HttpRdr &r;
++  Scratch &work;
++  const uint32_t limit;
++  void (*touch)(uint32_t);
++  uint32_t left = 0, wire = 0, out = 0;
++  bool chunked = false, started = false, tooLarge = false;
++  static constexpr uint32_t wireCap = 37u * 1024 * 1024;
++
++  bool beginBlock(uint32_t size) {
++    if (size > wireCap - wire) { tooLarge = true; return false; }
++    started = true;
++    left = size;
++    return true;
++  }
++
++  // Strict hexadecimal chunk-size lines. No extensions or trailers are used
++  // by AirDrop. Neither a pause nor the socket closing is a successful end.
++  bool nextChunk() {
++    if (started && !hr_crlf(&r)) return false;
++    uint32_t size = 0;
++    for (unsigned i = 0; i <= 8; ++i) {
++      uint8_t c;
++      if (hr_read(&r, &c, 1) != 1) return false;
++      if (c == '\r' && i != 0) {
++        if (hr_read(&r, &c, 1) != 1 || c != '\n') return false;
++        if (!size && !hr_crlf(&r)) return false;
++        return beginBlock(size);
++      }
++      if (i == 8) return false;
++      if (c >= '0' && c <= '9') size = (size << 4) + (c - '0');
++      else if ((c | 32) >= 'a' && (c | 32) <= 'f') size = (size << 4) + ((c | 32) - 'a' + 10);
++      else return false;
++    }
++    return false;
++  }
++
++  // A borrowed slice of the TLS reader, valid until the next read. A sender
++  // controls both HTTP and DvZip boundaries. Neither determines buffer size.
++  int span() {
++    if (!left && chunked) {
++      if (!nextChunk()) return -1;
++      if (!left) chunked = false;
++    }
++    if (!left) return 0;
++    int n = hr_fill(&r);
++    if (n <= 0) return -1;
++    return static_cast<uint32_t>(n) < left ? n : static_cast<int>(left);
++  }
++  const uint8_t *data() const { return r.buf + r.p; }
++  void consume(size_t n) {
++    r.p += n; r.consumed += n;
++    left -= n; wire += n;
++    if (touch) touch(wire);
++  }
++  bool read(uint8_t *dst, size_t size) {
++    while (size) {
++      int n = span();
++      if (n <= 0) return false;
++      size_t part = static_cast<size_t>(n) < size ? n : size;
++      memcpy(dst, data(), part);
++      consume(part);
++      dst += part; size -= part;
++    }
++    return true;
++  }
++  bool emit(const uint8_t *bytes, uint32_t size) {
++    if (size > limit - out) { tooLarge = true; return false; }
++    out += size;
++    return !size || airpaper_feed(bytes, size);
++  }
++  bool literal(uint32_t size, bool toEnd = false) {
++    while (toEnd || size) {
++      int n = span();
++      if (n <= 0) return toEnd && n == 0;
++      uint32_t part = !toEnd && size < static_cast<uint32_t>(n) ? size : n;
++      if (!emit(data(), part)) return false;
++      consume(part);
++      if (!toEnd) size -= part;
++    }
++    return true;
++  }
++
++  // One complete zlib record, or the DEFLATE part of one gzip member.
++  // HAS_MORE_INPUT prevents miniz from padding missing input with zeroes.
++  bool inflateStream(uint32_t remain, uint32_t *gzipCrc) {
++    tinfl_init(&work.codec);
++    memset(work.dict, 0, sizeof(work.dict));
++    size_t offset = 0;
++    const uint32_t flags = TINFL_FLAG_HAS_MORE_INPUT |
++                          (gzipCrc ? 0 : TINFL_FLAG_PARSE_ZLIB_HEADER);
++    for (;;) {
++      int n = span();
++      if (n <= 0) return false;
++      size_t used = remain < static_cast<uint32_t>(n) ? remain : n;
++      size_t produced = sizeof(work.dict) - offset;
++      auto rc = tinfl_decompress(&work.codec, data(), &used, work.dict,
++                                 work.dict + offset, &produced, flags);
++      if (rc < 0) return false;
++      consume(used); remain -= used;
++      if (!emit(work.dict + offset, produced)) return false;
++      if (gzipCrc) *gzipCrc = mz_crc32(*gzipCrc, work.dict + offset, produced);
++      offset = (offset + produced) % sizeof(work.dict);
++      if (rc == TINFL_STATUS_DONE) return gzipCrc || !remain;
++      if ((!used && !produced) || (!remain && rc == TINFL_STATUS_NEEDS_MORE_INPUT))
++        return false;
++    }
++  }
++  static uint32_t le32(const uint8_t *b) {
++    return b[0] | (uint32_t(b[1]) << 8) | (uint32_t(b[2]) << 16) | (uint32_t(b[3]) << 24);
++  }
++  bool gzip(const uint8_t *head) {
++    // Accept plain gzip and the common filename/comment fields. Reject
++    // optional header CRC/extra data explicitly. Always verify CRC and ISIZE.
++    if (head[2] != 8 || (head[3] & ~0x19)) return false;
++    uint8_t b[8];
++    if (!read(b, 6)) return false;
++    for (int flag = 8; flag <= 16; flag *= 2) {
++      if (!(head[3] & flag)) continue;
++      unsigned count = 0;
++      do { if (++count > 1024 || !read(b, 1)) return false; } while (*b);
++    }
++    uint32_t crc = 0;
++    return inflateStream(wireCap, &crc) && read(b, 8) &&
++           crc == le32(b) && out == le32(b + 4);
++  }
++  bool decode() {
++    uint8_t h[4];
++    if (!read(h, sizeof(h))) return false;
++    if (!memcmp(h, "0707", 4)) return emit(h, 4) && literal(0, true);
++    if (h[0] == 0x1f && h[1] == 0x8b) return gzip(h);
++
++    // DvZip: four-byte BE count, bit 31 distinguishes stored records.
++    for (unsigned i = 0; i < 4096; ++i) {
++      uint32_t word = (uint32_t(h[0]) << 24) | (uint32_t(h[1]) << 16) |
++                      (uint32_t(h[2]) << 8) | h[3];
++      if (word == 0) return i != 0;
++      uint32_t n = ad_dvzip_reclen(word);
++      if (!n || n > 1024u * 1024) return false;
++      uint32_t before = out;
++      if (ad_dvzip_is_flagged(word) ? !literal(n) : !inflateStream(n, nullptr))
++        return false;
++      if (out == before) return false;
++      int more = span();
++      if (more <= 0) return more == 0;
++      if (!read(h, sizeof(h))) return false;
++    }
++    return false;
++  }
++};
++
++} // namespace airpaper_port
+diff --git a/ESP32Drop/src/airdrop/core/ad_serve.h b/ESP32Drop/src/airdrop/core/ad_serve.h
+index fb937fa..f4e39de 100644
+--- a/ESP32Drop/src/airdrop/core/ad_serve.h
++++ b/ESP32Drop/src/airdrop/core/ad_serve.h
+@@ -57,6 +57,7 @@ struct HttpServe {
+   volatile uint32_t *disc_ok, *ask_ok, *desync;
+ 
+   http_hook_fn   on_ask_sent;    // fired right after the /Ask 200: UI flip etc.
++  http_pred_fn   available;      // optional admission check before 100 Continue
+   http_pred_fn   peer_waiting;   // optional: a connection is pending on the listener
+   http_upload_fn upload;         // the /Upload body pipeline (firmware: rx_upload)
+ 
+@@ -131,18 +132,29 @@ static void serve_http_run(struct HttpServe *sv) {
+     bool is_up   = (strncmp(reqline, "POST /Upload", 12) == 0);
+ 
+     int clen = 0; bool chunked = false, expect100 = false;
+-    bool hdr_ok = true;
++    bool hdr_ok = true, length_seen = false;
+     for (;;) {                                         // headers up to the blank line
+       int hl = hr_line(r, line, sizeof(line));
+       if (hl == 0) break;                              // the blank line: headers done
+       if (hl < 0) { hdr_ok = false; break; }           // timeout/EOF mid-headers: the
+                                                        // rest of the headers and the
+                                                        // body are still out there
+-      if      (strncasecmp(line, "Content-Length:", 15) == 0)  { clen = atoi(line + 15); }
++      if (strncasecmp(line, "Content-Length:", 15) == 0) {
++        const char *v = line + 15;
++        while (*v == ' ' || *v == '\t') ++v;
++        if (length_seen || *v < '0' || *v > '9') { hdr_ok = false; break; }
++        length_seen = true;
++        while (*v >= '0' && *v <= '9') {
++          if (clen > (2147483647 - (*v - '0')) / 10) { hdr_ok = false; break; }
++          clen = clen * 10 + (*v++ - '0');
++        }
++        while (*v == ' ' || *v == '\t') ++v;
++        if (!hdr_ok || *v) { hdr_ok = false; break; }
++      }
+       else if (strncasecmp(line, "Transfer-Encoding:", 18) == 0 && strstr(line, "chunked")) chunked = true;
+       else if (strncasecmp(line, "Expect:", 7) == 0 && strstr(line, "100")) expect100 = true;
+     }
+-    if (!hdr_ok || r->poisoned) {
++    if (!hdr_ok || r->poisoned || (is_up && length_seen && chunked)) {
+       SV_LOG(sv, "http_hdr_incomplete req=\"%.24s\" eof=%d to=%d -- closing", reqline,
+              r->eof, r->timed_out);
+       (*sv->desync)++;
+@@ -153,6 +165,10 @@ static void serve_http_run(struct HttpServe *sv) {
+     served++;
+     SV_LOG(sv, "req %s clen=%d chunk=%d exp100=%d", reqline, clen, chunked, expect100);
+ 
++    if (sv->available && !sv->available(sv)) {
++      http_send_response(sv, "403 Forbidden", NULL, 0, true);
++      break;
++    }
+     if (expect100) {
+       const char *c = "HTTP/1.1 100 Continue\r\n\r\n";
+       sv->write(sv, (const unsigned char *)c, (int)strlen(c));
+diff --git a/ESP32Drop/src/airdrop/port/ad_port_esp32.cpp b/ESP32Drop/src/airdrop/port/ad_port_esp32.cpp
+index e2d574f..7758ef8 100644
+--- a/ESP32Drop/src/airdrop/port/ad_port_esp32.cpp
++++ b/ESP32Drop/src/airdrop/port/ad_port_esp32.cpp
+@@ -67,15 +67,8 @@
+ #include "../core/ad_bplist.h"
+ #include "../core/ad_dvzip.h"
+ 
+-/* gunzip via the ESP32-S3 mask-ROM miniz (tinfl). This is NOT an external package: the
+- * function lives in the chip's ROM and is mapped by the vendor linker script
+- * esp32s3.rom.ld (tinfl_decompress_mem_to_mem = 0x4000084c) shipped with the core.
+- * Zero flash cost; decades-proven public-domain code baked into silicon. */
+-#define TINFL_DECOMPRESS_MEM_TO_MEM_FAILED ((size_t)(-1))
+-extern "C" size_t tinfl_decompress_mem_to_mem(void *pOut_buf, size_t out_buf_len,
+-                                              const void *pSrc_buf, size_t src_buf_len,
+-                                              int flags);
+-#define TINFL_FLAG_PARSE_ZLIB_HEADER 1   /* input is a zlib stream (78 xx ...), not raw */
++#include "../core/ad_airpaper.h"
++#include <new>
+ 
+ // M3: a TCP listener on the AirDrop port (8770). If the iPhone opens the AirDrop
+ // /Discover connection to us on ch6, lwIP completes the 3-way handshake here and
+@@ -427,6 +420,7 @@ static void ad_rx_tap(void *, const uint8_t src[6], const uint8_t *ip6, size_t i
+   if (nh == 17) {
+     uint16_t sport = (ip6[40] << 8) | ip6[41], dport = (ip6[42] << 8) | ip6[43];
+     if (dport != 5353 && sport != 5353) return;
++    if (!airpaper_available()) return;
+     const uint8_t *dns = &ip6[48];
+     int dns_avail = (int)iplen - 48;
+     int udp_dlen  = (int)((((uint16_t)ip6[44]) << 8) | ip6[45]) - 8;
+@@ -624,30 +618,9 @@ static uint32_t g_ask_ms = 0;         // when we last answered /Ask (the /Upload
+ static volatile uint32_t g_rx_touch_ms = 0;
+ static volatile bool     g_rx_active   = false;   // transfer in progress: "Receiving" UI
+ static volatile uint32_t g_rx_bytes    = 0;       // compressed bytes received so far
+-// A finished transfer is a cpio ARCHIVE, not an image. The TLS task publishes the whole
+-// decoded block and does no parsing; ad_poll() walks it on the caller's task and hands over
+-// every regular file it holds. Parsing on the consumer side is deliberate: the walk is
+-// bounds-checked code fed by a remote sender (ad_cpio.h, 35 host checks under ASan), and
+-// there is no reason to run it inside the task that is holding the TLS session open.
+-static volatile bool     g_arch_ready  = false;   // an archive awaits delivery
+-static uint8_t          *g_arch_block  = nullptr; // PSRAM block, freed after delivery
+-static const uint8_t    *g_arch_buf    = nullptr; // the cpio within the block
+-static volatile uint32_t g_arch_len    = 0;
+ static volatile uint32_t g_files_ok    = 0;
+ static volatile uint32_t g_img_err     = 0;       // undecodable/oversize transfers
+ static char              g_img_errmsg[40] = {0};
+-// Accumulation budget for bodies that are NOT decoded in flight (gzip, bare cpio,
+-// and any shape the streaming sink declines): those still hold ~compressed +
+-// ~decompressed at once, so the old cap and the old reasoning stand for them.
+-// A DvZip body no longer pays this double occupancy -- it is decoded record by
+-// record while it arrives (struct RxPump below) and its ceiling is the PSRAM free
+-// block itself, minus the residue buffer. This constant also names the ceiling a
+-// HEALTHY device must be able to offer: when streaming cannot allocate even this
+-// much, the failure is reported as the device's (507), not the file's (413).
+-/* The archive ceiling. Was a hard 6 MiB; now whatever ad_begin() was given, because the
+-   sketch is the only thing that knows how much PSRAM it wants left for itself -- see the
+-   note on ad_begin() in the header. RX_MAX_AUTO is the bound used when the caller passes 0:
+-   still 6 MiB, so behaviour is unchanged for anyone who does not care. */
+ #define RX_MAX_AUTO (6u * 1024 * 1024)
+ static uint32_t          g_rx_max      = RX_MAX_AUTO;   /* policy, set by ad_begin() */
+ static volatile uint32_t g_rx_max_eff  = 0;             /* what a transfer actually got */
+@@ -878,10 +851,17 @@ uint32_t ht_trace_peek(const uint8_t **p) { *p = g_ht_buf; return (uint32_t)g_ht
+ void     ht_trace_release(void) { g_ht_len = 0; g_ht_off = 0; g_ht_full = false; }
+ #endif  /* HTTP_TRACE */
+ 
++// Absolute limit in addition to mbedTLS's idle read timeout. This clock
++// begins on /Upload, independent of the sketch's ten-minute admission window.
++static int64_t g_upload_deadline = 0;
++
+ static int http_src_mbedtls(struct HttpRdr *r, unsigned char *buf, int len) {
+   mbedtls_ssl_context *ssl = (mbedtls_ssl_context *)r->ctx;
+   int ret;
+-  do { ret = mbedtls_ssl_read(ssl, buf, (size_t)len); }
++  do {
++    if (g_upload_deadline && esp_timer_get_time() >= g_upload_deadline) return -1;
++    ret = mbedtls_ssl_read(ssl, buf, (size_t)len);
++  }
+   while (ret == MBEDTLS_ERR_SSL_WANT_READ || ret == MBEDTLS_ERR_SSL_WANT_WRITE);
+   if (ret == MBEDTLS_ERR_SSL_TIMEOUT) return 0;
+   if (ret <= 0) return -1;
+@@ -910,570 +890,50 @@ static void set_nonblock(int fd, bool nb) {
+ }
+ 
+ // ---- /Upload receive + decode ----------------------------------------------
+-// The body is a gzip'd cpio (newc) archive: [de-chunk] -> [gunzip] -> publish the
+-// whole archive; ad_poll() walks it on the caller's task and hands over every
+-// regular file it holds. No type is privileged and none is discarded here -- the
+-// archive may carry several files and the sketch gets each one. All large buffers
+-// live in PSRAM (8MB); the TLS task never touches the display.
+-
+-// Buffered reader over the TLS session so we can de-chunk byte-accurately. It is
+-// primed with any body bytes the header read already pulled in (`pre`), then
+-// pulls the rest from mbedtls_ssl_read. (The reader itself lives in ad_http.h so
+-// Arduino's auto-prototype pass sees the type -- see the note there.)
+-// ---- streaming DvZip decode ----------------------------------------------------
+-// The record framing and the drain live in ../core/ad_dvzip.h and are host-tested
+-// there. What is here is the part that genuinely needs the platform -- miniz and
+-// PSRAM -- and the policy for when either runs out.
+-//
+-// WHY THE DECODE MOVED INTO THE SINK. The order used to be: receive the whole
+-// compressed body -> answer 200 -> decode -> maybe fail. A PSRAM exhaustion during
+-// that decode was unreportable -- the 200 was already gone -- and the
+-// consequence was visible: the badge showed the transfer dead while the Mac sat on "Sending",
+-// then reported success. Decoding record by record WHILE receiving puts every
+-// decode failure BEFORE the response, where it is a receipt failure and is answered
+-// as 507/413/400. It also stops holding the compressed and decoded copies at once,
+-// which raises the transfer ceiling from ~3.7 MB to roughly the PSRAM free block
+-// minus the residue buffer (~7.1 MB) as a side effect.
+-//
+-// The response is NOT delayed by this, and that constraint is load-bearing: a
+-// response one window late is a transfer sharingd abandons (see ad_serve.h). The
+-// per-record inflate (~131 KB grain) costs tens of ms interleaved into a
+-// multi-second receive, and the only decode left between the last byte and the
+-// response is the held-back residue -- at most one record. The whole-body decode
+-// that used to sit after the response is exactly what this design removes.
+-
+-enum { RXM_UNDECIDED = 0,   // fewer than 10 body bytes: no shape yet
+-       RXM_STREAM,          // DvZip signature seen: decode records as they complete
+-       RXM_RAW };           // anything else (gzip, bare cpio): accumulate, as always
+-
+-enum { RXF_NONE = 0,
+-       RXF_OOM,             // this device could not give the memory -> 507
+-       RXF_CAP,             // the body outgrew what this device can ever hold -> 413
+-       RXF_INFLATE };       // a record's zlib would not inflate -> 400
+-
+-struct RxPump {
+-  uint8_t  *out;            // decoded archive, PSRAM; ownership moves at handoff
+-  uint32_t  out_len, out_cap;
+-  uint32_t  in_total;       // body bytes ever appended -- sink->len is only the residue
+-  uint32_t  residue_prev;   // sink->len as this hook last left it, for the delta
+-  uint32_t  nrec, nstored;
+-  int       end;            // AdDvzipEnd of the FINAL drain; init to END_RUNNING
+-  uint8_t   mode;           // RXM_*
+-  uint8_t   fail;           // RXF_*, sticky
+-  bool      psram_limited;  // out_cap was capped by free PSRAM, not by any policy:
+-                            // turns a later CAP into 507 (device) instead of 413 (file)
+-};
+-
+-/* Decode ONE complete record into the output block. Shared by the in-flight drain
+-   and the whole-buffer fallback below, so there is exactly one decoder.
+-   NO PER-RECORD LOGGING on success: the first version of the decode logged every
+-   record, an eighteen-line burst into an eight-slot ring, and the lines it evicted
+-   were the summary and the cut report -- the two it existed to produce. */
+-static bool rx_pump_emit(void *vp, const struct AdDvzipRec *rec, const uint8_t *payload) {
+-  struct RxPump *p = (struct RxPump *)vp;
+-  uint32_t room = p->out_cap - p->out_len;
+-  if (rec->stored) {
+-    /* A STORED RECORD IS A COPY, NOT A DECOMPRESSION. macOS switches to these once
+-       deflate stops paying on an already-compressed image -- measured, 6 of the 18
+-       records in a 2.35 MB photo. Feeding one to the inflater is what used to cut the
+-       stream and deliver half an archive. */
+-    if (rec->len > room) {
+-      p->fail = RXF_CAP;
+-      AD_LOG("DVZIP-CAP: stored record %lu wants %lu B, %lu B room\n",
+-             (unsigned long)(p->nrec + 1), (unsigned long)rec->len, (unsigned long)room);
+-      return false;
+-    }
+-    memcpy(p->out + p->out_len, payload, rec->len);
+-    p->out_len += rec->len; p->nrec++; p->nstored++;
+-    return true;
+-  }
+-  size_t got = tinfl_decompress_mem_to_mem(p->out + p->out_len, room,
+-                                           payload, rec->len, TINFL_FLAG_PARSE_ZLIB_HEADER);
+-  if (got == TINFL_DECOMPRESS_MEM_TO_MEM_FAILED) {
+-    /* mem_to_mem reports one bit: failed. WHICH failure decides the HTTP status --
+-       out of room is this device's problem, a broken zlib stream is the sender's --
+-       so split them by room: the measured record grain is 128 KiB uncompressed, and
+-       a conforming record given two grains of room cannot have run out of space. */
+-    p->fail = (room < 2u * AD_DVZIP_GRAIN) ? RXF_CAP : RXF_INFLATE;
+-    AD_LOG("DVZIP-REC: record %lu (%lu B zlib) failed with %lu B room -> %s\n",
+-           (unsigned long)(p->nrec + 1), (unsigned long)rec->len, (unsigned long)room,
+-           p->fail == RXF_CAP ? "cap" : "inflate");
+-    return false;
+-  }
+-  p->out_len += (uint32_t)got; p->nrec++;
+-  return true;
+-}
+-
+-/* Adopt streaming only on the DvZip wire signature: a plausible first record length
+-   and a zlib header at offset 4 (or bit 31 -- a stored first record, never yet seen
+-   first but legal). gzip's 1f 8b and cpio's "07070" both read as absurd record
+-   lengths and fall to RXM_RAW, where the sink accumulates exactly as it always has.
+-   A genuine DvZip body that fails this test (first record over the sane cap) also
+-   falls to RAW and is STILL decoded -- once, at the end, through the same pump -- so
+-   the streaming test gates only WHEN decoding happens, never WHETHER. */
+-#define RX_REC_SANE (1u * 1024 * 1024)   /* largest measured compressed payload: 131,118 B */
+-static int rx_body_shape(const uint8_t *b, uint32_t n) {
+-  if (n < 10) return RXM_UNDECIDED;                    /* same floor as ad_dvzip_looks_like */
+-  uint32_t hdr = ((uint32_t)b[0] << 24) | ((uint32_t)b[1] << 16) |
+-                 ((uint32_t)b[2] << 8) | (uint32_t)b[3];
+-  uint32_t rl = ad_dvzip_reclen(hdr);
+-  if (rl == 0 || rl > RX_REC_SANE) return RXM_RAW;
+-  if (ad_dvzip_is_flagged(hdr)) return RXM_STREAM;
+-  if (b[4] != 0x78 || ((((uint32_t)b[4] << 8) | b[5]) % 31) != 0) return RXM_RAW;
+-  return RXM_STREAM;
+-}
+-
+-/* The output block, allocated ONCE, all-or-nothing, the moment streaming is adopted.
+- *
+- * Upfront rather than grown, because growth is what failed before: a doubling realloc
+- * of a multi-MB block needs old and new at once when it cannot extend in place, and
+- * 4 MiB + 7 MiB does not fit in an 8 MiB part -- the same arithmetic that killed the
+- * 2,352,506-byte transfer this redesign started from. One allocation also moves the
+- * OOM to record one, where it is answered as 507 before megabytes have flown, instead
+- * of at second 70 of a 71-second transfer. The slack is given back by a shrinking
+- * realloc at the end, the move the receive path already used.
+- *
+- * RX_OUT_HEADROOM is what the transfer itself may still need beside the output: the
+- * residue buffer is already allocated when this runs, so this covers only incidental
+- * PSRAM use during the transfer. Ceiling arithmetic, measured base: 7,864,308 B
+- * largest free block - 320 KiB residue - this headroom ~= 7.1 MB of decoded archive. */
+-static const uint32_t RX_OUT_HEADROOM = 384u * 1024;
+-
+-static bool rx_pump_open(struct RxPump *p) {
+-  /* TAKE WHAT THE SKETCH ALLOWED, NOT WHAT PSRAM HAPPENS TO HAVE.
+-     This used to ask for largest_free_block - headroom, i.e. nearly all of PSRAM, for the
+-     length of every transfer. That is right for a badge that does nothing else and wrong
+-     for a sketch with its own buffers -- and the failure it produces is the sketch's
+-     allocation returning NULL, which is a worse place for it to land than here. So the
+-     ceiling is g_rx_max, and PSRAM only lowers it. */
+-  uint32_t largest = heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM);
+-  uint32_t avail = (largest > RX_OUT_HEADROOM) ? largest - RX_OUT_HEADROOM : 0;
+-  uint32_t want = (g_rx_max < avail) ? g_rx_max : avail;
+-  p->psram_limited = avail < g_rx_max;
+-  g_rx_max_eff = want;
+-  p->out = want ? (uint8_t *)heap_caps_malloc(want, MALLOC_CAP_SPIRAM) : nullptr;
+-  if (!p->out) {
+-    AD_LOG("RX-OOM: decode block of %lu B refused, %lu free / %lu largest in PSRAM\n",
+-           (unsigned long)want,
+-           (unsigned long)heap_caps_get_free_size(MALLOC_CAP_SPIRAM),
+-           (unsigned long)heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM));
+-    p->fail = RXF_OOM;
+-    return false;
+-  }
+-  p->out_cap = want;
+-  AD_LOG("RX-STREAM: DvZip signature, decode-while-receive, %lu B ceiling%s\n",
+-         (unsigned long)want, p->psram_limited ? " (PSRAM-limited)" : "");
+-  return true;
+-}
+-
+-// PSRAM-backed sink for ad_http.h's chunked receiver.
+-/* Publishes progress as it happens. Called after every append, so the counter on the badge
+-   moves during a transfer instead of jumping from 0 to the total at the end. */
+-/* Set when a grow failed for want of memory, cleared at the start of each upload. It is
+-   the difference between 507 and 413 to the sender, and between "buy a smaller phone" and
+-   "this file is over the limit" to the user. */
+-static bool g_rx_grow_failed = false;
+-
+-/* Called after every successful append; in RXM_STREAM it is also the decoder (the
+-   consuming-hook contract in ad_http.h). g_rx_bytes publishes TOTAL body bytes,
+-   which sink->len no longer is once records are being consumed out of it. */
+-static void rx_sink_progress(struct HttpSink *sk) {
+-  struct RxPump *p = (struct RxPump *)sk->ctx;
+-  p->in_total += sk->len - p->residue_prev;
+-  g_rx_bytes = p->in_total;
++static void rx_progress(uint32_t wire) {
++  g_rx_bytes = wire;
+   g_rx_touch_ms = (uint32_t)(esp_timer_get_time() / 1000);
+-  if (p->mode == RXM_UNDECIDED && !p->fail) {
+-    p->mode = (uint8_t)rx_body_shape(sk->buf, sk->len);
+-    if (p->mode == RXM_STREAM && !rx_pump_open(p)) p->mode = RXM_RAW;  /* fail=RXF_OOM set */
+-  }
+-  if (p->mode == RXM_STREAM && !p->fail) {
+-    /* EVERY BUFFER HERE IS FED BY A REMOTE STRANGER'S DEVICE. The output block bounds
+-       decoded bytes, but once records are consumed the accumulate cap (sink->max) never
+-       sees them, so INPUT needs its own bound or a stream of records decoding to nothing
+-       keeps this sink receiving for ever. Output tracks input to +0.09% measured, so
+-       input a megabyte past the output ceiling is not a photo. */
+-    if (p->in_total > p->out_cap + (1u << 20)) {
+-      p->fail = RXF_CAP;
+-      AD_LOG("RX-CAP: %lu B in vs %lu B out ceiling -- input bound tripped\n",
+-             (unsigned long)p->in_total, (unsigned long)p->out_cap);
+-    }
+-  }
+-  if (p->mode == RXM_STREAM && !p->fail) {
+-    int end = AD_DVZIP_END_RUNNING;
+-    uint32_t consumed = ad_dvzip_drain(sk->buf, sk->len, false, rx_pump_emit, p, &end);
+-    if (consumed) {
+-      memmove(sk->buf, sk->buf + consumed, sk->len - consumed);
+-      sk->len -= consumed;
+-    }
+-  }
+-  if (p->fail) {
+-    /* Stop the receive at the next chunk header rather than draining megabytes we can
+-       no longer store: max=0 turns any further chunk into HTTP_RECV_OVERFLOW, and
+-       rx_upload translates the reason into a status BEFORE the response -- which is
+-       the entire point of decoding in flight. */
+-    sk->max = 0;
+-    if (p->fail == RXF_OOM || (p->fail == RXF_CAP && p->psram_limited))
+-      g_rx_grow_failed = true;                          /* -> 507, not 413 */
+-  }
+-  p->residue_prev = sk->len;
+-}
+-
+-static bool rx_sink_grow(struct HttpSink *sk, uint32_t need) {
+-  uint32_t nc = sk->cap ? sk->cap : (512u * 1024);
+-  while (nc < need) nc <<= 1;
+-  uint8_t *np = (uint8_t *)heap_caps_realloc(sk->buf, nc, MALLOC_CAP_SPIRAM);
+-  if (!np) {
+-    /* SAY WHICH FAILURE THIS IS. A failed grow returns false, http_recv_chunked turns that
+-       into HTTP_RECV_OVERFLOW, and the caller reports "file too large" -- which names a
+-       policy limit when what actually happened is that PSRAM ran out. The two want
+-       opposite responses from a user, and they used to be indistinguishable in the log.
+-       This changes no behaviour; it only stops the log from misdiagnosing. */
+-    g_rx_grow_failed = true;
+-    AD_LOG("RX-OOM: grow %lu -> %lu B failed (need %lu), %lu free / %lu largest in PSRAM\n",
+-           (unsigned long)sk->cap, (unsigned long)nc, (unsigned long)need,
+-           (unsigned long)heap_caps_get_free_size(MALLOC_CAP_SPIRAM),
+-           (unsigned long)heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM));
+-    return false;
+-  }
+-  sk->buf = np; sk->cap = nc; return true;
+ }
+ 
+-// Receive the /Upload body, decoding a DvZip stream WHILE it arrives, so the
+-// outcome is known BEFORE the response is written -- receive+decode, judge, answer.
+-// Called on the TLS task, reading through the connection's persistent reader `r`.
+-// Sets g_upload_ok / g_img_* on success, g_img_err on failure.
+ static void rx_upload(struct HttpRdr *r, bool chunked, int clen) {
+-  mbedtls_ssl_context *ssl = (mbedtls_ssl_context *)r->ctx;
+-  g_rx_active = true; g_rx_bytes = 0;
+-  g_rx_touch_ms = (uint32_t)(esp_timer_get_time() / 1000);
+-  g_rx_grow_failed = false;
+-  uint32_t err0 = g_img_err;
+-
+-  struct RxPump pump;
+-  memset(&pump, 0, sizeof(pump));
+-  pump.end = AD_DVZIP_END_RUNNING;   /* zero is END_RECORD, which claims certainty */
+-#ifdef AIRDROP_BODY_KEEP
+-  pump.mode = RXM_RAW;               /* the probe build keeps the RAW body: decoding
+-                                        in flight would destroy the evidence it exists
+-                                        to capture */
+-#endif
+-
+-  /* The receive buffer. Under streaming it holds only the RESIDUE -- one held-back
+-     record plus one arriving one, worst legit case 131,122 + ~131,126 B at the
+-     measured grain -- so 320 KiB never has to grow. A RAW body (gzip, bare cpio)
+-     accumulates whole and grows on demand exactly as before. */
+-  uint32_t cap = 320u * 1024, len = 0;
+-  uint32_t body_total = 0;
+-  uint8_t *gz = (uint8_t *)heap_caps_malloc(cap, MALLOC_CAP_SPIRAM);
+-  bool overflow = false, clean_end = false;
+-  if (!gz) { strlcpy(g_img_errmsg, "out of PSRAM", sizeof(g_img_errmsg)); g_img_err++; goto done_norsp; }
+-
+-  // The de-chunker, the DvZip completion probe and the poisoning rules all live in
+-  // ad_http.h, compiled unchanged into tools/test-http.sh. There is exactly one
+-  // implementation: a second copy here is how a latent bug survived being flashed
+-  // (the settle branch used to append a chunk without re-judging completeness, so a
+-  // DvZip end record arriving right after a boundary probe was consumed and ignored;
+-  // the host tests found it).
+-  if (chunked) {
+-    struct HttpSink sk;
+-    memset(&sk, 0, sizeof(sk));
+-    sk.buf = gz; sk.cap = cap; sk.len = 0; sk.max = g_rx_max; sk.grow = rx_sink_grow;
+-    sk.progress = rx_sink_progress;
+-    sk.ctx = &pump;                    /* the progress hook decodes through this */
+-    // 10s while the body is flowing; 3000ms of silence to accept a boundary-aligned
+-    // DvZip stream. 3000ms because measured stalls on this link are 3004ms and
+-    // 4104ms and a shorter settle would answer 200 OK on a truncated body whose
+-    // DvZip prefix still decompresses -- a corrupt image reported as a success.
+-    int rc = http_recv_chunked(r, &sk, 10000, 3000, http_set_timeout);
+-    gz = sk.buf; cap = sk.cap; len = sk.len;   /* len: whole body (RAW) or residue (STREAM) */
+-    body_total = (pump.mode == RXM_STREAM) ? pump.in_total : len;
+-    g_rx_bytes = body_total;
+-    switch (rc) {
+-      case HTTP_RECV_OK_END_RECORD: clean_end = true;
+-        AD_LOG("UPLOAD: complete via DvZip end record\n"); break;
+-      case HTTP_RECV_OK_LAST_CHUNK: clean_end = true;
+-        AD_LOG("UPLOAD: complete via HTTP last-chunk\n"); break;
+-      case HTTP_RECV_OK_SILENCE:    clean_end = true;
+-        AD_LOG("UPLOAD: complete via boundary + 3s silence\n"); break;
+-      case HTTP_RECV_OVERFLOW:      overflow = true; break;
+-      default:
+-        /* The reason was thrown away here, which is why two identical 2,352,506-byte
+-           failures could not be told apart. rc IS the reason. */
+-        AD_LOG("UPLOAD-STOP: rc=%d after %lu bytes\n", rc, (unsigned long)body_total);
+-        break;
+-    }
+-    EV("upload_recv rc=%d total=%lu residue=%lu decoded=%lu poisoned=%d eof=%d",
+-       rc, (unsigned long)body_total, (unsigned long)len,
+-       (unsigned long)pump.out_len, r->poisoned, r->eof);
+-  } else if (clen > 0) {
+-    if ((uint32_t)clen > g_rx_max) overflow = true;
+-    else {
+-      if ((uint32_t)clen > cap) {
+-        uint8_t *np = (uint8_t *)heap_caps_realloc(gz, clen, MALLOC_CAP_SPIRAM);
+-        if (np) { gz = np; cap = clen; } else overflow = true;
+-      }
+-      if (!overflow) { len = hr_read(r, gz, clen); body_total = len; g_rx_bytes = len; clean_end = (len == (uint32_t)clen); }
+-    }
+-  }
+-
+-  /* STREAMED BODIES FINISH DECODING HERE, BEFORE THE RESPONSE. The residue is at
+-     most one held-back record (plus the end record's four bytes), so this is one
+-     tinfl call against the ~1s window sharingd allows a response -- not the
+-     whole-body decode that used to sit, unreportable, after the 200. */
+-  if (pump.mode == RXM_STREAM && !pump.fail && len) {
+-    int dend = AD_DVZIP_END_RUNNING;
+-    (void)ad_dvzip_drain(gz, len, true, rx_pump_emit, &pump, &dend);
+-    pump.end = dend;
+-  }
+-  /* A pump failure IS a receipt failure: fold it into the same ladder. (The 507/413
+-     split repeats here because the final drain runs outside the progress hook.) */
+-  if (pump.fail == RXF_OOM || pump.fail == RXF_CAP) {
+-    overflow = true;
+-    if (pump.fail == RXF_OOM || pump.psram_limited) g_rx_grow_failed = true;
+-  }
+-
+-  {  /* TELL THE SENDER WHETHER WE ACTUALLY GOT IT.
+-      *
+-      * This used to answer 200 unconditionally, on the rule that "success is about
+-      * receipt, not decode". The rule is right and the code did not implement it: an
+-      * overflow IS a receipt failure, and we were reporting it as receipt success. The
+-      * consequence was visible: the badge said the transfer had failed while the Mac sat on
+-      * "Sending" indefinitely, because the only thing we ever told it was 200.
+-      *
+-      * Decoding in flight moves the rest of the outcomes to this side of the response,
+-      * and each names itself. 507 and 413 are different facts -- one is this device
+-      * being out of memory right now, the other is a file this device can never take --
+-      * and a user can act on the difference. A record whose zlib will not inflate is
+-      * 400: with TLS below us those bytes are the bytes the sender produced, and a 200
+-      * for an archive we provably cannot reconstruct is the exact lie this redesign
+-      * exists to remove. Only failures discovered after this write -- the cpio walk,
+-      * the sketch's handler -- still answer 200, because receipt truly did succeed. */
+-    const char *status = "200 OK";
+-    /* INFLATE is judged first: aborting a receive mid-body (the sink's max=0 clamp)
+-       surfaces as OVERFLOW too, and the record that would not inflate is the truer
+-       fact than the abort it caused. */
+-    if (pump.fail == RXF_INFLATE)          status = "400 Bad Request";
+-    else if (overflow)                     status = g_rx_grow_failed ? "507 Insufficient Storage"
+-                                                                     : "413 Content Too Large";
+-    else if (body_total < 6)               status = "400 Bad Request";
+-    char h[128];
+-    int hl = snprintf(h, sizeof(h),
+-                      "HTTP/1.1 %s\r\nContent-Length: 0\r\nConnection: close\r\n\r\n", status);
+-    ssl_write_all(ssl, (const unsigned char *)h, hl);
+-    if (status[0] != '2') {
+-      /* DO NOT CLOSE ON TOP OF THE STATUS WE JUST WROTE.
+-       *
+-       * Writing a non-2xx and returning immediately closes the connection with megabytes
+-       * of body still unread, and in lwIP a close with unread data is tcp_abort -- a RST.
+-       * A RST discards our OWN unsent send queue, and on a link with a 6.25% duty cycle
+-       * the status is still sitting in that queue waiting for a 65 ms window. So the
+-       * failure report we just composed would be destroyed by the close that follows it,
+-       * and the sender would see the same silence as before. This tree already knows the
+-       * mechanism: it is written out at ad_serve.h as RFC 2525 2.17, and it is why the
+-       * /Ask drain exists.
+-       *
+-       * BEST-EFFORT, and honestly so. Bounded at 3 s, which is enough to carry the status
+-       * out through two windows and to avoid the immediate RST. It is NOT enough to
+-       * guarantee the sender reads it: today's /Ask measurement showed sharingd posts its
+-       * receive only once its whole send is queued, so with more than its 131,072-byte
+-       * send buffer still unsent it may never look. Draining that much could take minutes
+-       * at the 27 KB/s this link gives, which is not a trade worth making blind.
+-       * UPLOAD-REPLY-DRAIN is logged so a field observation can settle whether the Mac
+-       * actually shows the failure; until it does, this is a fix for one known destroyer
+-       * of the message, not a proof the message arrives. */
+-      unsigned char scrap[512]; uint32_t t0 = (uint32_t)(esp_timer_get_time() / 1000);
+-      uint32_t binned = 0; uint32_t now;
+-      http_set_timeout(r, 300);
+-      while (!r->eof && ((now = (uint32_t)(esp_timer_get_time() / 1000)) - t0) < 3000) {
+-        int g = hr_read(r, scrap, sizeof(scrap));
+-        if (g > 0) binned += (uint32_t)g;
+-      }
+-      AD_LOG("UPLOAD-REPLY: %s; drained %lu B in %lu ms before closing\n", status,
+-             (unsigned long)binned,
+-             (unsigned long)((uint32_t)(esp_timer_get_time() / 1000) - t0));
+-    }
+-  }
+-  AD_LOG("UPLOAD: received %lu bytes (chunk=%d ovf=%d complete=%d)\n",
+-                (unsigned long)body_total, chunked, overflow, clean_end);
+-  if (pump.fail == RXF_INFLATE) {          /* before overflow, same order as the status */
+-    snprintf(g_img_errmsg, sizeof(g_img_errmsg), "record %lu would not inflate",
+-             (unsigned long)(pump.nrec + 1));
+-    g_img_err++; goto done;
+-  }
+-  if (overflow) {
+-    strlcpy(g_img_errmsg, g_rx_grow_failed ? "out of PSRAM" : "file too large",
+-            sizeof(g_img_errmsg));
+-    g_img_err++; goto done;
++  using namespace airpaper_port;
++  g_rx_active = true;
++  rx_progress(0);
++  g_rx_max_eff = g_rx_max;
++  g_upload_deadline = esp_timer_get_time() + 1800LL * 1000000;
++  const char *status = "507 Insufficient Storage";
++  void *storage = heap_caps_malloc(sizeof(Scratch), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
++  if (storage) {
++    Scratch *work = new (storage) Scratch;
++    Upload upload(*r, *work, g_rx_max, rx_progress);
++    status = upload.receive(chunked, clen);
++    work->~Scratch();
++    heap_caps_free(storage);
+   }
+-  if (body_total < 6) { strlcpy(g_img_errmsg, "empty body", sizeof(g_img_errmsg)); g_img_err++; goto done; }
+-
+-  if (pump.mode != RXM_STREAM) {
+-    // dump the body head so the format is unambiguous next run (1f8b=gzip, 070707=odc
+-    // cpio, else=unknown/DvZip). Streamed bodies consumed their head long ago; their
+-    // shape is already on the RX-STREAM line.
+-    char hx[3 * 32 + 1] = {0}; int hn = (len < 32) ? (int)len : 32;
+-    for (int i = 0; i < hn; i++) sprintf(hx + i * 3, "%02x ", gz[i]);
+-    AD_LOG("UPLOAD: body head (%lu bytes): %s\n", (unsigned long)len, hx);
+-  }
+-
+-#ifdef AIRDROP_BODY_KEEP
+-  /* THE PROBE BUILD KEEPS THE BODY INSTEAD OF PARSING IT.
+-   *
+-   * Every question we have asked about this stream so far -- is the top bit of a record
+-   * length a flag, is the payload stored or deflated, does the record grain stay 128 KiB --
+-   * has cost one physical AirDrop of a 2.4 MB photo and about 71 s of a person's time, and has
+-   * answered exactly one hypothesis. That trade is bad and it does not have to be made:
+-   * the bytes themselves answer every hypothesis, including the ones nobody has thought of
+-   * yet, and they answer them offline, for ever.
+-   *
+-   * So this build does not inflate. It hands the raw body to the sketch, which writes it
+-   * out and lets tools/decode-body.py reconstruct it to a file. One AirDrop, then the
+-   * question moves to a host test where it belongs.
+-   *
+-   * Skipping the inflate is not laziness -- it is what makes the peak safe. Parsing would
+-   * hold the 2.35 MB body and a 2.65 MB output buffer at once; this holds only the body. */
+-  if (!g_body_ready) {
+-    g_body_len = len; g_body_block = gz; gz = nullptr;
+-    g_body_ready = true;                                       // release flag: set LAST
+-    AD_LOG("BODY-KEEP: %lu bytes held for dump\n", (unsigned long)g_body_len);
+-  } else {
+-    AD_LOG("BODY-KEEP: previous body not yet dumped, discarding %lu bytes\n",
+-           (unsigned long)len);
+-  }
+-  goto done;
+-#endif
+-
+-  {
+-    const uint8_t *cpio = nullptr; uint32_t cpio_len = 0; uint8_t *outbuf = nullptr;
+-    if (pump.mode == RXM_STREAM) {
+-      // Decoded already, during receipt -- the outcome the response above was built
+-      // from. All that is left is to give back the slack: the output block was
+-      // allocated at the ceiling, and a shrinking realloc to the real size frees the
+-      // tail in place.
+-      heap_caps_free(gz); gz = nullptr;                      // the residue served its purpose
+-      if (pump.out_len) {
+-        uint8_t *shr = (uint8_t *)heap_caps_realloc(pump.out, pump.out_len, MALLOC_CAP_SPIRAM);
+-        if (shr) pump.out = shr;
+-      }
+-      outbuf = pump.out; pump.out = nullptr;                 // ownership moves to the handoff
+-      cpio = outbuf; cpio_len = pump.out_len;
+-      AD_LOG("DVZIP: %lu records (%lu stored), %lu in -> %lu out, end=%s\n",
+-             (unsigned long)pump.nrec, (unsigned long)pump.nstored,
+-             (unsigned long)body_total, (unsigned long)cpio_len,
+-             ad_dvzip_end_name(pump.end));
+-      /* A WALK THAT STOPPED IS NOT A WALK THAT FINISHED. The whole files inside a
+-         short archive are still real files, so they are still delivered -- but the
+-         archive is not called complete. */
+-      if (!ad_dvzip_end_ok(pump.end)) {
+-        snprintf(g_img_errmsg, sizeof(g_img_errmsg), "dvzip %s at %lu of %lu",
+-                 ad_dvzip_end_name(pump.end), (unsigned long)cpio_len,
+-                 (unsigned long)body_total);
+-        g_img_err++;
+-      }
+-    } else if (gz[0] == 0x1f && gz[1] == 0x8b && gz[2] == 0x08) {   // gzip -> gunzip
+-      uint32_t off = 10; uint8_t flg = gz[3];
+-      if (flg & 0x04) { if (off + 2 <= len) { off += 2 + (gz[off] | (gz[off + 1] << 8)); } }  // FEXTRA
+-      if (flg & 0x08) { while (off < len && gz[off]) off++; off++; }                          // FNAME
+-      if (flg & 0x10) { while (off < len && gz[off]) off++; off++; }                          // FCOMMENT
+-      if (flg & 0x02) { off += 2; }                                                           // FHCRC
+-      uint32_t isize = (len >= 4) ? (gz[len - 4] | (gz[len - 3] << 8) |
+-                                     (gz[len - 2] << 16) | ((uint32_t)gz[len - 1] << 24)) : 0;
+-      if (off + 8 > len || isize == 0 || isize > g_rx_max) {
+-        strlcpy(g_img_errmsg, "bad gzip", sizeof(g_img_errmsg)); g_img_err++; goto done;
+-      }
+-      outbuf = (uint8_t *)heap_caps_malloc(isize, MALLOC_CAP_SPIRAM);
+-      if (!outbuf) { strlcpy(g_img_errmsg, "out of PSRAM", sizeof(g_img_errmsg)); g_img_err++; goto done; }
+-      size_t out = tinfl_decompress_mem_to_mem(outbuf, isize, gz + off, len - off, 0);
+-      if (out == TINFL_DECOMPRESS_MEM_TO_MEM_FAILED) {
+-        heap_caps_free(outbuf);
+-        strlcpy(g_img_errmsg, "inflate failed", sizeof(g_img_errmsg)); g_img_err++; goto done;
+-      }
+-      cpio = outbuf; cpio_len = out;
+-      heap_caps_free(gz); gz = nullptr;                        // free compressed ASAP
+-    } else if (memcmp(gz, "07070", 5) == 0) {                  // already-raw cpio (odc/newc)
+-      cpio = gz; cpio_len = len;
+-    } else {
+-      // A DvZip body that was NOT streamed: the probe build (BODY_KEEP forces RAW), a
+-      // non-chunked body (the progress hook never ran), or a first record the streaming
+-      // signature declined. Decoded here, once, through the SAME pump -- one decoder,
+-      // whichever moment it runs at. This is the one decode still on the wrong side of
+-      // the response; every shape a current macOS/iOS sender actually produces takes
+-      // the streamed path above.
+-      bool dvzip = ad_dvzip_looks_like(gz, len);
+-      /* GIVE THE SLACK BACK FIRST. The receive buffer grows by DOUBLING, so the body
+-         may sit in a block nearly twice its size while the pump below is about to ask
+-         for the output ceiling out of an 8 MiB part. Shrinking to the actual length
+-         costs one realloc that almost always stays in place. */
+-      { uint8_t *shr = (uint8_t *)heap_caps_realloc(gz, len ? len : 1, MALLOC_CAP_SPIRAM);
+-        if (shr) gz = shr; }
+-      if (dvzip && rx_pump_open(&pump)) {
+-        int dvend = AD_DVZIP_END_RUNNING;
+-        (void)ad_dvzip_drain(gz, len, true, rx_pump_emit, &pump, &dvend);
+-        pump.end = dvend;
+-        heap_caps_free(gz); gz = nullptr;
+-        if (pump.fail) {
+-          heap_caps_free(pump.out); pump.out = nullptr;
+-          strlcpy(g_img_errmsg, pump.fail == RXF_INFLATE ? "dvzip inflate failed"
+-                              : pump.fail == RXF_OOM     ? "out of PSRAM"
+-                                                         : "file too large",
+-                  sizeof(g_img_errmsg));
+-          g_img_err++; goto done;
+-        }
+-        if (pump.out_len) {
+-          uint8_t *shr2 = (uint8_t *)heap_caps_realloc(pump.out, pump.out_len, MALLOC_CAP_SPIRAM);
+-          if (shr2) pump.out = shr2;
+-        }
+-        outbuf = pump.out; pump.out = nullptr;
+-        cpio = outbuf; cpio_len = pump.out_len;
+-        AD_LOG("DVZIP: %lu records (%lu stored), %lu in -> %lu out, end=%s (post-hoc)\n",
+-               (unsigned long)pump.nrec, (unsigned long)pump.nstored, (unsigned long)len,
+-               (unsigned long)cpio_len, ad_dvzip_end_name(pump.end));
+-        /* A WALK THAT STOPPED IS NOT A WALK THAT FINISHED.
+-           This used to return the buffer and say nothing: 1,310,889 bytes of a ~2,354,000
+-           byte archive reached the caller labelled good, and the only reason anyone found
+-           out was that a cpio walker two layers away happened to notice. The whole files
+-           inside a short archive are still real files, so they are still delivered -- but
+-           the archive is not called complete. */
+-        if (!ad_dvzip_end_ok(pump.end)) {
+-          snprintf(g_img_errmsg, sizeof(g_img_errmsg), "dvzip %s at %lu of %lu",
+-                   ad_dvzip_end_name(pump.end), (unsigned long)cpio_len, (unsigned long)len);
+-          g_img_err++;
+-        }
+-      } else {
+-        strlcpy(g_img_errmsg, dvzip ? "out of PSRAM" : "not a cpio/gzip", sizeof(g_img_errmsg));
+-        g_img_err++; goto done;
+-      }
+-    }
++  g_upload_deadline = 0;
++  g_rx_active = false;
+ 
+-    { // dump the reconstructed cpio head so we can see the format/first entry
+-      char hx[3 * 48 + 1] = {0}; int hn = (cpio_len < 48) ? (int)cpio_len : 48;
+-      for (int i = 0; i < hn; i++) sprintf(hx + i * 3, "%02x ", cpio[i]);
+-      AD_LOG("CPIO: %lu bytes head: %s\n", (unsigned long)cpio_len, hx);
+-    }
+-    if (g_arch_ready) {
+-      // A previous archive is still waiting to be handed over. Dropping the new one is
+-      // right -- the alternative is freeing a block the consumer may be inside.
+-      if (outbuf) heap_caps_free(outbuf); else if (gz) { heap_caps_free(gz); gz = nullptr; }
+-      g_img_err++;
+-      strlcpy(g_img_errmsg, "previous not collected", sizeof(g_img_errmsg));
+-    } else {
+-      g_arch_block = outbuf ? outbuf : gz;
+-      gz = nullptr; outbuf = nullptr;                          // ownership transferred
+-      g_arch_buf = cpio; g_arch_len = cpio_len;
+-      g_upload_ok++;
+-      g_arch_ready = true;                                     // release flag: set LAST
+-      AD_LOG("UPLOAD-OK! %lu bytes of cpio -> handler\n", (unsigned long)cpio_len);
+-    }
++  // Finish is reached only after the HTTP envelope and archive have ended.
++  // Dithering and display I/O happen on the application task, off this path.
++  char response[128];
++  int n = snprintf(response, sizeof(response),
++                   "HTTP/1.1 %s\r\nContent-Length: 0\r\nConnection: close\r\n\r\n", status);
++  ssl_write_all((mbedtls_ssl_context *)r->ctx, (const unsigned char *)response, n);
++  AD_LOG("AirPaper: %s, %lu wire bytes\n", status, (unsigned long)g_rx_bytes);
++  if (status[0] == '2') {
++    ++g_files_ok;
++    ++g_upload_ok;
++    return;
+   }
+-
+-done:
+-  if (gz) heap_caps_free(gz);
+-  if (pump.out) heap_caps_free(pump.out);   // a decode block that never reached handoff
+-  if (g_img_err != err0) AD_LOG("UPLOAD-ERR: %s\n", g_img_errmsg);   // was silent before
+-  g_rx_active = false;
+-  return;
+-done_norsp:
+-  g_rx_active = false;
++  ++g_img_err;
++  strlcpy(g_img_errmsg, status, sizeof(g_img_errmsg));
++
++  // Preserve the short error drain: immediately closing an unread socket
++  // can reset lwIP and discard the error response just queued.
++  http_set_timeout(r, 300);
++  g_upload_deadline = esp_timer_get_time() + 3000000;
++  while (esp_timer_get_time() < g_upload_deadline && hr_fill(r) > 0) r->p = r->n;
++  g_upload_deadline = 0;
+ }
+ 
+ // HTTP phase: runs AFTER the TLS handshake completes, on the committed connection
+@@ -1514,6 +974,7 @@ static void serve_http(mbedtls_ssl_context *ssl) {
+   sv.disc_ok = &g_discover_ok; sv.ask_ok = &g_ask_ok; sv.desync = &g_desync;
+   sv.on_ask_sent = sv_on_ask_sent; sv.upload = sv_upload;
+   sv.peer_waiting = sv_peer_waiting;
++  sv.available = [](HttpServe *) { return airpaper_available(); };
+   sv.enter_ms = g_http_enter_ms;
+   serve_http_run(&sv);
+ }
+@@ -1751,81 +1212,9 @@ static void tcp_listen_task(void *) {
+  * new, and it is new because twenty file-scope globals used to cross here.
+  * ========================================================================== */
+ 
+-/* --- the received file ---------------------------------------------------- */
+-
+-static ad_file_cb_t g_file_cb  = nullptr;
+-static void        *g_file_ctx = nullptr;
+-
+-void ad_on_file(ad_file_cb_t cb, void *ctx) { g_file_cb = cb; g_file_ctx = ctx; }
+-
+-/* The consumer half. The TLS task published a whole cpio archive and did no parsing; this
+- * walks it and hands over every regular file, on the CALLER's task.
+- *
+- * The producer ordering in rx_upload -- block, then buf/len, then g_arch_ready LAST -- is
+- * the release flag this relies on, and it is unchanged.
+- *
+- * ONE CALLBACK PER FILE, and the type is never a filter. What this replaces returned the
+- * first JPEG or PNG in the archive and threw the rest away: a PDF, a text file, a contact
+- * card, or the second of two photos disappeared, and the transfer was reported as "no
+- * displayable image" rather than as delivered. The archives in the capture corpus are all
+- * two entries -- a zero-byte "." directory and the file -- which is why the directory is
+- * skipped by MODE rather than by guessing at names or at zero length.
+- *
+- * The PSRAM block is freed once, after the last file, which is why AdFile::data is
+- * documented as callback-lifetime only. */
+-void ad_poll(void) {
+-  if (!g_arch_ready) return;
+-
+-  const uint8_t *buf = g_arch_buf;
+-  uint32_t blen = g_arch_len;
+-
+-  /* Count first, so a handler can say "file 2 of 3" without the library having to promise
+-     an ordering it does not control. Two passes over an in-RAM buffer costs microseconds. */
+-  uint32_t total = 0;
+-  { struct AdCpioIter it; struct AdCpioEntry e;
+-    ad_cpio_begin(&it, buf, blen);
+-    while (ad_cpio_next(&it, &e)) if (ad_cpio_is_regular(e.mode)) total++; }
+-
+-  uint32_t idx = 0;
+-  bool any_refused = false;
+-  { struct AdCpioIter it; struct AdCpioEntry e;
+-    ad_cpio_begin(&it, buf, blen);
+-    while (ad_cpio_next(&it, &e)) {
+-      if (!ad_cpio_is_regular(e.mode)) continue;      /* the "." every transfer carries */
+-      /* The archive's name is not NUL-terminated in a way we should trust, so it is copied
+-         into a bounded buffer rather than handed over as a pointer into remote bytes. */
+-      char path[128], name[64];
+-      uint32_t pl = e.name_len < sizeof(path) - 1 ? e.name_len : sizeof(path) - 1;
+-      memcpy(path, e.name, pl); path[pl] = 0;
+-      uint32_t bl; const char *b = ad_cpio_basename(e.name, e.name_len, &bl);
+-      if (bl > sizeof(name) - 1) bl = sizeof(name) - 1;
+-      memcpy(name, b, bl); name[bl] = 0;
+-
+-      struct AdFile f;
+-      f.data = e.data; f.len = e.len; f.name = name; f.path = path;
+-      f.type = ad_cpio_sniff(e.data, e.len);
+-      f.index = idx++; f.count = total;
+-
+-      bool ok = g_file_cb ? g_file_cb(g_file_ctx, &f) : false;
+-      if (ok) g_files_ok++;
+-      else { g_img_err++; any_refused = true; }
+-    }
+-    if (it.truncated) {
+-      g_img_err++;
+-      strlcpy(g_img_errmsg, "archive truncated", sizeof(g_img_errmsg));
+-      AD_LOG("CPIO-CUT: stopped at %lu of %lu after %lu regular files\n",
+-             (unsigned long)it.pos, (unsigned long)blen, (unsigned long)total);
+-    } else if (total == 0) {
+-      g_img_err++;
+-      strlcpy(g_img_errmsg, "archive held no files", sizeof(g_img_errmsg));
+-    } else if (any_refused) {
+-      strlcpy(g_img_errmsg, "handler refused a file", sizeof(g_img_errmsg));
+-    } }
+-
+-  if (g_arch_block) { heap_caps_free(g_arch_block); g_arch_block = nullptr; }
+-  g_arch_buf = nullptr; g_arch_len = 0;
+-  g_arch_ready = false; g_rx_active = false;
+-}
++// The sketch receives the archive stream directly. Keep ad_poll callable
++// for sketches that use it for housekeeping, but no AdFile can be produced.
++void ad_poll(void) {}
+ 
+ /* --- lifecycle ------------------------------------------------------------ */
+ 
+@@ -1839,11 +1228,6 @@ int ad_begin(const char *name, uint32_t max_receive) {
+      instead of half-working in a way nothing reports. */
+   g_ad_role_receiver = true;
+ 
+-  /* 0 means the library's own default, RX_MAX_AUTO (6 MiB); PSRAM can only lower what is
+-     actually granted, and AdStatus.rx_max reports it. A tiny value is honoured as given -- refusing to accept
+-     anything is a legitimate thing for a sketch to want, and second-guessing it would just
+-     hide the setting. What PSRAM cannot supply is reported through AdStatus.rx_max, not
+-     silently substituted. */
+   g_rx_max = max_receive ? max_receive : RX_MAX_AUTO;
+   awdl_ring_init(&g_adlog.cur, AD_DIAG_SLOTS);   /* before the task that fills it */
+ 
+diff --git a/ESP32Drop/src/airdrop/port/ad_port_esp32.h b/ESP32Drop/src/airdrop/port/ad_port_esp32.h
+index 447a9e3..3a2a788 100644
+--- a/ESP32Drop/src/airdrop/port/ad_port_esp32.h
++++ b/ESP32Drop/src/airdrop/port/ad_port_esp32.h
+@@ -3,12 +3,12 @@
+  * Everything here runs over a link the AWDL layer owns. There is no configuration for
+  * that link and none is offered: AirDrop is not a protocol you can point somewhere else.
+  *
+- * THE CALLBACK RULE. ad_poll() is the only thing that runs user code, and it runs it on
+- * the CALLER's task. Nothing in this header can put your code on the TLS task or the
+- * frame task, which is why there is no "onReceive fires from wherever" option -- the
+- * invariants those tasks carry are not ones a library can ask a user to honour.
++ * AirPaper uses the stream callbacks declared in ad_airpaper.h. Only
++ * the nonblocking availability check runs in the AWDL task. The TLS task
++ * produces bytes while the application task decodes and drives the panel.
+  */
+ #pragma once
++#define ESP32DROP_AIRPAPER_STREAM 1
+ #include <stdint.h>
+ #include <stdbool.h>
+ #include <stddef.h>
+@@ -17,33 +17,6 @@
+ #include "../core/ad_cpio.h"    /* AD_FILE_* and the archive walker */
+ 
+ 
+-/* One received file, valid ONLY for the duration of the callback. The bytes live in a
+-   PSRAM block that ad_poll() releases once the whole archive has been handed over -- copy
+-   what you need, do not keep the pointer.
+-   
+-   ONE CALLBACK PER FILE. A transfer is a cpio archive and may hold several; you get each
+-   one. The library does not choose between them, and in particular it does not filter by
+-   type -- `type` is sniffed from the leading bytes as a convenience, and AD_FILE_OTHER is
+-   delivered exactly like the rest. (The code this replaces returned the FIRST JPEG or PNG
+-   and discarded the archive, so a PDF, a text file, or the second of two photos vanished
+-   and the transfer was reported as "no displayable image".) */
+-struct AdFile {
+-  const uint8_t *data;
+-  uint32_t       len;
+-  const char    *name;      /* basename, NUL-terminated                                */
+-  const char    *path;      /* as the sender wrote it, e.g. "./photo.png"              */
+-  int            type;      /* AD_FILE_* -- from the bytes, never from the name        */
+-  uint32_t       index;     /* 0-based position among the files in THIS transfer       */
+-  uint32_t       count;     /* how many files this transfer carries                    */
+-};
+-
+-/* Return false if you could not use the file. That is counted and reported through
+-   AdStatus.file_err / file_errmsg, so a badge that receives a format it cannot draw says
+-   so in its diagnostics instead of dropping the transfer silently. */
+-typedef bool (*ad_file_cb_t)(void *ctx, const struct AdFile *f);
+-
+-void ad_on_file(ad_file_cb_t cb, void *ctx);
+-
+ /* Starts the TLS listener. AWDL must already be up: this binds to the link-local address
+  * the AWDL netif owns.
+  *
+@@ -55,32 +28,12 @@ void ad_on_file(ad_file_cb_t cb, void *ctx);
+  * Returns 0; -1 if the listener task could not be created; -2 if the name could not be
+  * encoded (malformed UTF-8, or longer than the format's one-byte length). A name that
+  * cannot be encoded is refused rather than truncated: it is something a user typed. */
+-/* `max_receive` bounds the DECODED archive this device will accept, in bytes, and with it
+- * the PSRAM the library takes while a transfer is running. Pass 0 for the library's own
+- * default of 6 MiB (RX_MAX_AUTO in ad_port_esp32.cpp). PSRAM only ever lowers that ceiling,
+- * never raises it.
+- *
+- * WHY IT IS YOURS TO SET. Decoding happens while the body arrives, so the library holds
+- * one block about the size of the finished archive for the length of a transfer. Left to
+- * itself it takes nearly all of PSRAM -- which is right for a badge that does nothing else
+- * and wrong for a sketch that wants a framebuffer, a sound sample or a log of its own.
+- * Whoever wrote the sketch knows which; the library does not.
+- *
+- * A transfer larger than this is refused with HTTP 413 to the sender, so the Mac says the
+- * transfer failed instead of appearing to succeed. That is a policy limit and it is
+- * reported as one; running out of memory below the limit is a different fact and answers
+- * 507. ad_stats_read() publishes the effective ceiling, which may be lower than you asked
+- * for if PSRAM could not supply it.
+- *
+- * Sizes worth knowing, all measured: a 2.4 MB photo decodes to a 2,354,688-byte archive;
+- * the largest free PSRAM block on an ESP32-S3R8 with this firmware is 7,864,308 B, and once
+- * the residue buffer and RX_OUT_HEADROOM are taken out there is room for about 7.1 MB of
+- * decoded archive. That is the most an explicit max_receive can actually get. */
++/* AirPaper: max_receive limits decoded archive bytes, not allocated memory.
++ * The listener's only bulk allocation is one fixed-size inflater scratch area.
++ * The sketch provides airpaper_* callbacks (ad_airpaper.h) instead of ad_poll. */
+ int  ad_begin(const char *name, uint32_t max_receive);
+ 
+-/* Fires pending callbacks on the calling task. Cheap when there is nothing to do.
+-   Blocking inside a callback costs nothing on the air: the transmit cadence is owned by
+-   the AWDL layer's own task and does not depend on this being called promptly. */
++/* Kept as a no-op. There is no whole-file handoff. */
+ void ad_poll(void);
+ 
+ /* True once ad_begin() has claimed this device for receiving. The sender refuses to start
