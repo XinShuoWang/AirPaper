@@ -23,6 +23,12 @@
 
 第一版固定使用拍立得边框（方案 C）。屏幕竖放，白边由墨水屏显示。
 
+<p align="center">
+  <a href="AirPaper-C-Date.png"><img src="AirPaper-C-Date.png" width="320" alt="AirPaper 六色模拟图，金毛犬照片下方的白边中央显示日期 2026.08.16"></a>
+  <br>
+  <sub>六色墨水屏模拟效果 · 480 × 720 像素 · 点击查看原图</sub>
+</p>
+
 | 区域 | 尺寸或位置 |
 | --- | --- |
 | 整屏 | 480 × 720 像素 |
