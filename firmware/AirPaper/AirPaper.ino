@@ -1,0 +1,84 @@
+#include <Arduino.h>
+#include <ESP32AWDL.h>
+#include <ESP32Drop.h>
+#include <esp_heap_caps.h>
+#include <esp_timer.h>
+#include <new>
+#include "src/hooks.h"
+#include "src/panel.h"
+#include "src/render.h"
+
+#ifndef ESP32DROP_AIRPAPER_STREAM
+#error "Use the patched ESP32Drop library via tools/board.sh"
+#endif
+#if !CONFIG_IDF_TARGET_ESP32S3 || !defined(BOARD_HAS_PSRAM)
+#error "AirPaper needs an ESP32-S3 with PSRAM enabled"
+#endif
+static airpaper::Storage *memory;
+static airpaper::Receiver *receiver;
+static uint64_t bootMillis() { return esp_timer_get_time() / 1000; }
+
+static void memoryReport() {
+    Serial.printf("min_free internal=%u psram=%u\n",
+        unsigned(heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)),
+        unsigned(heap_caps_get_minimum_free_size(MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)));
+}
+
+static void present() {
+    const auto start = bootMillis();
+    bool ok = airpaper::showPanel(memory->frame);
+    Serial.printf("panel=%s elapsed_ms=%lu\n", ok ? "ASLEEP" : "ERROR",
+                  (unsigned long)(bootMillis() - start));
+    memoryReport();
+}
+
+void setup() {
+    Serial.begin(115200);
+    void *block = heap_caps_malloc(sizeof(airpaper::Storage),
+                                  MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    if (!block) {
+        Serial.println("No PSRAM workspace, leaving panel untouched");
+        return;
+    }
+    memory = new (block) airpaper::Storage;
+    static airpaper::Receiver instance(*memory, bootMillis);
+    airpaper::bind(instance);
+    if (awdl_begin() != ESP_OK ||
+        ad_begin("AirPaper", airpaper::Archive::MaxArchive) != 0) {
+        Serial.println("AirDrop startup failed, leaving panel untouched");
+        return;
+    }
+    receiver = &instance;
+    Serial.println("AirPaper ready, Everyone, window ends at 600 s from boot");
+    memoryReport();
+}
+
+void loop() {
+    if (!receiver) { delay(250); return; }
+    static bool expired = false;
+    if (!expired && bootMillis() >= airpaper::WindowMs) {
+        expired = true;
+        Serial.println("Window closed to new uploads");
+    }
+    const auto *photo = receiver->poll();
+    static unsigned previous = 0;
+    const unsigned rejected = airpaper::failures();
+    if (rejected != previous) {
+        previous = rejected;
+        Serial.printf("rejected=%u format=%s elapsed_boot_ms=%lu\n", rejected,
+                      airpaper::lastRejectedFormat(), (unsigned long)bootMillis());
+        memoryReport();
+    }
+    if (photo) {
+        Serial.printf("original=%dx%d orientation=%d\n", photo->originalWidth,
+                      photo->originalHeight, photo->orientation);
+        Serial.printf("JPEG bytes=%u receive_ms=%lu ring_peak=%u rect=(%d,%d) %dx%d date=%s\n",
+            unsigned(receiver->bytes()), (unsigned long)receiver->elapsed(),
+            unsigned(receiver->peak()), photo->x + 24, photo->y + 24, photo->w, photo->h,
+            photo->date[0] ? photo->date : "(none)");
+        airpaper::render(*photo, *memory);
+        present();
+        receiver = nullptr; // the bound instance keeps rejecting subsequent uploads
+    }
+    delay(5);
+}
