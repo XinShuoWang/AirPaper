@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Compile with the local streaming adapter, even if Arduino also has a stock ESP32Drop.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+cli=${ARDUINO_CLI:-arduino-cli}
+if ! command -v "$cli" >/dev/null; then
+    if [[ -x "/Applications/Arduino IDE.app/Contents/Resources/app/lib/backend/resources/arduino-cli" ]]; then
+        cli="/Applications/Arduino IDE.app/Contents/Resources/app/lib/backend/resources/arduino-cli"
+    else
+        echo "Arduino CLI missing. See docs/firmware.md for setup." >&2
+        exit 127
+    fi
+fi
+url=https://espressif.github.io/arduino-esp32/package_esp32_index.json
+fqbn=esp32:esp32:esp32s3:FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,PSRAM=opi,USBMode=hwcdc,CDCOnBoot=cdc
+case "${1:-build}" in
+    setup)
+        "$cli" core update-index --additional-urls "$url"
+        "$cli" core install esp32:esp32@3.3.8 --additional-urls "$url"
+        exit ;;
+    build) ;;
+    flash) : "${2:?supply a serial port as the second argument}" ;;
+    *) echo "Usage: bash tools/board.sh setup | build | flash PORT" >&2; exit 2 ;;
+esac
+bash tools/prepare.sh
+out="$PWD/build/esp32s3"
+mkdir -p "$out"
+"$cli" compile --fqbn "$fqbn" --library "$PWD/.work/patched/ESP32Drop" \
+    --build-property 'compiler.cpp.extra_flags=-ffp-contract=off' \
+    --output-dir "$out" firmware/AirPaper
+test -s "$out/AirPaper.ino.bin"
+python3 tools/merged.py
+if [[ ${1:-} == flash ]]; then
+    "$cli" upload --fqbn "$fqbn" --port "$2" --input-dir "$out" firmware/AirPaper
+fi
