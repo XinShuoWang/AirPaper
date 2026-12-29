@@ -1,0 +1,80 @@
+S := firmware/AirPaper/src
+B ?= build/host
+PYTHON ?= python3
+CXXFLAGS ?= -O2
+CFLAGS ?= -O2
+CXXOPT := -std=c++17 -ffp-contract=off -I$(S) -Wall -Wextra -Werror -pthread $(CXXFLAGS)
+CORE := $(S)/archive.cpp $(S)/receiver.cpp $(S)/hooks.cpp $(S)/jpeg.cpp $(S)/panel.cpp $(S)/render.cpp
+HDR := $(wildcard $(S)/*.h $(S)/tjpgd/*.h)
+DROP := .work/patched/ESP32Drop/src/airdrop/core
+DROPINC := -Itests/drop_host -I$(DROP) -Wno-unused-function
+JPEG := $(S)/jpeg.cpp $(B)/tjpgd.o
+
+.PHONY: test sanitize prepare preview clean firmware
+test: $(B)/board_test $(B)/render_test $(B)/archive_test $(B)/jpeg_test $(B)/panel_test $(B)/drop_test $(B)/pipeline_test $(B)/preview
+	$(B)/archive_test
+	$(B)/panel_test
+	$(B)/render_test
+	$(B)/drop_test
+	$(PYTHON) tests/jpeg_test.py $(B)/jpeg_test
+	$(PYTHON) tests/pipeline_test.py $(B)/pipeline_test
+	$(PYTHON) tests/board/smoke.py $(B)/board_test
+
+SAN := -g -O1 -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all
+ifeq ($(shell uname -s),Linux)
+SAN += -fno-pie -no-pie
+endif
+sanitize:
+	ASAN_OPTIONS=detect_leaks=0 $(MAKE) B=build/san CXXFLAGS="$(SAN)" CFLAGS="$(SAN)" test
+
+prepare:
+	bash tools/prepare.sh
+
+$(B):
+	mkdir -p $@
+
+$(B)/tjpgd.o: $(S)/tjpgd/tjpgd.c $(HDR) | $(B)
+	$(CC) -std=c11 $(CFLAGS) -c $< -o $@
+
+$(B)/jpeg_test: tests/jpeg_test.cpp $(JPEG) $(HDR) | $(B)
+	$(CXX) $(CXXOPT) $< $(JPEG) -o $@
+
+$(B)/archive_test: tests/archive_test.cpp $(S)/archive.cpp $(HDR) | $(B)
+	$(CXX) $(CXXOPT) $< $(S)/archive.cpp -o $@
+
+$(B)/panel_test: tests/panel_test.cpp tests/fake_panel.h $(S)/panel.cpp $(HDR) | $(B)
+	$(CXX) $(CXXOPT) $< $(S)/panel.cpp -o $@
+
+$(B)/drop_test: tests/drop_test.cpp patches/esp32drop-stream.patch tests/drop_host/miniz.h | $(B) prepare
+	$(CXX) $(CXXOPT) $(DROPINC) $< -lz -o $@
+
+$(B)/pipeline_test: tests/pipeline_test.cpp $(CORE) $(HDR) tests/fake_panel.h $(B)/tjpgd.o patches/esp32drop-stream.patch tests/drop_host/miniz.h | $(B) prepare
+	$(CXX) $(CXXOPT) $(DROPINC) $< $(CORE) $(B)/tjpgd.o -lz -o $@
+
+$(B)/preview: tools/preview.cpp $(JPEG) $(S)/render.cpp $(HDR) | $(B)
+	$(CXX) $(CXXOPT) $< $(JPEG) $(S)/render.cpp -o $@
+
+preview: $(B)/preview
+	$< "$(IMAGE)" "$(B)/preview.ppm"
+
+firmware:
+	bash tools/board.sh build
+
+clean:
+	rm -rf build .work/patched
+
+$(B)/render_test: tests/render_test.cpp $(S)/render.cpp $(HDR) | $(B)
+	$(CXX) $(CXXOPT) $< $(S)/render.cpp -o $@
+
+$(B)/board_test: firmware/AirPaper/AirPaper.ino $(wildcard tests/board/*.cpp tests/board/*.h tests/board/*/*.h) $(CORE) $(HDR) $(B)/tjpgd.o patches/esp32drop-stream.patch | $(B) prepare
+	$(CXX) $(CXXOPT) $(DROPINC) -Itests/board -isystem $(DROP)/../.. -DARDUINO_ARCH_ESP32 -DCONFIG_IDF_TARGET_ESP32S3=1 -DBOARD_HAS_PSRAM tests/board/smoke.cpp $(CORE) $(B)/tjpgd.o -o $@
+
+.PHONY: reference
+STYLE := $(SR)/software/examples/epd37-jd7601/components/image_style
+reference: | $(B)
+	test -f "$(STYLE)/image_style.h"
+	for src in image_style image_style_low_noise image_style_experimental; do \
+	    $(CC) -O2 -ffp-contract=off -c "$(STYLE)/$$src.c" -o "$(B)/$$src.o" || exit 1; \
+	done
+	$(CXX) $(CXXOPT) -I"$(STYLE)" tests/natural_reference.cpp $(S)/render.cpp $(B)/image_style*.o -o $(B)/reference
+	$(B)/reference
