@@ -1,6 +1,6 @@
 #pragma once
 
-#include "core/layout.h"
+#include "../core/layout.h"
 #include <stdint.h>
 
 namespace airpaper {
@@ -25,8 +25,5 @@ protected:
 // Exactly FrameSize bytes, row-major, even X in the high nibble.
 // The only caller on-device is the application loop, once per successful image.
 bool showPanel(const uint8_t *frame, PanelBus &bus);
-#ifdef ARDUINO_ARCH_ESP32
-bool showPanel(const uint8_t *frame);
-#endif
 
 } // namespace airpaper

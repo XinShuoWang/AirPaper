@@ -1,5 +1,5 @@
 #pragma once
-#include "panel.h"
+#include "display/panel.h"
 
 #include <array>
 #include <cassert>

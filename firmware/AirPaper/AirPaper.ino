@@ -6,7 +6,7 @@
 #include <new>
 #include "src/hooks.h"
 #if !AIRPAPER_NO_PANEL
-#include "src/panel.h"
+#include "src/board/spi_panel.h"
 #endif
 #include "src/render.h"
 

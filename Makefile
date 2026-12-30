@@ -4,7 +4,8 @@ PYTHON ?= python3
 CXXFLAGS ?= -O2
 CFLAGS ?= -O2
 CXXOPT := -std=c++17 -ffp-contract=off -I$(S) -Wall -Wextra -Werror -pthread $(CXXFLAGS)
-CORE := $(S)/archive.cpp $(S)/receiver.cpp $(S)/hooks.cpp $(S)/jpeg.cpp $(S)/panel.cpp $(S)/render.cpp
+CORE := $(S)/archive.cpp $(S)/receiver.cpp $(S)/hooks.cpp $(S)/jpeg.cpp $(S)/display/panel.cpp $(S)/render.cpp
+BOARD := $(S)/board/spi_panel.cpp
 HDR := $(wildcard $(S)/*.h $(S)/*/*.h)
 DROP_KEY := $(shell $(PYTHON) tools/prepare.py --key)
 ifeq ($(DROP_KEY),)
@@ -60,8 +61,8 @@ $(B)/jpeg_test: tests/jpeg_test.cpp $(JPEG) $(HDR) | $(B)
 $(B)/archive_test: tests/archive_test.cpp $(S)/archive.cpp $(HDR) | $(B)
 	$(CXX) $(CXXOPT) $< $(S)/archive.cpp -o $@
 
-$(B)/panel_test: tests/panel_test.cpp tests/fake_panel.h $(S)/panel.cpp $(HDR) | $(B)
-	$(CXX) $(CXXOPT) $< $(S)/panel.cpp -o $@
+$(B)/panel_test: tests/panel_test.cpp tests/fake_panel.h $(S)/display/panel.cpp $(HDR) | $(B)
+	$(CXX) $(CXXOPT) $< $(S)/display/panel.cpp -o $@
 
 $(DROP_BUILD)/drop_test: tests/drop_test.cpp tests/drop_host/miniz.h | $(DROP_BUILD) prepare
 	$(CXX) $(CXXOPT) $(DROPINC) $< -lz -o $@
@@ -88,8 +89,8 @@ $(B)/render_test: tests/render_test.cpp $(S)/render.cpp $(HDR) | $(B)
 	$(CXX) $(CXXOPT) $< $(S)/render.cpp -o $@
 
 $(DROP_BUILD)/board_debug_test: BOARD_FLAGS := -DAIRPAPER_NO_PANEL=1
-$(DROP_BUILD)/board_test $(DROP_BUILD)/board_debug_test: firmware/AirPaper/AirPaper.ino $(wildcard tests/board/*.cpp tests/board/*.h tests/board/*/*.h) $(CORE) $(HDR) $(B)/tjpgd.o tests/drop_host/miniz.h | $(DROP_BUILD) prepare
-	$(CXX) $(CXXOPT) $(DROPINC) -Itests/board -isystem $(DROP)/../.. -DARDUINO_ARCH_ESP32 -DCONFIG_IDF_TARGET_ESP32S3=1 -DBOARD_HAS_PSRAM $(BOARD_FLAGS) tests/board/smoke.cpp $(CORE) $(B)/tjpgd.o -o $@
+$(DROP_BUILD)/board_test $(DROP_BUILD)/board_debug_test: firmware/AirPaper/AirPaper.ino $(wildcard tests/board/*.cpp tests/board/*.h tests/board/*/*.h) $(CORE) $(BOARD) $(HDR) $(B)/tjpgd.o tests/drop_host/miniz.h | $(DROP_BUILD) prepare
+	$(CXX) $(CXXOPT) $(DROPINC) -Itests/board -isystem $(DROP)/../.. -DARDUINO_ARCH_ESP32 -DCONFIG_IDF_TARGET_ESP32S3=1 -DBOARD_HAS_PSRAM $(BOARD_FLAGS) tests/board/smoke.cpp $(CORE) $(BOARD) $(B)/tjpgd.o -o $@
 
 .PHONY: reference
 STYLE := $(SR)/software/examples/epd37-jd7601/components/image_style
