@@ -67,6 +67,8 @@ int gpio_set_level(gpio_num_t pin, int v) {
 int gpio_get_level(gpio_num_t pin) {
     ++touches;
     assert(pin == 4 && mode[4] == GPIO_MODE_INPUT);
+    if (cmd == 0x12 && scenario == "busy-high") return 1;
+    if (cmd == 0x12 && scenario == "busy-low") return 0;
     return cmd != 0x12 || ms - refreshAt >= 100;
 }
 int spi_bus_initialize(int host, const spi_bus_config_t *cfg, int ch) {
@@ -94,6 +96,7 @@ int spi_device_polling_transmit(spi_device_handle_t h, spi_transaction_t *t) {
         }
     } else {
         assert(level[16] && !t->flags && t->tx_buffer == dma && cmd == 0x10 && t->length == 2880*8);
+        if (scenario == "write-cleanup") return -1;
         sent += t->length / 8;
     }
     return ESP_OK;
@@ -106,7 +109,7 @@ int spi_bus_remove_device(spi_device_handle_t h) {
 int spi_bus_free(int host) {
     assert(bus && !device && host == SPI2_HOST);
     bus = false;
-    return ESP_OK;
+    return (scenario == "cleanup" || scenario == "write-cleanup") ? -1 : ESP_OK;
 }
 
 int main(int argc, char **argv) {
@@ -142,6 +145,9 @@ int main(int argc, char **argv) {
     }
     if (scenario == "dma") assert(!touches);
     else assert(touches && level[18] && mode[18] == GPIO_MODE_OUTPUT);
-    if (scenario == "ok") assert(resets == 2 && sent == 172800 && refreshes == 1 && cmd == 7);
+    if (scenario == "ok" || scenario == "cleanup")
+        assert(resets == 2 && sent == 172800 && refreshes == 1 && cmd == 7);
+    else if (scenario == "busy-high" || scenario == "busy-low")
+        assert(resets == 2 && sent == 172800 && refreshes == 1 && cmd == 0x12);
     else assert(!sent && !refreshes);
 }

@@ -39,9 +39,15 @@ static void present() {
                   unsigned(sizeof(memory->frame)), unsigned(~crc));
 #else
     const auto start = bootMillis();
-    bool ok = airpaper::showPanel(memory->frame);
-    Serial.printf("panel=%s elapsed_ms=%lu\n", ok ? "ASLEEP" : "ERROR",
-                  (unsigned long)(bootMillis() - start));
+    airpaper::PanelResult result;
+    const bool ok = airpaper::showPanel(memory->frame, &result);
+    const auto elapsed = (unsigned long)(bootMillis() - start);
+    if (ok) {
+        Serial.printf("panel=ASLEEP elapsed_ms=%lu\n", elapsed);
+    } else {
+        Serial.printf("panel=ERROR stage=%s cleanup=%s elapsed_ms=%lu\n",
+                      result.stageName(), result.cleanupName(), elapsed);
+    }
 #endif
     memoryReport();
 }

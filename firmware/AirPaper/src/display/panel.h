@@ -22,8 +22,24 @@ protected:
     ~PanelBus() = default;
 };
 
+enum class PanelStage {
+    Complete, InvalidFrame, Start, Reset, ResetReady, Prepare, FrameReady,
+    WriteFrame, PowerOn, PowerOnReady, Refresh, BusyAssert, RefreshReady,
+    PowerOff, PowerOffReady, Sleep, Cleanup
+};
+enum class PanelCleanup { Skipped, Ok, Error };
+
+// Report the first failed operation, even if the subsequent stop also fails.
+// Cleanup is skipped only for invalid input, when no bus was started.
+struct PanelResult {
+    PanelStage stage;
+    PanelCleanup cleanup;
+    const char *stageName() const;
+    const char *cleanupName() const;
+};
+
 // Exactly FrameSize bytes, row-major, even X in the high nibble.
 // The only caller on-device is the application loop, once per successful image.
-bool showPanel(const uint8_t *frame, PanelBus &bus);
+bool showPanel(const uint8_t *frame, PanelBus &bus, PanelResult *result = nullptr);
 
 } // namespace airpaper

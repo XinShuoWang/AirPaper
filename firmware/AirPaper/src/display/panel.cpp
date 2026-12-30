@@ -49,48 +49,87 @@ bool streamFrame(const uint8_t *frame, PanelBus &bus, uint8_t *block) {
     return true;
 }
 
-bool refresh(const uint8_t *frame, PanelBus &bus, uint8_t *block) {
+PanelStage refresh(const uint8_t *frame, PanelBus &bus, uint8_t *block) {
+    using Stage = PanelStage;
     for (int pulse = 0; pulse < 2; ++pulse) {
-        if (!bus.resetLevel(false)) return false;
+        if (!bus.resetLevel(false)) return Stage::Reset;
         bus.pauseMs(20);
-        if (!bus.resetLevel(true)) return false;
+        if (!bus.resetLevel(true)) return Stage::Reset;
         bus.pauseMs(10);
     }
-    if (!waitFor(bus, true, ReadyMs)) return false;
+    if (!waitFor(bus, true, ReadyMs)) return Stage::ResetReady;
     bus.pauseMs(10);
-    if (!command(bus, 0xe9, 1) || !command(bus, 0x10) ||
-        !waitFor(bus, true, ReadyMs) || !streamFrame(frame, bus, block)) return false;
+    if (!command(bus, 0xe9, 1) || !command(bus, 0x10)) return Stage::Prepare;
+    if (!waitFor(bus, true, ReadyMs)) return Stage::FrameReady;
+    if (!streamFrame(frame, bus, block)) return Stage::WriteFrame;
 
-    if (!command(bus, 0x04)) return false; // PON
+    if (!command(bus, 0x04)) return Stage::PowerOn;
     bus.pauseMs(10);
-    if (!waitFor(bus, true, ReadyMs)) return false;
+    if (!waitFor(bus, true, ReadyMs)) return Stage::PowerOnReady;
     bus.pauseMs(10);
 
     // DRF must actually drive BUSY low. A disconnected, stuck-high line
     // must never be mistaken for a completed refresh.
-    if (!command(bus, 0x12, 0) || !waitFor(bus, false, AssertMs)) return false;
+    if (!command(bus, 0x12, 0)) return Stage::Refresh;
+    if (!waitFor(bus, false, AssertMs)) return Stage::BusyAssert;
     bus.pauseMs(10);
-    if (!waitFor(bus, true, RefreshMs)) return false;
+    if (!waitFor(bus, true, RefreshMs)) return Stage::RefreshReady;
 
-    if (!command(bus, 0x02, 0)) return false; // POF
+    if (!command(bus, 0x02, 0)) return Stage::PowerOff;
     bus.pauseMs(10);
-    if (!waitFor(bus, true, ReadyMs)) return false;
+    if (!waitFor(bus, true, ReadyMs)) return Stage::PowerOffReady;
     bus.pauseMs(20);
-    return command(bus, 0x07, 0xa5); // deep sleep
+    return command(bus, 0x07, 0xa5) ? Stage::Complete : Stage::Sleep;
 }
 
 bool validColor(int v) { return v <= 3 || v == 5 || v == 6; }
 
 } // namespace
 
-bool showPanel(const uint8_t *frame, PanelBus &bus) {
+bool showPanel(const uint8_t *frame, PanelBus &bus, PanelResult *result) {
+    if (result) *result = {PanelStage::InvalidFrame, PanelCleanup::Skipped};
     if (!frame) return false;
     for (size_t i = 0; i < FrameSize; ++i) {
         if (!validColor(frame[i] >> 4) || !validColor(frame[i] & 15)) return false;
     }
     uint8_t *block = bus.start();
-    const bool done = block && refresh(frame, bus, block);
-    return bus.stop() && done;
+    PanelStage stage = block ? refresh(frame, bus, block) : PanelStage::Start;
+    const bool stopped = bus.stop();
+    if (!stopped && stage == PanelStage::Complete) stage = PanelStage::Cleanup;
+    if (result) *result = {stage, stopped ? PanelCleanup::Ok : PanelCleanup::Error};
+    return stage == PanelStage::Complete;
+}
+
+const char *PanelResult::stageName() const {
+    switch (stage) {
+        case PanelStage::Complete:      return "complete";
+        case PanelStage::InvalidFrame:  return "invalid_frame";
+        case PanelStage::Start:         return "start";
+        case PanelStage::Reset:         return "reset";
+        case PanelStage::ResetReady:    return "reset_ready";
+        case PanelStage::Prepare:       return "prepare";
+        case PanelStage::FrameReady:    return "frame_ready";
+        case PanelStage::WriteFrame:    return "write_frame";
+        case PanelStage::PowerOn:       return "power_on";
+        case PanelStage::PowerOnReady:  return "power_on_ready";
+        case PanelStage::Refresh:       return "refresh";
+        case PanelStage::BusyAssert:    return "busy_assert";
+        case PanelStage::RefreshReady:  return "refresh_ready";
+        case PanelStage::PowerOff:      return "power_off";
+        case PanelStage::PowerOffReady: return "power_off_ready";
+        case PanelStage::Sleep:         return "sleep";
+        case PanelStage::Cleanup:       return "cleanup";
+    }
+    return "unknown";
+}
+
+const char *PanelResult::cleanupName() const {
+    switch (cleanup) {
+        case PanelCleanup::Skipped: return "SKIPPED";
+        case PanelCleanup::Ok:      return "OK";
+        case PanelCleanup::Error:   return "ERROR";
+    }
+    return "UNKNOWN";
 }
 
 } // namespace airpaper

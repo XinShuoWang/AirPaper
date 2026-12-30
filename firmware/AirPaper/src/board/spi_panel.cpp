@@ -2,7 +2,6 @@
 
 #if defined(ARDUINO_ARCH_ESP32) && !AIRPAPER_NO_PANEL
 #include "pcb20261113.h"
-#include "../display/panel.h"
 #include "esp_heap_caps.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
@@ -97,9 +96,9 @@ public:
 
 } // namespace
 
-bool showPanel(const uint8_t *frame) {
+bool showPanel(const uint8_t *frame, PanelResult *result) {
     SpiPanel device;
-    return showPanel(frame, device);
+    return showPanel(frame, device, result);
 }
 
 } // namespace airpaper
