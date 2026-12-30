@@ -1,6 +1,6 @@
 # 产品概念图
 
-三张生活场景由内置 ImageGen 生成，参考图为项目内的[六色画面](../../images/golden-retriever.png)。用于展示外观和使用设想。外廓、开孔和厚度以 [R1 工程模型](../../../hardware/enclosure/step/assembly.step)为准。冰箱吸附需要实测，画面无法验证磁力。
+三张生活场景由内置 ImageGen 生成，参考图为项目内的[六色画面](../examples/golden-retriever.png)。用于展示外观和使用设想。外廓、开孔和厚度以 [R1 工程模型](../../../hardware/enclosure/step/assembly.step)为准。冰箱吸附需要实测，画面无法验证磁力。
 
 ## 共用提示词
 

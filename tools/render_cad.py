@@ -108,7 +108,7 @@ def render(draft):
     screen.scale = (w / 2, h / 2, 1)
     ink = material("Artwork", (1, 1, 1))
     tex = ink.node_tree.nodes.new("ShaderNodeTexImage")
-    tex.image = bpy.data.images.load(str(root / "docs/images/golden-retriever.png"))
+    tex.image = bpy.data.images.load(str(root / "docs/assets/examples/golden-retriever.png"))
     bsdf = ink.node_tree.nodes.get("Principled BSDF")
     ink.node_tree.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
     bsdf.inputs["Roughness"].default_value = 0.91

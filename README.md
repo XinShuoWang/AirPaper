@@ -3,7 +3,7 @@
 **AirPaper 是一张无电池的电子相纸。** 插上 USB，用 iPhone 隔空投送一张照片。刷新完成后拔线，墨水屏继续显示照片和拍摄日期。
 
 <p align="center">
-  <a href="docs/images/golden-retriever.png"><img src="docs/images/golden-retriever.png" width="320" alt="AirPaper 六色模拟图，金毛犬照片下方的白边中央显示日期 2026.08.16"></a>
+  <a href="docs/assets/examples/golden-retriever.png"><img src="docs/images/golden-retriever.png" width="320" alt="AirPaper 六色模拟图，金毛犬照片下方的白边中央显示日期 2026.08.16"></a>
   <br>
   <sub>六色墨水屏模拟效果 · 480 × 720 像素 · 点击查看原图</sub>
 </p>
