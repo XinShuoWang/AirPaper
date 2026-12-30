@@ -6,7 +6,12 @@ CFLAGS ?= -O2
 CXXOPT := -std=c++17 -ffp-contract=off -I$(S) -Wall -Wextra -Werror -pthread $(CXXFLAGS)
 CORE := $(S)/archive.cpp $(S)/receiver.cpp $(S)/hooks.cpp $(S)/jpeg.cpp $(S)/panel.cpp $(S)/render.cpp
 HDR := $(wildcard $(S)/*.h $(S)/tjpgd/*.h)
-DROP := .work/patched/ESP32Drop/src/airdrop/core
+DROP_KEY := $(shell $(PYTHON) tools/prepare.py --key)
+ifeq ($(DROP_KEY),)
+$(error Cannot identify ESP32Drop inputs)
+endif
+DROP_BUILD := $(B)/drop-$(DROP_KEY)
+DROP := .work/patched/$(DROP_KEY)/ESP32Drop/src/airdrop/core
 DROPINC := -Itests/drop_host -I$(DROP) -Wno-unused-function
 JPEG := $(S)/jpeg.cpp $(B)/tjpgd.o
 
@@ -27,8 +32,21 @@ endif
 sanitize:
 	ASAN_OPTIONS=detect_leaks=0 $(MAKE) B=build/san CXXFLAGS="$(SAN)" CFLAGS="$(SAN)" test
 
-prepare:
-	bash tools/prepare.sh
+prepare: $(DROP)/ad_airpaper.h
+
+$(DROP)/ad_airpaper.h:
+	$(PYTHON) tools/prepare.py
+	test -f "$@"
+
+# Keep the public test paths stable, including when switching back to a cached
+# dependency version. macOS Make 3.81 cannot distinguish edits in one second.
+DROP_TESTS := $(addprefix $(B)/,drop_test pipeline_test board_test)
+.PHONY: $(DROP_TESTS)
+$(DROP_TESTS): $(B)/%: $(DROP_BUILD)/%
+	@test "$@" -ef "$<" || ln -sf "drop-$(DROP_KEY)/$*" "$@"
+
+$(DROP_BUILD):
+	mkdir -p $@
 
 $(B):
 	mkdir -p $@
@@ -45,10 +63,10 @@ $(B)/archive_test: tests/archive_test.cpp $(S)/archive.cpp $(HDR) | $(B)
 $(B)/panel_test: tests/panel_test.cpp tests/fake_panel.h $(S)/panel.cpp $(HDR) | $(B)
 	$(CXX) $(CXXOPT) $< $(S)/panel.cpp -o $@
 
-$(B)/drop_test: tests/drop_test.cpp patches/esp32drop-stream.patch tests/drop_host/miniz.h | $(B) prepare
+$(DROP_BUILD)/drop_test: tests/drop_test.cpp tests/drop_host/miniz.h | $(DROP_BUILD) prepare
 	$(CXX) $(CXXOPT) $(DROPINC) $< -lz -o $@
 
-$(B)/pipeline_test: tests/pipeline_test.cpp $(CORE) $(HDR) tests/fake_panel.h $(B)/tjpgd.o patches/esp32drop-stream.patch tests/drop_host/miniz.h | $(B) prepare
+$(DROP_BUILD)/pipeline_test: tests/pipeline_test.cpp $(CORE) $(HDR) tests/fake_panel.h $(B)/tjpgd.o tests/drop_host/miniz.h | $(DROP_BUILD) prepare
 	$(CXX) $(CXXOPT) $(DROPINC) $< $(CORE) $(B)/tjpgd.o -lz -o $@
 
 $(B)/preview: tools/preview.cpp $(JPEG) $(S)/render.cpp $(HDR) | $(B)
@@ -66,7 +84,7 @@ clean:
 $(B)/render_test: tests/render_test.cpp $(S)/render.cpp $(HDR) | $(B)
 	$(CXX) $(CXXOPT) $< $(S)/render.cpp -o $@
 
-$(B)/board_test: firmware/AirPaper/AirPaper.ino $(wildcard tests/board/*.cpp tests/board/*.h tests/board/*/*.h) $(CORE) $(HDR) $(B)/tjpgd.o patches/esp32drop-stream.patch | $(B) prepare
+$(DROP_BUILD)/board_test: firmware/AirPaper/AirPaper.ino $(wildcard tests/board/*.cpp tests/board/*.h tests/board/*/*.h) $(CORE) $(HDR) $(B)/tjpgd.o tests/drop_host/miniz.h | $(DROP_BUILD) prepare
 	$(CXX) $(CXXOPT) $(DROPINC) -Itests/board -isystem $(DROP)/../.. -DARDUINO_ARCH_ESP32 -DCONFIG_IDF_TARGET_ESP32S3=1 -DBOARD_HAS_PSRAM tests/board/smoke.cpp $(CORE) $(B)/tjpgd.o -o $@
 
 .PHONY: reference

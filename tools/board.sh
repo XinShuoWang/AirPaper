@@ -22,10 +22,13 @@ case "${1:-build}" in
     flash) : "${2:?supply a serial port as the second argument}" ;;
     *) echo "Usage: bash tools/board.sh setup | build | flash PORT" >&2; exit 2 ;;
 esac
-bash tools/prepare.sh
+library=$(bash tools/prepare.sh)
+# Keep Arduino's object cache tied to the same ESP32Drop revision as its headers.
+revision=$(basename "$(dirname "$library")")
 out="$PWD/build/esp32s3"
 mkdir -p "$out"
-"$cli" compile --fqbn "$fqbn" --library "$PWD/.work/patched/ESP32Drop" \
+"$cli" compile --fqbn "$fqbn" --library "$PWD/$library" \
+    --build-path "$PWD/build/arduino/$revision" \
     --build-property 'compiler.cpp.extra_flags=-ffp-contract=off' \
     --output-dir "$out" firmware/AirPaper
 test -s "$out/AirPaper.ino.bin"

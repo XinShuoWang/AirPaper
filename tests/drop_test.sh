@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-src="${DROP_SRC:-.work/patched/ESP32Drop/src}"
+src="${DROP_SRC:-$(bash tools/prepare.sh)/src}"
 if [[ ! -f "$src/airdrop/core/ad_airpaper.h" ]]; then
-  echo "Missing patched ESP32Drop source in $src. Run make prepare or set DROP_SRC." >&2
+  echo "Missing patched ESP32Drop source in $src. Check DROP_SRC." >&2
   exit 1
 fi
 mkdir -p .work
