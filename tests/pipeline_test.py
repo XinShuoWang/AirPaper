@@ -5,7 +5,9 @@ import sys
 import tempfile
 from pathlib import Path
 from PIL import Image
-from jpeg_test import exif, jpeg, with_meta
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "support"))
+from jpeg_data import exif, jpeg, with_meta
 
 with tempfile.TemporaryDirectory() as directory:
     small, large, progressive = [Path(directory) / f"{name}.jpg"

@@ -8,5 +8,5 @@ if [[ ! -f "$src/airdrop/core/ad_airpaper.h" ]]; then
 fi
 mkdir -p .work
 "${CXX:-c++}" -std=c++17 -Wall -Wextra -Wno-unused-function ${CXXFLAGS:--O2} \
-  -Itests/drop_host -I"$src/airdrop/core" tests/drop_test.cpp -lz -o .work/drop_test
+  -Itests/support/drop_host -I"$src/airdrop/core" tests/drop_test.cpp -lz -o .work/drop_test
 .work/drop_test

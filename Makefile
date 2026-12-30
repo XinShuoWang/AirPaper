@@ -3,7 +3,7 @@ B ?= build/host
 PYTHON ?= python3
 CXXFLAGS ?= -O2
 CFLAGS ?= -O2
-CXXOPT := -std=c++17 -ffp-contract=off -I$(S) -Wall -Wextra -Werror -pthread $(CXXFLAGS)
+CXXOPT := -std=c++17 -ffp-contract=off -I$(S) -Itests/support -Wall -Wextra -Werror -pthread $(CXXFLAGS)
 RECEIVE := $(S)/receive/archive.cpp $(S)/receive/receiver.cpp $(S)/receive/hooks.cpp
 CORE := $(RECEIVE) $(S)/image/jpeg.cpp $(S)/image/render.cpp $(S)/display/panel.cpp
 BOARD := $(S)/app/application.cpp $(S)/board/spi_panel.cpp
@@ -18,7 +18,7 @@ $(error Cannot identify ESP32Drop inputs)
 endif
 DROP_BUILD := $(B)/drop-$(DROP_KEY)
 DROP := .work/patched/$(DROP_KEY)/ESP32Drop/src/airdrop/core
-DROPINC := -Itests/drop_host -I$(DROP) -Wno-unused-function
+DROPINC := -Itests/support/drop_host -I$(DROP) -Wno-unused-function
 JPEG := $(S)/image/jpeg.cpp $(B)/tjpgd.o
 
 .PHONY: test sanitize prepare preview clean firmware firmware-debug
@@ -67,13 +67,13 @@ $(B)/jpeg_test: tests/jpeg_test.cpp $(JPEG) $(JPEG_HDR) | $(B)
 $(B)/archive_test: tests/archive_test.cpp $(S)/receive/archive.cpp $(S)/receive/archive.h $(S)/core/limits.h | $(B)
 	$(CXX) $(CXXOPT) $< $(S)/receive/archive.cpp -o $@
 
-$(B)/panel_test: tests/panel_test.cpp tests/fake_panel.h $(S)/display/panel.cpp $(S)/display/panel.h $(S)/core/layout.h | $(B)
+$(B)/panel_test: tests/panel_test.cpp tests/support/fake_panel.h $(S)/display/panel.cpp $(S)/display/panel.h $(S)/core/layout.h | $(B)
 	$(CXX) $(CXXOPT) $< $(S)/display/panel.cpp -o $@
 
-$(DROP_BUILD)/drop_test: tests/drop_test.cpp tests/drop_host/miniz.h | $(DROP_BUILD) prepare
+$(DROP_BUILD)/drop_test: tests/drop_test.cpp tests/support/drop_host/miniz.h | $(DROP_BUILD) prepare
 	$(CXX) $(CXXOPT) $(DROPINC) $< -lz -o $@
 
-$(DROP_BUILD)/pipeline_test: tests/pipeline_test.cpp $(CORE) $(HDR) tests/fake_panel.h $(B)/tjpgd.o tests/drop_host/miniz.h | $(DROP_BUILD) prepare
+$(DROP_BUILD)/pipeline_test: tests/pipeline_test.cpp $(CORE) $(HDR) tests/support/fake_panel.h $(B)/tjpgd.o tests/support/drop_host/miniz.h | $(DROP_BUILD) prepare
 	$(CXX) $(CXXOPT) $(DROPINC) $< $(CORE) $(B)/tjpgd.o -lz -o $@
 
 $(B)/preview: tools/preview.cpp $(JPEG) $(S)/image/render.cpp $(JPEG_HDR) $(RENDER_HDR) | $(B)
@@ -95,7 +95,7 @@ $(B)/render_test: tests/render_test.cpp $(S)/image/render.cpp $(RENDER_HDR) | $(
 	$(CXX) $(CXXOPT) $< $(S)/image/render.cpp -o $@
 
 $(DROP_BUILD)/board_debug_test: BOARD_FLAGS := -DAIRPAPER_NO_PANEL=1
-$(DROP_BUILD)/board_test $(DROP_BUILD)/board_debug_test: firmware/AirPaper/AirPaper.ino $(wildcard tests/board/*.cpp tests/board/*.h tests/board/*/*.h) $(CORE) $(BOARD) $(HDR) $(B)/tjpgd.o tests/drop_host/miniz.h | $(DROP_BUILD) prepare
+$(DROP_BUILD)/board_test $(DROP_BUILD)/board_debug_test: firmware/AirPaper/AirPaper.ino $(wildcard tests/board/*.cpp tests/board/*.h tests/board/*/*.h) $(CORE) $(BOARD) $(HDR) $(B)/tjpgd.o tests/support/drop_host/miniz.h | $(DROP_BUILD) prepare
 	$(CXX) $(CXXOPT) $(DROPINC) -Itests/board -isystem $(DROP)/../.. -DARDUINO_ARCH_ESP32 -DCONFIG_IDF_TARGET_ESP32S3=1 -DBOARD_HAS_PSRAM $(BOARD_FLAGS) tests/board/smoke.cpp $(CORE) $(BOARD) $(B)/tjpgd.o -o $@
 
 .PHONY: reference
