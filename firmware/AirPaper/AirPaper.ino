@@ -5,7 +5,9 @@
 #include <esp_timer.h>
 #include <new>
 #include "src/hooks.h"
+#if !AIRPAPER_NO_PANEL
 #include "src/panel.h"
+#endif
 #include "src/render.h"
 
 #ifndef ESP32DROP_AIRPAPER_STREAM
@@ -25,15 +27,30 @@ static void memoryReport() {
 }
 
 static void present() {
+#if AIRPAPER_NO_PANEL
+    // CRC-32/IEEE over the complete row-major frame, before SPI reordering.
+    uint32_t crc = 0xffffffffu;
+    for (uint8_t byte : memory->frame) {
+        crc ^= byte;
+        for (int bit = 0; bit < 8; ++bit)
+            crc = (crc >> 1) ^ ((crc & 1) ? 0xedb88320u : 0u);
+    }
+    Serial.printf("panel=SKIPPED frame_bytes=%u frame_crc32=%08x\n",
+                  unsigned(sizeof(memory->frame)), unsigned(~crc));
+#else
     const auto start = bootMillis();
     bool ok = airpaper::showPanel(memory->frame);
     Serial.printf("panel=%s elapsed_ms=%lu\n", ok ? "ASLEEP" : "ERROR",
                   (unsigned long)(bootMillis() - start));
+#endif
     memoryReport();
 }
 
 void setup() {
     Serial.begin(115200);
+#if AIRPAPER_NO_PANEL
+    Serial.println("mode=NO_PANEL");
+#endif
     void *block = heap_caps_malloc(sizeof(airpaper::Storage),
                                   MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
     if (!block) {

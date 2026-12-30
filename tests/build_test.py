@@ -7,7 +7,7 @@ import tempfile
 
 
 root = Path(__file__).resolve().parents[1]
-consumers = ("drop_test", "pipeline_test", "board_test")
+consumers = ("drop_test", "pipeline_test", "board_test", "board_debug_test")
 
 
 def build(directory, out="build/host", names=(*consumers, "render_test")):

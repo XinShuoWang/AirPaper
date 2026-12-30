@@ -17,6 +17,7 @@ jobs:
       - uses: arduino/setup-arduino-cli@v2
       - run: bash tools/board.sh setup
       - run: make firmware
+      - run: make firmware-debug
       - uses: actions/upload-artifact@v4
         with:
           name: AirPaper-ESP32-S3-N16R8

@@ -1,9 +1,13 @@
 """Verify the Arduino flash layout and export only the populated prefix."""
+import argparse
 from hashlib import sha256
 from pathlib import Path
 from struct import unpack_from
 
-root = Path(__file__).resolve().parents[1] / "build" / "esp32s3"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("target", nargs="?", default="esp32s3", choices=("esp32s3", "esp32s3-debug"))
+target = parser.parse_args().target
+root = Path(__file__).resolve().parents[1] / "build" / target
 image = (root / "AirPaper.ino.merged.bin").read_bytes()
 if len(image) != 16 * 1024 * 1024:
     raise SystemExit("Expected Arduino 16 MiB merged image")
@@ -26,6 +30,7 @@ if all(byte == 255 for byte in image[0xe000:0x10000]):
 end = 0x10000 + len(data)
 if len(data) > 0x300000 or image[end:].strip(b"\xff"):
     raise SystemExit("Application too large or unexpected data after it")
-output = root / "AirPaper-ESP32S3-N16R8.bin"
+suffix = "-debug" if target == "esp32s3-debug" else ""
+output = root / f"AirPaper-ESP32S3-N16R8{suffix}.bin"
 output.write_bytes(image[:end])
 print(f"{output.name}  offset=0x0 bytes={end} sha256={sha256(image[:end]).hexdigest()}")

@@ -39,6 +39,7 @@ int ad_begin(const char *name, uint32_t limit) {
 
 void *heap_caps_malloc(size_t n, unsigned caps) {
     if (caps & MALLOC_CAP_DMA) {
+        assert(scenario != "debug");
         assert(!dma && n == 2880 && caps == (MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
         if (scenario == "dma") return nullptr;
         return dma = std::malloc(n);
@@ -64,10 +65,12 @@ int gpio_set_level(gpio_num_t pin, int v) {
     return ESP_OK;
 }
 int gpio_get_level(gpio_num_t pin) {
+    ++touches;
     assert(pin == 4 && mode[4] == GPIO_MODE_INPUT);
     return cmd != 0x12 || ms - refreshAt >= 100;
 }
 int spi_bus_initialize(int host, const spi_bus_config_t *cfg, int ch) {
+    ++touches;
     assert(!bus && host == SPI2_HOST && ch == SPI_DMA_CH_AUTO);
     assert(cfg->mosi_io_num == 7 && cfg->sclk_io_num == 6 && cfg->max_transfer_sz == 2880);
     assert(!level[18] && level[17] && mode[17] == GPIO_MODE_OUTPUT && mode[18] == GPIO_MODE_OUTPUT);
@@ -133,6 +136,10 @@ int main(int argc, char **argv) {
     loop();
     loop();
     assert(!airpaper_open() && !bus && !device && !dma);
+    if (scenario == "debug") {
+        assert(!touches && !resets && !sent && !refreshes);
+        return 0;
+    }
     if (scenario == "dma") assert(!touches);
     else assert(touches && level[18] && mode[18] == GPIO_MODE_OUTPUT);
     if (scenario == "ok") assert(resets == 2 && sent == 172800 && refreshes == 1 && cmd == 7);

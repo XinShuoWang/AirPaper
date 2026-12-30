@@ -15,15 +15,15 @@ DROP := .work/patched/$(DROP_KEY)/ESP32Drop/src/airdrop/core
 DROPINC := -Itests/drop_host -I$(DROP) -Wno-unused-function
 JPEG := $(S)/jpeg.cpp $(B)/tjpgd.o
 
-.PHONY: test sanitize prepare preview clean firmware
-test: $(B)/board_test $(B)/render_test $(B)/archive_test $(B)/jpeg_test $(B)/panel_test $(B)/drop_test $(B)/pipeline_test $(B)/preview
+.PHONY: test sanitize prepare preview clean firmware firmware-debug
+test: $(B)/board_test $(B)/board_debug_test $(B)/render_test $(B)/archive_test $(B)/jpeg_test $(B)/panel_test $(B)/drop_test $(B)/pipeline_test $(B)/preview
 	$(B)/archive_test
 	$(B)/panel_test
 	$(B)/render_test
 	$(B)/drop_test
 	$(PYTHON) tests/jpeg_test.py $(B)/jpeg_test
 	$(PYTHON) tests/pipeline_test.py $(B)/pipeline_test
-	$(PYTHON) tests/board/smoke.py $(B)/board_test
+	$(PYTHON) tests/board/smoke.py $(B)/board_test $(B)/board_debug_test
 
 SAN := -g -O1 -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all
 ifeq ($(shell uname -s),Linux)
@@ -40,7 +40,7 @@ $(DROP)/ad_airpaper.h:
 
 # Keep the public test paths stable, including when switching back to a cached
 # dependency version. macOS Make 3.81 cannot distinguish edits in one second.
-DROP_TESTS := $(addprefix $(B)/,drop_test pipeline_test board_test)
+DROP_TESTS := $(addprefix $(B)/,drop_test pipeline_test board_test board_debug_test)
 .PHONY: $(DROP_TESTS)
 $(DROP_TESTS): $(B)/%: $(DROP_BUILD)/%
 	@test "$@" -ef "$<" || ln -sf "drop-$(DROP_KEY)/$*" "$@"
@@ -78,14 +78,18 @@ preview: $(B)/preview
 firmware:
 	bash tools/board.sh build
 
+firmware-debug:
+	bash tools/board.sh build-debug
+
 clean:
 	rm -rf build .work/patched
 
 $(B)/render_test: tests/render_test.cpp $(S)/render.cpp $(HDR) | $(B)
 	$(CXX) $(CXXOPT) $< $(S)/render.cpp -o $@
 
-$(DROP_BUILD)/board_test: firmware/AirPaper/AirPaper.ino $(wildcard tests/board/*.cpp tests/board/*.h tests/board/*/*.h) $(CORE) $(HDR) $(B)/tjpgd.o tests/drop_host/miniz.h | $(DROP_BUILD) prepare
-	$(CXX) $(CXXOPT) $(DROPINC) -Itests/board -isystem $(DROP)/../.. -DARDUINO_ARCH_ESP32 -DCONFIG_IDF_TARGET_ESP32S3=1 -DBOARD_HAS_PSRAM tests/board/smoke.cpp $(CORE) $(B)/tjpgd.o -o $@
+$(DROP_BUILD)/board_debug_test: BOARD_FLAGS := -DAIRPAPER_NO_PANEL=1
+$(DROP_BUILD)/board_test $(DROP_BUILD)/board_debug_test: firmware/AirPaper/AirPaper.ino $(wildcard tests/board/*.cpp tests/board/*.h tests/board/*/*.h) $(CORE) $(HDR) $(B)/tjpgd.o tests/drop_host/miniz.h | $(DROP_BUILD) prepare
+	$(CXX) $(CXXOPT) $(DROPINC) -Itests/board -isystem $(DROP)/../.. -DARDUINO_ARCH_ESP32 -DCONFIG_IDF_TARGET_ESP32S3=1 -DBOARD_HAS_PSRAM $(BOARD_FLAGS) tests/board/smoke.cpp $(CORE) $(B)/tjpgd.o -o $@
 
 .PHONY: reference
 STYLE := $(SR)/software/examples/epd37-jd7601/components/image_style
