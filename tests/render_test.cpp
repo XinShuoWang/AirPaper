@@ -1,5 +1,5 @@
 #include "core/workspace.h"
-#include "render.h"
+#include "image/render.h"
 #include <cassert>
 #include <cstdio>
 #include <cstring>

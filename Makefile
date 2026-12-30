@@ -4,9 +4,14 @@ PYTHON ?= python3
 CXXFLAGS ?= -O2
 CFLAGS ?= -O2
 CXXOPT := -std=c++17 -ffp-contract=off -I$(S) -Wall -Wextra -Werror -pthread $(CXXFLAGS)
-CORE := $(S)/archive.cpp $(S)/receiver.cpp $(S)/hooks.cpp $(S)/jpeg.cpp $(S)/display/panel.cpp $(S)/render.cpp
+RECEIVE := $(S)/receive/archive.cpp $(S)/receive/receiver.cpp $(S)/receive/hooks.cpp
+CORE := $(RECEIVE) $(S)/image/jpeg.cpp $(S)/image/render.cpp $(S)/display/panel.cpp
 BOARD := $(S)/app/application.cpp $(S)/board/spi_panel.cpp
-HDR := $(wildcard $(S)/*.h $(S)/*/*.h)
+CORE_HDR := $(wildcard $(S)/core/*.h)
+TJPGD_HDR := $(S)/tjpgd/tjpgd.h $(S)/tjpgd/tjpgdcnf.h
+JPEG_HDR := $(CORE_HDR) $(S)/image/jpeg.h $(TJPGD_HDR)
+RENDER_HDR := $(CORE_HDR) $(S)/image/render.h
+HDR := $(wildcard $(S)/*/*.h)
 DROP_KEY := $(shell $(PYTHON) tools/prepare.py --key)
 ifeq ($(DROP_KEY),)
 $(error Cannot identify ESP32Drop inputs)
@@ -14,7 +19,7 @@ endif
 DROP_BUILD := $(B)/drop-$(DROP_KEY)
 DROP := .work/patched/$(DROP_KEY)/ESP32Drop/src/airdrop/core
 DROPINC := -Itests/drop_host -I$(DROP) -Wno-unused-function
-JPEG := $(S)/jpeg.cpp $(B)/tjpgd.o
+JPEG := $(S)/image/jpeg.cpp $(B)/tjpgd.o
 
 .PHONY: test sanitize prepare preview clean firmware firmware-debug
 test: $(B)/board_test $(B)/board_debug_test $(B)/render_test $(B)/archive_test $(B)/jpeg_test $(B)/panel_test $(B)/drop_test $(B)/pipeline_test $(B)/preview
@@ -52,16 +57,16 @@ $(DROP_BUILD):
 $(B):
 	mkdir -p $@
 
-$(B)/tjpgd.o: $(S)/tjpgd/tjpgd.c $(HDR) | $(B)
+$(B)/tjpgd.o: $(S)/tjpgd/tjpgd.c $(TJPGD_HDR) | $(B)
 	$(CC) -std=c11 $(CFLAGS) -c $< -o $@
 
-$(B)/jpeg_test: tests/jpeg_test.cpp $(JPEG) $(HDR) | $(B)
+$(B)/jpeg_test: tests/jpeg_test.cpp $(JPEG) $(JPEG_HDR) | $(B)
 	$(CXX) $(CXXOPT) $< $(JPEG) -o $@
 
-$(B)/archive_test: tests/archive_test.cpp $(S)/archive.cpp $(HDR) | $(B)
-	$(CXX) $(CXXOPT) $< $(S)/archive.cpp -o $@
+$(B)/archive_test: tests/archive_test.cpp $(S)/receive/archive.cpp $(S)/receive/archive.h $(S)/core/limits.h | $(B)
+	$(CXX) $(CXXOPT) $< $(S)/receive/archive.cpp -o $@
 
-$(B)/panel_test: tests/panel_test.cpp tests/fake_panel.h $(S)/display/panel.cpp $(HDR) | $(B)
+$(B)/panel_test: tests/panel_test.cpp tests/fake_panel.h $(S)/display/panel.cpp $(S)/display/panel.h $(S)/core/layout.h | $(B)
 	$(CXX) $(CXXOPT) $< $(S)/display/panel.cpp -o $@
 
 $(DROP_BUILD)/drop_test: tests/drop_test.cpp tests/drop_host/miniz.h | $(DROP_BUILD) prepare
@@ -70,8 +75,8 @@ $(DROP_BUILD)/drop_test: tests/drop_test.cpp tests/drop_host/miniz.h | $(DROP_BU
 $(DROP_BUILD)/pipeline_test: tests/pipeline_test.cpp $(CORE) $(HDR) tests/fake_panel.h $(B)/tjpgd.o tests/drop_host/miniz.h | $(DROP_BUILD) prepare
 	$(CXX) $(CXXOPT) $(DROPINC) $< $(CORE) $(B)/tjpgd.o -lz -o $@
 
-$(B)/preview: tools/preview.cpp $(JPEG) $(S)/render.cpp $(HDR) | $(B)
-	$(CXX) $(CXXOPT) $< $(JPEG) $(S)/render.cpp -o $@
+$(B)/preview: tools/preview.cpp $(JPEG) $(S)/image/render.cpp $(JPEG_HDR) $(RENDER_HDR) | $(B)
+	$(CXX) $(CXXOPT) $< $(JPEG) $(S)/image/render.cpp -o $@
 
 preview: $(B)/preview
 	$< "$(IMAGE)" "$(B)/preview.ppm"
@@ -85,8 +90,8 @@ firmware-debug:
 clean:
 	rm -rf build .work/patched
 
-$(B)/render_test: tests/render_test.cpp $(S)/render.cpp $(HDR) | $(B)
-	$(CXX) $(CXXOPT) $< $(S)/render.cpp -o $@
+$(B)/render_test: tests/render_test.cpp $(S)/image/render.cpp $(RENDER_HDR) | $(B)
+	$(CXX) $(CXXOPT) $< $(S)/image/render.cpp -o $@
 
 $(DROP_BUILD)/board_debug_test: BOARD_FLAGS := -DAIRPAPER_NO_PANEL=1
 $(DROP_BUILD)/board_test $(DROP_BUILD)/board_debug_test: firmware/AirPaper/AirPaper.ino $(wildcard tests/board/*.cpp tests/board/*.h tests/board/*/*.h) $(CORE) $(BOARD) $(HDR) $(B)/tjpgd.o tests/drop_host/miniz.h | $(DROP_BUILD) prepare
@@ -99,5 +104,5 @@ reference: | $(B)
 	for src in image_style image_style_low_noise image_style_experimental; do \
 	    $(CC) -O2 -ffp-contract=off -c "$(STYLE)/$$src.c" -o "$(B)/$$src.o" || exit 1; \
 	done
-	$(CXX) $(CXXOPT) -I"$(STYLE)" tests/natural_reference.cpp $(S)/render.cpp $(B)/image_style*.o -o $(B)/reference
+	$(CXX) $(CXXOPT) -I"$(STYLE)" tests/natural_reference.cpp $(S)/image/render.cpp $(B)/image_style*.o -o $(B)/reference
 	$(B)/reference

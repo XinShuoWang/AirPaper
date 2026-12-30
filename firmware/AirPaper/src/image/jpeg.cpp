@@ -1,6 +1,6 @@
 #include "jpeg.h"
-#include "core/limits.h"
-#include "tjpgd/tjpgd.h"
+#include "../core/limits.h"
+#include "../tjpgd/tjpgd.h"
 
 #include <cstdlib>
 #include <cstring>

@@ -1,6 +1,6 @@
 #pragma once
-#include "core/layout.h"
-#include "core/types.h"
+#include "../core/layout.h"
+#include "../core/types.h"
 
 namespace airpaper {
 // One baseline JPEG. On success the reader has reached EOF and photo.rgb

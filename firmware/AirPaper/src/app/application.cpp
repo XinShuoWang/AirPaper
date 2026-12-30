@@ -5,11 +5,11 @@
 #include <esp_heap_caps.h>
 #include <esp_timer.h>
 #include <new>
-#include "../hooks.h"
+#include "../receive/hooks.h"
 #if !AIRPAPER_NO_PANEL
 #include "../board/spi_panel.h"
 #endif
-#include "../render.h"
+#include "../image/render.h"
 
 #ifndef ESP32DROP_AIRPAPER_STREAM
 #error "Use the patched ESP32Drop library via tools/board.sh"

@@ -1,8 +1,8 @@
 // Real sender framing -> HTTP body -> cpio -> bounded two-task pipe ->
 // baseline JPEG -> render -> recorded physical panel transactions.
 #include "fake_panel.h"
-#include "hooks.h"
-#include "render.h"
+#include "receive/hooks.h"
+#include "image/render.h"
 #include "ad_airpaper.h"
 #include "ad_pack.h"
 #include "ad_zlib.h"

@@ -1,6 +1,6 @@
 // Optional cross-check. Build against the SR repository, never linked into firmware.
 #include "core/workspace.h"
-#include "render.h"
+#include "image/render.h"
 extern "C" {
 #include "image_style.h"
 }

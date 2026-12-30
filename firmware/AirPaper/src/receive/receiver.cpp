@@ -1,5 +1,5 @@
 #include "receiver.h"
-#include "jpeg.h"
+#include "../image/jpeg.h"
 #include <algorithm>
 #include <chrono>
 #include <cstring>

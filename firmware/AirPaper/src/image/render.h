@@ -1,6 +1,6 @@
 #pragma once
-#include "core/types.h"
-#include "core/workspace.h"
+#include "../core/types.h"
+#include "../core/workspace.h"
 
 namespace airpaper {
 // Palette indexed by the SR-EPD37 nibble, with 4 unused. RGB is the

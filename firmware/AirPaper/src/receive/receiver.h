@@ -1,8 +1,8 @@
 #pragma once
 #include "archive.h"
-#include "core/limits.h"
-#include "core/types.h"
-#include "core/workspace.h"
+#include "../core/limits.h"
+#include "../core/types.h"
+#include "../core/workspace.h"
 #include <atomic>
 #include <condition_variable>
 #include <mutex>

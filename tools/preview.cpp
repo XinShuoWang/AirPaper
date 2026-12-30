@@ -1,7 +1,7 @@
-#include "jpeg.h"
+#include "image/jpeg.h"
 #include "core/limits.h"
 #include "core/workspace.h"
-#include "render.h"
+#include "image/render.h"
 #include <cstdio>
 
 static size_t readFile(void *f, uint8_t *buf, size_t size) {
