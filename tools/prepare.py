@@ -1,5 +1,6 @@
 """Publish a complete, immutable ESP32Drop tree for each set of build inputs."""
 from hashlib import sha256
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -30,11 +31,13 @@ def prepare(key):
 
     cache.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=cache) as tmp:
-        stage = Path(tmp).resolve().relative_to(Path.cwd())
+        stage = Path(tmp).resolve()
         shutil.copytree(source, stage, dirs_exist_ok=True)
-        # Run at the repository root so git apply never skips nested paths.
-        subprocess.run(["git", "apply", "--whitespace=nowarn",
-                        f"--directory={stage}", patch], check=True)
+        # Apply to the copied library in isolation. An enclosing repository
+        # would otherwise make git filter paths relative to its own root.
+        subprocess.run(["git", "apply", "--whitespace=nowarn", patch.resolve()],
+                       cwd=stage, check=True,
+                       env={**os.environ, "GIT_CEILING_DIRECTORIES": str(stage.parent)})
         src = stage / "ESP32Drop/src/airdrop"
         if not (src / "core/ad_airpaper.h").is_file() or not any(
             line == "#define ESP32DROP_AIRPAPER_STREAM 1"

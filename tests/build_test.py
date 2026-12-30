@@ -18,7 +18,10 @@ def build(directory, out="build/host", names=(*consumers, "render_test")):
 
 
 with tempfile.TemporaryDirectory() as tmp:
-    work = Path(tmp)
+    # A source archive can live inside another Git working tree.
+    subprocess.run(["git", "init", "-q", tmp], check=True)
+    work = Path(tmp) / "checkout"
+    work.mkdir()
     shutil.copy(root / "Makefile", work)
     for folder in ("firmware", "third_party", "patches", "tools", "tests"):
         shutil.copytree(root / folder, work / folder)
