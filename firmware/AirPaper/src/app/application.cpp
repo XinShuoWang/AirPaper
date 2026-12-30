@@ -29,6 +29,30 @@ static void memoryReport() {
         unsigned(heap_caps_get_minimum_free_size(MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)));
 }
 
+#if AIRPAPER_NO_PANEL
+// Zero until the listener task has started. It initializes TLS asynchronously.
+// Sample from loop(), never from the radio or TLS task. Decoding can defer a
+// sample, and the final upload count can arrive after we consume the photo.
+static constexpr uint64_t ReportMs = 5000;
+static uint64_t nextReport;
+
+static void reportReception() {
+    const auto now = bootMillis();
+    if (!nextReport || now < nextReport) return;
+    nextReport = now + ReportMs;
+    AdStatus s{};
+    ad_stats_read(&s);
+    Serial.printf("mode=NO_PANEL boot_ms=%lu admission=%s tls_alg=%s largest_internal=%u\n",
+        (unsigned long)now, airpaper_available() ? "open" : "closed",
+        s.tls_alg ? s.tls_alg : "none",
+        unsigned(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)));
+    Serial.printf("drop query_seen=%u resp_tx=%u tcp_accept=%u tls_ok=%u discover_ok=%u "
+                  "ask_ok=%u upload_ok=%u file_err=%u\n",
+        unsigned(s.query_seen), unsigned(s.resp_tx), unsigned(s.tcp_accept), unsigned(s.tls_ok),
+        unsigned(s.discover_ok), unsigned(s.ask_ok), unsigned(s.upload_ok), unsigned(s.file_err));
+}
+#endif
+
 static void present() {
 #if AIRPAPER_NO_PANEL
     // CRC-32/IEEE over the complete row-major frame, before SPI reordering.
@@ -80,12 +104,21 @@ void begin() {
     }
     receiver = &instance;
     bind(instance);
+#if AIRPAPER_NO_PANEL
+    nextReport = bootMillis() + ReportMs;
+    Serial.printf("AirPaper listener task started, Everyone, window ends at %lu s from boot\n",
+                  (unsigned long)(WindowMs / 1000));
+#else
     Serial.printf("AirPaper ready, Everyone, window ends at %lu s from boot\n",
                   (unsigned long)(WindowMs / 1000));
+#endif
     memoryReport();
 }
 
 void tick() {
+#if AIRPAPER_NO_PANEL
+    reportReception();
+#endif
     if (!receiver) { delay(250); return; }
     static bool expired = false;
     if (!expired && bootMillis() >= WindowMs) {

@@ -43,6 +43,29 @@ int ad_begin(const char *name, uint32_t limit) {
     return scenario == "drop" ? -1 : 0;
 }
 
+void ad_stats_read(AdStatus *s) {
+    assert(scenario == "debug" && bootStep == 2);
+    *s = {};
+    s->tls_alg = "none";
+    if (ms >= 10000) {
+        s->tls_alg = "EC";
+        s->query_seen = 9;
+        s->resp_tx = 8;
+        s->tcp_accept = 7;
+        s->tls_ok = 6;
+        s->discover_ok = 5;
+        s->ask_ok = 4;
+        s->file_err = 3;
+        strcpy(s->file_errmsg, "do-not-log");
+    }
+    if (ms >= 15000) s->upload_ok = 1;
+}
+
+size_t heap_caps_get_largest_free_block(unsigned caps) {
+    assert(scenario == "debug" && caps == (MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
+    return 23456;
+}
+
 void *heap_caps_malloc(size_t n, unsigned caps) {
     if (caps & MALLOC_CAP_DMA) {
         assert(scenario != "debug");
@@ -143,12 +166,20 @@ int main(int argc, char **argv) {
     assert(!dma && psram == 1 && !resets && !sent && !refreshes);
     assert(bootStep == (scenario == "ram" ? 0 : scenario == "awdl" ? 1 : 2));
     if (bootStep != 2 || scenario == "drop") {
+        ms = 5000;
+        loop();
         assert(!airpaper_available());
         assert(!airpaper_open());
         assert(!bus);
         return 0;
     }
     assert(airpaper_available());
+    // The listener task may be running well before TLS has initialized.
+    // Run both builds over the same interval to catch debug output in production.
+    for (int t : {4999, 5000, 9999, 10000}) {
+        ms = t;
+        loop();
+    }
 
     std::vector<uint8_t> jpeg(std::istreambuf_iterator<char>(std::cin), {});
     AdPackFile file{"photo.jpg", jpeg.data(), uint32_t(jpeg.size()), 0};
@@ -163,6 +194,8 @@ int main(int argc, char **argv) {
     loop();
     assert(!airpaper_open() && !bus && !device && !dma);
     if (scenario == "debug") {
+        ms = 15000;
+        loop(); // upload_ok is updated by the TLS task after the photo is committed
         assert(!touches && !resets && !sent && !refreshes);
         return 0;
     }
