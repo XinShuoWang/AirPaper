@@ -49,6 +49,21 @@ make firmware
 
 脚本使用 [Arduino-ESP32 3.3.8](https://github.com/espressif/arduino-esp32/tree/3.3.8) 和随包固定的 ESP32Drop 源码，在临时目录应用流式接收补丁。请勿直接替换成未修改的 ESP32Drop。编译后使用 `build/esp32s3/AirPaper-ESP32S3-N16R8.bin`。如需通过 Arduino CLI 构建并直接上传，可运行 `bash tools/board.sh flash "$PORT"`。此路径按各自偏移写入分段文件。
 
+## 无屏调试
+
+只有开发板时，完成上面的工具链安装后运行 `make firmware-debug`。调试版保留 AirDrop 接收、JPEG 解码、缩放和六色渲染，跳过屏幕 GPIO、SPI、DMA 和电源控制。它与正式版分别使用独立的构建目录。
+
+按[烧录说明](#写入现成固件)核对板型、备份和端口后，可在项目根目录写入调试镜像并打开串口。
+
+```bash
+python3 -m esptool --chip esp32s3 --port "$PORT" write-flash 0x0 build/esp32s3-debug/AirPaper-ESP32S3-N16R8-debug.bin
+python3 -m serial.tools.miniterm "$PORT" 115200
+```
+
+启动时串口输出 `mode=NO_PANEL`。投送一张基线 JPEG 后，查看尺寸、方向、日期、接收耗时、缓冲峰值和内存余量。`panel=SKIPPED frame_bytes=172800` 表示已生成整帧并跳过刷屏。`frame_crc32` 是 SPI 重排前整幅 4 位打包画面的 CRC-32，可用于对比相同输入。它不能验证实屏效果或下电时序。
+
+仍然每次上电只接受一张有效照片。接屏验证前请换回 `make firmware` 生成的正式镜像。快速上传命令 `bash tools/board.sh flash "$PORT"` 始终构建并写入正式版。
+
 ## 换一张照片
 
 1. 上电后，在 iPhone「照片」中选择一张，分享给「AirPaper」。接收使用「所有人」模式，附近其他人也可发送，建议在自己可控的环境里通电。
