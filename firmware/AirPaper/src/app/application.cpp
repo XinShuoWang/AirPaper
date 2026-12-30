@@ -59,18 +59,23 @@ void begin() {
     Serial.begin(115200);
 #if AIRPAPER_NO_PANEL
     Serial.println("mode=NO_PANEL");
+#else
+    if (!setPanelIdle()) {
+        Serial.println("Panel GPIO initialization failed, skipping reception");
+        return;
+    }
 #endif
     void *block = heap_caps_malloc(sizeof(Storage),
                                   MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
     if (!block) {
-        Serial.println("No PSRAM workspace, leaving panel untouched");
+        Serial.println("No PSRAM workspace, skipping refresh");
         return;
     }
     memory = new (block) Storage;
     static Receiver instance(*memory, bootMillis);
     if (awdl_begin() != ESP_OK ||
         ad_begin("AirPaper", Archive::MaxArchive) != 0) {
-        Serial.println("AirDrop startup failed, leaving panel untouched");
+        Serial.println("AirDrop startup failed, skipping refresh");
         return;
     }
     receiver = &instance;

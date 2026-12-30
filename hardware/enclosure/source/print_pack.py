@@ -6,7 +6,8 @@ from zipfile import ZipFile, ZIP_DEFLATED, ZipInfo
 root = Path(__file__).resolve().parents[1]
 output = root.parents[1] / "build" / "AirPaper-R1-fit-check.zip"
 files = ["ORDER.txt", "step/front.step", "step/back.step", "stl/front.stl", "stl/back.stl",
-         "drawings/dimensions.svg", "drawings/section.svg", "drawings/assembly.svg"]
+         "drawings/dimensions.svg", "drawings/section.svg", "drawings/assembly.svg",
+         "drawings/stops.svg"]
 
 
 def pack():

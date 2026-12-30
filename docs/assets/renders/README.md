@@ -20,9 +20,9 @@ A sunlit architectural lifestyle photograph of this one small card held directly
 
 ## 从 CAD 重现工程视图
 
-[正面](front.png) · [背面](back.png) · [双口侧面](side.png) · [爆炸图](exploded.png) · [厚度对比](../diagrams/thickness.svg)
+[正面](front.png) · [背面](back.png) · [双口侧面](side.png) · [背盖内侧](inside.png) · [爆炸图](exploded.png) · [厚度对比](../diagrams/thickness.svg)
 
-工程视图直接加载前框和背盖 STL，屏幕使用项目的金毛图片作纹理。绿色块表示主控板、驱动板和开关的预留体积。两枚圆磁铁与磁条同时展开便于辨认安装位置。端口内部仅为示意。爆炸间距用于观察分层，不能当作装配间距。
+工程视图直接加载前框和背盖 STL，屏幕使用项目的金毛图片作纹理。背盖内侧图只显示打印件，便于区分板边挡角、三角加强筋、贴胶台面和四个圆形磁槽。爆炸图中的两个绿色块分别表示 ESP32 主控板和屏幕转接板的预留体积。四枚小圆磁铁分两排展开，下排间距较大，给排线留出空间。端口内部仅为示意。爆炸间距用于观察分层，不能当作装配间距。
 
 在仓库根目录使用[外壳模型](../../../hardware/enclosure/source/model.py)的 CadQuery 环境运行第一行。在独立的 Python 3.11 环境中安装 `bpy==4.3.0` 和 `numpy==1.26.4` 后运行第二行。用 `draft` 替换 `render` 可将草稿输出至 `build/cad-preview/`。
 
@@ -30,3 +30,5 @@ A sunlit architectural lifestyle photograph of this one small card held directly
 python tools/render_cad.py extract
 python tools/render_cad.py render
 ```
+
+只更新背盖内侧和爆炸图时，第二行用 `python tools/render_cad.py render --views inside exploded`。

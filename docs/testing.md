@@ -19,7 +19,7 @@ python3 tests/integration/build_test.py
 | --- | --- |
 | [unit](../tests/unit/) | cpio 分段与截断、JPEG 方向、日期、GPS、离线地名匹配、大图、六色排版、SPI 每个字节、BUSY 和故障清理 |
 | [integration](../tests/integration/) | 从封包到刷屏的双线程流程，传输中断、跨 600 秒、失败重试与一次更新。固定样本分别走预览和无屏启动流程 |
-| [board](../tests/board/) | 编译真实 .ino 和 app，模拟分配、启动、GPIO、SPI、时钟和电源控制。正式与调试分别编译 |
+| [board](../tests/board/) | 编译真实 .ino 和 app，模拟分配、启动、GPIO、SPI 和时钟。检查正式版启动和清理后的空闲电平、GPIO18 未被使用，以及无屏版不操作屏幕引脚 |
 | [support](../tests/support/) | 总线记录器、主机解压适配和输入生成器 |
 | [fixtures](../tests/fixtures/) | 固定输入、逐像素预览和整帧 CRC32。出现差异应先查看失败矩形或帧摘要 |
 
@@ -48,6 +48,6 @@ make reference SR=.work/reference
 
 ## 文档与交付文件
 
-运行 `python3 tests/integration/docs_test.py` 验证本地链接、页内引用、SVG 格式，以及固件 GPIO 与接线表、模块原理图、彩色焊接图的对应。该检查覆盖六路屏幕信号及原理图上的两个辅助引脚。它无法识别到货板的物理针序。
+运行 `python3 tests/integration/docs_test.py` 验证本地链接、页内引用、SVG 格式，以及固件 GPIO 与接线表、模块原理图、彩色焊接图的对应。该检查覆盖六路屏幕信号及原理图上的辅助片选 GPIO17，还检查 GPIO18 未分配及三张接线图保留 3V3、VCC 和 GND 标记。它无法识别到货板的物理针序。
 
 运行 `python3 hardware/enclosure/source/print_pack.py` 打包前框和背盖，再解包比对每个文件。需要重建几何时，请按[外壳复验](../hardware/enclosure/README.md#改尺寸与复验)另装 CAD 依赖。CI 的打印包检验只检查已提交的交付文件。

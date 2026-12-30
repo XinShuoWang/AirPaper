@@ -75,6 +75,7 @@ PanelStage refresh(const uint8_t *frame, PanelBus &bus, uint8_t *block) {
     bus.pauseMs(10);
     if (!waitFor(bus, true, RefreshMs)) return Stage::RefreshReady;
 
+    // Turn off the controller's drive voltages before sleep. VCC stays on.
     if (!command(bus, 0x02, 0)) return Stage::PowerOff;
     bus.pauseMs(10);
     if (!waitFor(bus, true, ReadyMs)) return Stage::PowerOffReady;

@@ -13,17 +13,18 @@ outcomes = {
     "busy-high": b"panel=ERROR stage=busy_assert cleanup=OK",
     "busy-low": b"panel=ERROR stage=refresh_ready cleanup=OK",
     "cleanup": b"panel=ERROR stage=cleanup cleanup=ERROR",
+    "idle-cleanup": b"panel=ERROR stage=cleanup cleanup=ERROR",
     "write-cleanup": b"panel=ERROR stage=write_frame cleanup=ERROR",
     "ok": b"panel=ASLEEP",
 }
-for scenario in ["ram", "awdl", "drop", *outcomes]:
+for scenario in ["idle", "ram", "awdl", "drop", *outcomes]:
     result = subprocess.run([sys.argv[1], scenario], input=image.getvalue(),
                             stdout=subprocess.PIPE, check=True, timeout=12)
     if scenario in outcomes:
         assert result.stdout.count(b"panel=") == 1 and outcomes[scenario] in result.stdout, result.stdout
     else:
         assert b"panel=" not in result.stdout, result.stdout
-print("sketch: boot, startup failures, PSRAM, DMA, BUSY, combined faults and one full refresh passed")
+print("sketch: boot, idle pins, startup failures, PSRAM, DMA, BUSY, cleanup and one full refresh passed")
 
 # A 32:48 photo fills 384 x 576 pixels at (48, 24). Two pixels share a byte.
 for color, pair in [("black", 0x00), ("white", 0x11)]:

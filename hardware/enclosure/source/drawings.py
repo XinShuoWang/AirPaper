@@ -1,6 +1,6 @@
 """Generate the R1 drawing set. Dimensions follow Card, sheet layout is sized for R1."""
 from html import escape
-from model import ROOT, Card, back, cq, envelopes, front, pads
+from model import ROOT, Card, back, cq, envelopes, front, magnets, pads, rib_profiles, stop_profiles
 
 p = Card()
 out = ROOT / "drawings"
@@ -59,7 +59,7 @@ def header(number, title, sub):
     rect(0, 0, 1680, 1188, paper, "none")
     text(52, 53, "AirPaper   /   R1", 29, teal, 700)
     text(352, 55, title, 33, ink, 700)
-    text(1628, 50, f"ME  {number}   /   03", 19, grey, 600, "end")
+    text(1628, 50, f"ME  {number}   /   04", 19, grey, 600, "end")
     line(52, 82, 1628, 82, ink, 2)
     text(52, 115, sub, 19, grey)
     line(52, 1112, 1628, 1112, grey, 1.5)
@@ -118,26 +118,30 @@ def dimensions():
     Y = lambda v: y+h/2-k*v
     for px, py, pw, ph, pz in pads(p):
         rect(X(px-pw/2), Y(py+ph/2), pw*k, ph*k, "#b6cfc8", grey, 1.5, 4)
-    for x in (-p.disc_x, p.disc_x):
-        circle(X(x), Y(p.disc_y), k*(p.disc_d/2+p.mag_slack+p.mag_rim), milk)
-        circle(X(x), Y(p.disc_y), k*(p.disc_d/2+p.mag_slack), "#dce7e4", teal)
-    dim(X(-p.disc_x), X(p.disc_x), y-33, f"{2*p.disc_x:g}  中心距", Y(p.disc_y))
-    text(X(0), Y(p.disc_y)+6, f"2 × ⌀{p.disc_d+2*p.mag_slack:g}", 18, teal, 600, "middle")
-    for diff, fill in ((p.mag_rim, milk),(0, "#dce7e4")):
-        sw, sh = (p.strip_w+2*(p.mag_slack+diff))*k, (p.strip_h+2*(p.mag_slack+diff))*k
-        rect(X(0)-sw/2, Y(p.strip_y)-sh/2, sw, sh, fill, teal, 1.5, k*(0.5+diff))
-    text(X(0), Y(p.strip_y)+7, f"磁条槽   {sw/k:g} × {sh/k:g}", 18, teal, 600, "middle")
+    for _, x, yy in magnets(p):
+        circle(X(x), Y(yy), k*(p.disc_d/2+p.mag_slack+p.mag_rim), milk)
+        circle(X(x), Y(yy), k*(p.disc_d/2+p.mag_slack), "#dce7e4", teal)
+    dim(X(-p.disc_top_x), X(p.disc_top_x), y-33, f"{2*p.disc_top_x:g}  中心距", Y(p.disc_y))
+    text(X(0), Y(p.disc_y)+6, f"4 × ⌀{p.disc_d+2*p.mag_slack:g}", 18, teal, 600, "middle")
+    dim(X(-p.disc_bottom_x), X(p.disc_bottom_x), Y(-45.95),
+        f"{2*p.disc_bottom_x:g}  中心距", Y(-p.disc_y))
+    for x, yy, dx, dy, _ in rib_profiles(p):
+        rw, rh = (abs(dx) or p.rib_width)*k, (abs(dy) or p.rib_width)*k
+        rect(X(x+dx/2)-rw/2, Y(yy+dy/2)-rh/2, rw, rh, copper, amber, 1)
+    for points, _ in stop_profiles(p):
+        poly = " ".join(f"{X(u):g},{Y(v):g}" for u,v in points)
+        add(f'<polygon points="{poly}" fill="{teal}" stroke="{ink}" stroke-width="1"/>')
     for x, yc, width, height in [(p.mcu_left, p.mcu_y, p.mcu_w, p.mcu_h),
-            (-p.drv_size/2, p.drv_bottom+p.drv_size/2, p.drv_size, p.drv_size),
-            (p.switch_x-p.switch_w/2, p.switch_y, p.switch_w, p.switch_h)]:
+            (-p.drv_size/2, p.drv_bottom+p.drv_size/2, p.drv_size, p.drv_size)]:
         rect(X(x), Y(yc+height/2), width*k, height*k, "none", teal, 1.8, 0, 'stroke-dasharray="7 5"')
     text(X(-3), Y(p.mcu_y)+7, "主控板    57.15 × 27.94", 20, teal, 650, "middle")
     text(X(0), Y(-18), "转接板", 21, teal, 650, "middle")
     text(X(0), Y(-18)+32, f"{p.drv_size:g} × {p.drv_size:g}   假设", 19, grey, 600, "middle")
-    text(X(p.switch_x), Y(p.switch_y)+7, "开关", 17, ink, 600, "middle")
-    text(X(24), Y(-19), "粘台", 18, grey, 600, "middle")
-    line(X(23), Y(-20), X(15.5), Y(-33.5), grey)
-    for xx, title in [(mid, "正视   /   前框"), (sx,"左视   /   双口共窗"), (X(0),"背盖内面   /   虚线为板件占位")]:
+    text(X(25), Y(-17), "加强筋", 17, amber, 650, "middle")
+    line(X(24), Y(-14), X(21.5), Y(-5.5), amber)
+    text(X(25), Y(-23), "挡角", 18, teal, 650, "middle")
+    line(X(24), Y(-24), X(18.45), Y(-32), teal)
+    for xx, title in [(mid, "正视   /   前框"), (sx,"左视   /   双口共窗"), (X(0),"背盖内面   /   虚线为板边，浅绿为粘台")]:
         text(xx, 1032, title, 22, ink, 650, "middle")
     text(840, 1084, f"USB 中心距顶 22、34，距背面 {p.port_z:g}   ·   插口间距与高度均为试装假设   ·   开窗标注取最小透孔，正面倒角 0.25", 20, amber, 550, "middle")
     save("dimensions")
@@ -146,7 +150,7 @@ def dimensions():
 def section():
     header("02", "厚度分解和排线回折", "A—A 取 X = +12。左端是卡片顶部。剖面从实体模型截取，磁体和电子件使用占位尺寸。")
     colors = {"front":sand, "back":"#d5cbb3", "glass":"#b3d3dd", "driver":"#79b7a5",
-              "FPC_route":copper, "ESP32_S3":"#aad3c7", "disc_R":"#899aab", "strip":"#899aab"}
+              "FPC_route":copper, "ESP32_S3":"#aad3c7"}
     solids = {"front":front(p), "back":back(p), **dict(envelopes(p))}
     wires = []
     for name, solid in solids.items():
@@ -158,10 +162,11 @@ def section():
     def profile(scale, cx, base):
         for name, points in wires:
             poly = " ".join(f"{cx-v.y*scale:.2f},{base-v.z*scale:.2f}" for v in points)
-            add(f'<polygon points="{poly}" fill="{colors[name]}" stroke="{ink}" stroke-width="1.4"/>')
+            fill = "#899aab" if name.startswith("disc_") else colors[name]
+            add(f'<polygon points="{poly}" fill="{fill}" stroke="{ink}" stroke-width="1.4"/>')
 
     profile(15, 840, 444)
-    for x, a, label in ((235, 421, "圆磁体"),(535, 355, "主控板"),(1080, 350, "转接板"),(1455, 440, "磁条")):
+    for x, a, label in ((235, 421, "圆磁体"),(535, 355, "主控板"),(1080, 350, "转接板"),(1455, 440, "背盖底板")):
         line(x, a, x, 478, grey)
         text(x, 503, label, 20, ink, 600, "middle")
     for x, y, label in ((194, 274, "前框"), (662, 291, "玻璃"), (1168, 307, "净空"),(1490, 293, "排线")):
@@ -227,19 +232,28 @@ def assembly():
     for x, y, w, h, z in pads(p):
         sides(x, y, w, h, 916-(z-p.lid)*4, 916, "#c5b995")
         layer(x, y, w, h, 916-(z-p.lid)*4, milk)
-    for x in (-p.disc_x, p.disc_x):
-        layer(x, p.disc_y, 10.6, 10.6, 912, milk, 5.3)
-        layer(x, p.disc_y, p.disc_d, p.disc_d, 907, "#8195a5", p.disc_d/2)
-    layer(0, p.strip_y, p.strip_w+2.6, p.strip_h+2.6, 913, milk, 1.3)
-    layer(0, p.strip_y, p.strip_w, p.strip_h, 907, "#8195a5")
+    rim = p.disc_d+2*(p.mag_slack+p.mag_rim)
+    for _, x, y in magnets(p):
+        layer(x, y, rim, rim, 912, milk, rim/2)
+        layer(x, y, p.disc_d, p.disc_d, 907, "#8195a5", p.disc_d/2)
+
+    def feature(points, fill):
+        path = " ".join(f"{558+6.6*x+3.8*y:g},{916+1.9*x-2.1*y-4*(z-p.lid):g}"
+                        for x,y,z in points)
+        add(f'<polygon points="{path}" fill="{fill}" stroke="{ink}" stroke-width="1.1"/>')
+
+    for vertices, z in stop_profiles(p):
+        for (x, y), (u, v) in zip(vertices, vertices[1:]+vertices[:1]):
+            feature([(x,y,p.lid), (u,v,p.lid), (u,v,z), (x,y,z)], "#72aa98")
+        feature([(x,y,z) for x,y in vertices], teal)
+    for x, y, dx, dy, z in rib_profiles(p):
+        feature([(x,y,z), (x+dx,y+dy,p.lid), (x,y,p.lid)], copper)
     for z, fill in ((752, "#629c91"), (729,"#abdbcc")):
         if z==729:
             sides(p.mcu_left+p.mcu_w/2, p.mcu_y, p.mcu_w, p.mcu_h, 729, 752, "#629c91")
             sides(0,p.drv_bottom+p.drv_size/2,p.drv_size,p.drv_size,729,752,"#629c91")
-            sides(p.switch_x,p.switch_y,p.switch_w,p.switch_h,729,752,"#629c91")
         layer(p.mcu_left+p.mcu_w/2, p.mcu_y, p.mcu_w, p.mcu_h, z, fill)
         layer(0, p.drv_bottom+p.drv_size/2, p.drv_size, p.drv_size, z, fill)
-        layer(p.switch_x,p.switch_y,p.switch_w,p.switch_h,z,fill)
     layer(p.mcu_left+p.mcu_w+p.antenna/2, p.mcu_y, p.antenna,18,740, "#375c57")
     for y in (p.mcu_y-p.jack_offset, p.mcu_y+p.jack_offset):
         layer(p.mcu_left+1, y, 6, 9.2, 726, "#c4d0d3", 1)
@@ -261,8 +275,8 @@ def assembly():
     notes = [
         ("01", "前框", "先核对开窗与屏幕方向，再贴边胶。", 313, 902),
         ("02", "屏幕和排线", "排线向底边引出，试折后再定位板件。", 520, 881),
-        ("03", "主控、转接板和开关", "双 USB 朝左，U1 朝上，焊线避开天线。", 708, 855),
-        ("04", "平背盖和磁件", "内嵌圆片、磁条可选装。合盖前先试吸。", 925, 890)
+        ("03", "主控和屏幕转接板", "双 USB 朝左，U1 朝上，焊线避开天线。", 708, 855),
+        ("04", "背盖、挡角和加强筋", "四枚圆磁铁先试吸。胶片仅贴在粘台上。", 925, 890)
     ]
     for index, title, note, yy, start in notes:
         circle(start, yy, 5, teal, teal)
@@ -274,7 +288,67 @@ def assembly():
     save("assembly")
 
 
+def stops():
+    header("04", "板边限位与三角加强筋",
+           "沿 X 方向局部剖视，背盖外面朝下。两图同一比例，橙色标出与挡角和背盖一体成型的加强筋。")
+    lid = back(p)
+    boards = dict(envelopes(p))
+    k, base = 46, 680
+    for index, (name, label, left, edge, cut) in enumerate([
+        ("ESP32_S3", "主控右下角", 76, p.mcu_left+p.mcu_w, p.mcu_y-p.mcu_h/2+2),
+        ("driver", "转接板右下角", 882, p.drv_size/2, p.drv_bottom+5)
+    ]):
+        text(left, 182, label, 26, teal, 700)
+        text(left+702, 182, f"Y = {cut:.2f}", 20, grey, 600, "end")
+        X = lambda x: left+(x-edge+7.5)*k
+        Z = lambda z: base-k*z
+        add(f'<clipPath id="cut{index}"><rect x="{left}" y="258" width="702" height="425"/></clipPath>')
+        add(f'<g clip-path="url(#cut{index})">')
+        for body, fill in ((lid, sand), (boards[name], "#aad3c7")):
+            section = cq.Workplane("XZ", origin=(0, cut, 0)).newObject([body.val()]).section()
+            for wire in section.wires().vals():
+                path = " ".join(f"{X(v.x):g},{Z(v.z):g}" for v in wire.sample(0.005)[0])
+                add(f'<polygon points="{path}" fill="{fill}" stroke="{ink}" stroke-width="1.8"/>')
+        rx, _, run, _, height = next(r for r in rib_profiles(p) if r[2]>0 and r[1]==cut)
+        add(f'<path d="M{X(rx):g} {Z(height):g}L{X(rx+run):g} {Z(p.lid):g}H{X(rx):g}Z" '
+            f'fill="{copper}" stroke="{amber}" stroke-width="1.5"/>')
+        add('</g>')
+        text(left+138, 338, "主控占位" if not index else "转接板 PCB", 21, ink, 650, "middle")
+        if index:
+            plane = p.drv_base+p.drv_component
+            rect(X(edge-3.3), Z(plane), k*2.6, k*p.pcb_tape, teal, "none")
+            text(left+76, 444, f"胶厚 {p.pcb_tape:.2f}", 19, teal, 600, "middle")
+            line(left+128, 438, X(edge-2), Z(plane-p.pcb_tape/2), teal)
+        # Enlarge the gap callout, keeping extension lines at true scale.
+        gap = X(edge+p.stop_play/2)
+        text(gap, 233, f"板边单侧 {p.stop_play:.2f}", 19, teal, 650, "middle")
+        for pos in (X(edge), X(edge+p.stop_play)):
+            line(pos, 245, pos, Z(height+0.2), teal, 1.3, "5 4")
+        line(gap-22, 251, gap+22, 251, teal)
+        text(left+586, 380 if index else 476, "三角加强筋", 20, amber, 650, "middle")
+        line(left+586, 392 if index else 488, X(rx+run*0.32), Z((height+p.lid)/2), amber)
+        dim(X(rx), X(rx+run), 730, f"{run:.2f}", Z(p.lid))
+        line(left, 774, left+702, 774, thin)
+    for i, (title, lines) in enumerate([
+        ("主控  /  四个挡角，六根筋", (
+            "USB 侧挡边厚 0.80，距前框内壁 0.30。两角从上、下侧加筋。",
+            "天线侧两角各有两根筋，给板端留出插拔受力面。",
+            "四个粘台顶面 Z = 2.20，板底 Z = 2.40，挡角顶 Z = 3.40。")),
+        ("转接板  /  四个挡角，八根筋", (
+            "两侧加强筋向外伸 4.20，上下两边伸 3.80。筋宽均为 1.40。",
+            "下方两挡角之间留 28.00，居中走 26.00 宽的排线。",
+            "四个粘台顶面 Z = 6.80，板底 Z = 7.00，挡角顶 Z = 8.00。"))
+    ]):
+        x = 76+i*806
+        text(x, 832, title, 24, ink, 650)
+        for j, note in enumerate(lines):
+            text(x, 892+j*51, note, 20, grey)
+    text(76, 1070, "挡角只限制平面滑移。板件必须能自然落座，禁止压入、掰开挡角或让屏幕承担夹紧力。", 21, amber, 600)
+    save("stops")
+
+
 if __name__ == "__main__":
     dimensions()
     section()
     assembly()
+    stops()

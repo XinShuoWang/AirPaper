@@ -27,7 +27,7 @@ def extract():
     }, indent=2))
 
 
-def render(draft):
+def render(draft, views=None):
     import bpy
     from math import pi, cos, sin
     from mathutils import Matrix, Vector
@@ -75,7 +75,7 @@ def render(draft):
         obj.name = name
         if name in ("front", "back"):
             mat = case
-        elif name.startswith("disc") or name == "strip":
+        elif name.startswith("disc_"):
             mat = magnet
         else:
             mat = {"glass": glass, "FPC_route": foil}.get(name, board)
@@ -127,6 +127,8 @@ def render(draft):
         lights.append(light)
 
     def view(name, eye, up, width, height, span, gap):
+        if views and name not in views:
+            return
         direction = Vector(eye).normalized()
         right = Vector(up).cross(direction).normalized()
         top = direction.cross(right)
@@ -134,8 +136,9 @@ def render(draft):
         camera.ortho_scale = span
         scene.camera.location = center + 460 * direction
         scene.camera.rotation_euler = Matrix([right, top, direction]).transposed().to_euler()
-        backdrop.rotation_euler = direction.to_track_quat("Z", "Y").to_euler()
-        backdrop.location = center - gap * direction
+        normal = Vector((0, 0, 1)) if name == "inside" else direction
+        backdrop.rotation_euler = normal.to_track_quat("Z", "Y").to_euler()
+        backdrop.location = center - gap * normal
         for light, dx, dy, dz in zip(lights, (-95, 100), (110, 25), (145, 100)):
             ray = right * dx + top * dy + direction * dz
             light.location = center + ray
@@ -157,18 +160,29 @@ def render(draft):
             obj.location.z += 22
         elif name == "back":
             obj.location.z -= 66
-        elif name.startswith("disc") or name == "strip":
+        elif name.startswith("disc_"):
             obj.location.z -= 40
         else:
             obj.location.z -= 9
     view("exploded", (-1.25, -0.57, 0.73), (0, 0, 1), 1300, 1560, 198, 110)
 
+    # Raking light separates the low PCB lands from the taller locating ribs.
+    for name, obj in parts.items():
+        obj.hide_render = name != "back"
+    parts["back"].location.z = 0
+    scene.world.color = (0.16, 0.18, 0.22)
+    lights[0].data.size = 58
+    lights[0].data.energy = 660000
+    lights[1].data.energy = 72000
+    view("inside", (0.13, 0.50, 1), (0, 1, 0), 1200, 1400, 104, depth / 2 + 0.02)
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("step", choices=["extract", "draft", "render"])
-    step = parser.parse_args().step
-    if step == "extract":
+    parser.add_argument("--views", nargs="+", choices=["front", "back", "side", "exploded", "inside"])
+    args = parser.parse_args()
+    if args.step == "extract":
         extract()
     else:
-        render(step == "draft")
+        render(args.step == "draft", args.views)

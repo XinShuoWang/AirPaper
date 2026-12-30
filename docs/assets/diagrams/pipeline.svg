@@ -43,7 +43,7 @@ text{font:500 18px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaH
 <text x="560" text-anchor="middle" y="400" class="label" style="fill:#fff">传输、归档、解码均成功？</text>
 <text x="560" text-anchor="middle" y="431" class="mono" style="fill:#c0e5da">Decoded → Ready</text>
 <rect x="44" y="356" width="298" height="106" rx="12" fill="#faecdc" stroke="#edd1b3"/>
-<text x="68" y="399" class="label" style="fill:#904519">未通过 · 不启动屏幕</text>
+<text x="68" y="399" class="label" style="fill:#904519">未通过 · 不触发刷新</text>
 <text x="68" y="431" class="sub">回到 Idle，仅在原窗口内重试</text>
 <text x="44" y="514" class="idx">03   /   ARDUINO LOOP 提交一次</text>
 <text x="578" y="508" class="sub">取图即进入 Spent</text>
@@ -52,7 +52,7 @@ text{font:500 18px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaH
 <text x="498" y="588" class="label">六色抖动与排版</text><text x="498" y="618" class="sub">复用环形缓冲作临时区</text>
 <rect x="778" y="543" width="298" height="106" rx="12" fill="#e3ecf6" stroke="#c1d1e2"/>
 <g stroke="#386c94" stroke-width="2" fill="none"><rect x="805" y="570" width="43" height="53" rx="2"/><path d="M809 588h8v17h18v-17h9"/></g>
-<text x="868" y="588" class="label">SPI 全刷与下电</text><text x="868" y="618" class="sub">172,800 B · BUSY 低→高</text>
+<text x="868" y="588" class="label">SPI 全刷与休眠</text><text x="868" y="618" class="sub">172,800 B · BUSY 低→高</text>
 <text x="44" y="579" class="label">每次上电只取一张</text>
 <text x="44" y="609" class="sub">接收完成后才可改写缓冲。</text>
 <text x="44" y="635" class="sub">显示出错也不再接收第二张。</text>

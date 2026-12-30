@@ -16,7 +16,7 @@
 
 1. **插线。** 上电后有 10 分钟可以发起投送。接收模式为「所有人」，附近其他人也可以发送。
 2. **投送。** 在 iPhone「照片」中选一张，通过隔空投送分享给 AirPaper。只接收单张基线 JPEG。若手机传来 HEIC 或渐进式 JPEG，可在分享选项里尝试「兼容性最佳」。
-3. **等待。** 手机提示已发送时屏幕可能还在刷新。调试时查看串口 `panel=ASLEEP`，并确认驱动板完成下电。实际等待时长仍需测定。
+3. **等待。** 手机提示已发送时屏幕可能还在刷新。调试时等待串口 `panel=ASLEEP`，确认画面稳定。转接板在拔线前仍有供电，实际等待时长需实测。
 4. **拔线。** 换图需重新上电。传输中断或解码失败不会触发刷屏，在原窗口内可以重试。取图后即使显示出错也不会再接收第二张。
 
 照片只在内存中处理。画面按 EXIF 方向旋转并等比缩放，居中放入 432 × 576 的照片区。底部居中显示拍摄日期、红色定位图标和中文城市名。缺少日期或城市时，另一项单独居中，两项都没有则留白。
@@ -42,11 +42,12 @@
 | 主控 | ESP32-S3-N16R8，16 MB Flash、8 MB PSRAM。双 USB-C，直接焊线 |
 | 显示 | 3.7 英寸六色墨水屏，480 × 720。四线 SPI，固件沿用 PCB20261113 六色示例映射 |
 | 外壳 | 68.4 × 96 × 11.8 mm，暖白哑光光敏树脂。前框与背盖胶粘，双口共用侧窗 |
-| 磁吸 | 内置两个圆片槽和一个磁条槽，均可留空。磁件与保持力待实测 |
+| 板件固定 | [背盖内侧](docs/assets/renders/inside.png)有 8 个 L 形挡角和 14 根[三角加强筋](hardware/enclosure/drawings/stops.svg)，两板各贴四片绝缘双面胶 |
+| 磁吸 | 四枚 ⌀8 × 1 mm 圆磁铁，上排内收、下排分居排线两侧。保持力待实测 |
 
 ![双 USB-C 共同侧窗](docs/assets/renders/side.png)
 
-前框、背盖和侧视图由模型直接渲染。爆炸图中的绿色块表示电路板与开关的预留空间。**下单前请先对照[复测表](hardware/enclosure/README.md#到货复测表)量板。** 确认开孔、板高、排线和打印公差后，从项目根目录运行 `python3 hardware/enclosure/source/print_pack.py`，得到单套询价包 `build/AirPaper-R1-fit-check.zip`。
+前框、背盖和侧视图由模型直接渲染。爆炸图中的绿色块表示主控和屏幕转接板的预留空间。**下单前请先对照[复测表](hardware/enclosure/README.md#到货复测表)量板。** 确认开孔、板高、排线和打印公差后，从项目根目录运行 `python3 hardware/enclosure/source/print_pack.py`，得到单套询价包 `build/AirPaper-R1-fit-check.zip`。
 
 [物料清单](hardware/BOM.md) · [焊接图](hardware/wiring/soldering.svg) · [原理图](hardware/wiring/schematic.svg) · [壳内走线](hardware/wiring/routing.svg) · [厚度对比](docs/assets/diagrams/thickness.svg) · [STEP](hardware/enclosure/step/) · [STL](hardware/enclosure/stl/) · [下单说明](hardware/enclosure/ORDER.txt)
 

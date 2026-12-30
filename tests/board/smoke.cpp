@@ -21,7 +21,7 @@
 static std::string scenario;
 static std::atomic<int64_t> ms{0};
 static int bootStep, psram, touches, resets, refreshes, cmd;
-static int level[19], mode[19];
+static int level[18], mode[18];
 static bool bus, device;
 static void *dma;
 static size_t sent;
@@ -58,17 +58,22 @@ void heap_caps_free(void *p) { assert(p == dma); std::free(p); dma = nullptr; }
 
 int gpio_config(const gpio_config_t *cfg) {
     ++touches;
-    for (int i = 0; i < 19; ++i) if ((cfg->pin_bit_mask >> i) & 1) mode[i] = cfg->mode;
+    assert(!(cfg->pin_bit_mask >> 18)); // no external rail control
+    if (scenario == "idle" || (scenario == "idle-cleanup" && refreshes)) return -1;
+    for (int i = 0; i < 18; ++i) if ((cfg->pin_bit_mask >> i) & 1) mode[i] = cfg->mode;
     return ESP_OK;
 }
 int gpio_set_level(gpio_num_t pin, int v) {
     ++touches;
-    if (pin == 18 && v) { // Pins must be isolated before cutting power.
-        for (int i : {4,5,6,7,15,16,17}) assert(mode[i] == GPIO_MODE_INPUT);
-    }
+    assert(pin < 18);
     if (pin == 15 && !v) ++resets;
     level[pin] = v;
     return ESP_OK;
+}
+static void assertIdle() {
+    for (int i : {5,15,16,17}) assert(mode[i] == GPIO_MODE_OUTPUT && level[i]);
+    for (int i : {6,7}) assert(mode[i] == GPIO_MODE_OUTPUT && !level[i]);
+    assert(mode[4] == GPIO_MODE_INPUT);
 }
 int gpio_get_level(gpio_num_t pin) {
     ++touches;
@@ -81,7 +86,7 @@ int spi_bus_initialize(int host, const spi_bus_config_t *cfg, int ch) {
     ++touches;
     assert(!bus && host == SPI2_HOST && ch == SPI_DMA_CH_AUTO);
     assert(cfg->mosi_io_num == 7 && cfg->sclk_io_num == 6 && cfg->max_transfer_sz == 2880);
-    assert(!level[18] && level[17] && mode[17] == GPIO_MODE_OUTPUT && mode[18] == GPIO_MODE_OUTPUT);
+    assertIdle();
     bus = true;
     return ESP_OK;
 }
@@ -93,7 +98,7 @@ int spi_bus_add_device(int host, const spi_device_interface_config_t *cfg, spi_d
     return ESP_OK;
 }
 int spi_device_polling_transmit(spi_device_handle_t h, spi_transaction_t *t) {
-    assert(h == &device && device && level[17] && !level[18]);
+    assert(h == &device && device && level[17]);
     if (t->length == 8) {
         assert(t->flags == SPI_TRANS_USE_TXDATA);
         if (!level[16]) {
@@ -115,6 +120,8 @@ int spi_bus_remove_device(spi_device_handle_t h) {
 int spi_bus_free(int host) {
     assert(bus && !device && host == SPI2_HOST);
     bus = false;
+    // A released peripheral no longer keeps the powered panel's lines driven.
+    for (int i : {5,6,7}) mode[i] = GPIO_MODE_INPUT;
     return (scenario == "cleanup" || scenario == "write-cleanup") ? -1 : ESP_OK;
 }
 
@@ -123,12 +130,22 @@ int main(int argc, char **argv) {
     scenario = argv[1];
     setup();
     loop();
-    assert(!touches && !dma && psram == 1);
+    if (scenario == "idle") {
+        assert(touches && !bootStep && !dma && !bus && !refreshes && !airpaper_available());
+        return 0;
+    }
+#if AIRPAPER_NO_PANEL
+    assert(!touches);
+#else
+    assertIdle();
+#endif
+    const int bootTouches = touches;
+    assert(!dma && psram == 1 && !resets && !sent && !refreshes);
     assert(bootStep == (scenario == "ram" ? 0 : scenario == "awdl" ? 1 : 2));
     if (bootStep != 2 || scenario == "drop") {
         assert(!airpaper_available());
         assert(!airpaper_open());
-        assert(!touches && !dma && !bus && !sent && !refreshes);
+        assert(!bus);
         return 0;
     }
     assert(airpaper_available());
@@ -141,7 +158,7 @@ int main(int argc, char **argv) {
     std::thread producer([] { assert(airpaper_finish()); });
     loop(); // Decode first; wait for the producer to commit.
     producer.join();
-    assert(!touches && psram >= 2);
+    assert(touches == bootTouches && psram >= 2);
     loop();
     loop();
     assert(!airpaper_open() && !bus && !device && !dma);
@@ -149,9 +166,9 @@ int main(int argc, char **argv) {
         assert(!touches && !resets && !sent && !refreshes);
         return 0;
     }
-    if (scenario == "dma") assert(!touches);
-    else assert(touches && level[18] && mode[18] == GPIO_MODE_OUTPUT);
-    if (scenario == "ok" || scenario == "cleanup")
+    if (scenario == "dma") assert(touches == bootTouches);
+    if (scenario != "idle-cleanup") assertIdle();
+    if (scenario == "ok" || scenario == "cleanup" || scenario == "idle-cleanup")
         assert(resets == 2 && sent == 172800 && refreshes == 1 && cmd == 7);
     else if (scenario == "busy-high" || scenario == "busy-low")
         assert(resets == 2 && sent == 172800 && refreshes == 1 && cmd == 0x12);

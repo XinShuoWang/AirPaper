@@ -27,19 +27,50 @@
 <g transform="translate(155 103)">
  <rect class="edge" x="-34.2" y="-48" width="68.4" height="96" rx="4"/>
  <rect class="guide" x="-32.6" y="-46.4" width="65.2" height="92.8" rx="2.4"/>
- <circle class="ref" cx="-12" cy="-40" r="4.3"/><circle class="ref" cx="12" cy="-40" r="4.3"/>
- <rect class="part" x="-31.6" y="-33.97" width="57.15" height="27.94"/>
- <rect class="ref" x="25.55" y="-29" width="6" height="18"/>
- <rect class="ref" x="-33.6" y="-30.6" width="2" height="9.2"/>
- <rect class="ref" x="-33.6" y="-18.6" width="2" height="9.2"/>
+ <circle class="guide" cx="-12" cy="-40" r="5.3"/>
+ <circle class="ref" cx="-12" cy="-40" r="4.3"/>
+ <circle class="guide" cx="12" cy="-40" r="5.3"/>
+ <circle class="ref" cx="12" cy="-40" r="4.3"/>
+ <circle class="guide" cx="-25.5" cy="40" r="5.3"/>
+ <circle class="ref" cx="-25.5" cy="40" r="4.3"/>
+ <circle class="guide" cx="25.5" cy="40" r="5.3"/>
+ <circle class="ref" cx="25.5" cy="40" r="4.3"/>
+ <rect class="part" x="-31.25" y="-33.97" width="57.15" height="27.94"/>
+ <rect class="ref" x="25.9" y="-29" width="6" height="18"/>
+ <rect class="ref" x="-33.25" y="-30.6" width="2" height="9.2"/>
+ <rect class="ref" x="-33.25" y="-18.6" width="2" height="9.2"/>
  <text font-size="3.3" font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#233d3b" text-anchor="middle" y="-22">主控 57.15 × 27.94</text><text font-size="3.3" font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#233d3b" text-anchor="middle" y="-15">← 双口　　　天线 →</text>
  <rect class="ref" x="-17.5" y="3.5" width="35" height="35"/>
  <text font-size="3.3" font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#233d3b" text-anchor="middle" y="17">转接板</text><text font-size="3.3" font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#233d3b" text-anchor="middle" y="24">35 × 35 假设</text>
- <rect class="ref" x="-29" y="11" width="10" height="18"/>
- <text font-size="3.3" font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#233d3b" text-anchor="middle" x="-24" y="21">SW</text>
- <rect class="ref" x="-19.3" y="37.1" width="38.6" height="7.6" rx=".8"/>
+ <g id="stop-ribs" fill="#95d6c1" stroke="#318373" stroke-width=".14">
+  <rect x="-31.35" y="-37.82" width="1.4" height="2.2"/>
+  <rect x="25.2" y="-37.82" width="1.4" height="2.2"/>
+  <rect x="-31.35" y="-4.38" width="1.4" height="2.2"/>
+  <rect x="25.2" y="-4.38" width="1.4" height="2.2"/>
+  <rect x="27.55" y="-32.67" width="2.2" height="1.4"/>
+  <rect x="27.55" y="-8.73" width="2.2" height="1.4"/>
+  <rect x="-18.2" y="-1.95" width="1.4" height="3.8"/>
+  <rect x="16.8" y="-1.95" width="1.4" height="3.8"/>
+  <rect x="-23.35" y="4.8" width="4.2" height="1.4"/>
+  <rect x="19.15" y="4.8" width="4.2" height="1.4"/>
+  <rect x="-23.35" y="32.8" width="4.2" height="1.4"/>
+  <rect x="19.15" y="32.8" width="4.2" height="1.4"/>
+  <rect x="-18.2" y="40.15" width="1.4" height="3.8"/>
+  <rect x="16.8" y="40.15" width="1.4" height="3.8"/>
+ </g>
+ <g id="corner-stops" fill="#047864">
+  <path d="M-32.3 -35.62H-27.25V-34.22H-31.5V-30.47H-32.3Z"/>
+  <path d="M27.55 -35.62H21.9V-34.22H26.15V-30.47H27.55Z"/>
+  <path d="M-32.3 -4.38H-27.25V-5.78H-31.5V-9.53H-32.3Z"/>
+  <path d="M27.55 -4.38H21.9V-5.78H26.15V-9.53H27.55Z"/>
+  <path d="M-19.15 1.85H-14V3.25H-17.75V8H-19.15Z"/>
+  <path d="M19.15 1.85H14V3.25H17.75V8H19.15Z"/>
+  <path d="M-19.15 40.15H-14V38.75H-17.75V31.5H-19.15Z"/>
+  <path d="M19.15 40.15H14V38.75H17.75V31.5H19.15Z"/>
+ </g>
 </g>
-<text font-size="3.3" font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#233d3b" text-anchor="middle" x="105" y="162">橙色虚线表示参考位置。转接板与磁条槽在不同高度，俯视投影可重叠。</text>
+<text font-size="3.3" font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#047864" text-anchor="middle" x="105" y="159" font-weight="600">深绿为 L 形限位挡角，浅绿为外侧三角加强筋。板边单侧预留 0.25 mm。</text>
+<text font-size="3.3" font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#233d3b" text-anchor="middle" x="105" y="166">橙色虚线表示参考位置。背盖上下各有 2 个 Ø8.60 mm 圆槽，每槽装 1 枚 Ø8 × 1 mm 圆磁铁。</text>
 <text font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#233d3b" font-size="4.2" font-weight="700" text-anchor="start" x="16" y="179">03　左侧双口　　左边为机身顶部，屏幕朝上</text>
 <g transform="translate(16 185)">
  <rect class="edge" width="96" height="11.8"/>
@@ -51,8 +82,9 @@
 <text font-size="3.3" font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#233d3b" text-anchor="start" x="121" y="190">侧窗 26 × 6.4，R1.6</text>
 <text font-size="3.3" font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#233d3b" text-anchor="start" x="121" y="196">中心距顶 22 / 34，距背 5.6</text>
 <text font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#233d3b" font-size="4.2" font-weight="700" text-anchor="start" x="16" y="215">04　记录实测值　/　mm</text>
-<text font-size="3.3" font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#233d3b" text-anchor="start" x="16" y="226">主控最高点 ______　天线外伸 ______　双口中心距 ______　插座中心离板底 ______</text>
-<text font-size="3.3" font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#233d3b" text-anchor="start" x="16" y="237">转接板含线座 ______ × ______ × ______　排线自由长 ______　最小允许半径 ______</text>
+<text font-size="3.3" font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#233d3b" text-anchor="start" x="16" y="224">主控板长宽 ______ × ______　转接板长宽 ______ × ______　板边与挡角最小间隙 ______</text>
+<text font-size="3.3" font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#233d3b" text-anchor="start" x="16" y="232">主控最高点 ______　天线外伸 ______　双口中心距 ______　插座中心离板底 ______</text>
+<text font-size="3.3" font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#233d3b" text-anchor="start" x="16" y="240">转接板含线座 ______ × ______ × ______　排线自由长 ______　最小允许半径 ______</text>
 <text font-size="3.3" font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#233d3b" text-anchor="start" x="16" y="249">按到货实物和供应商图纸修订参数。平面比对无法验证板高、装配公差或弯折条件。</text>
 <path class="edge" d="M16 266H116 M16 262v8M26 264v4M36 264v4M46 264v4M56 264v4M66 262v8M76 264v4M86 264v4M96 264v4M106 264v4M116 262v8"/>
 <text font-size="3.3" font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#233d3b" text-anchor="middle" x="16" y="276">0</text><text font-size="3.3" font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#233d3b" text-anchor="middle" x="66" y="276">50</text><text font-size="3.3" font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#233d3b" text-anchor="middle" x="116" y="276">100 mm</text>

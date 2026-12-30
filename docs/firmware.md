@@ -6,7 +6,7 @@
 
 ## 接线前
 
-先看[硬件版本与焊接图](hardware.md)。固件选用六色示例 PCB20261113 的 GPIO 定义。所选双 Type-C 开发板的两个接口用途需按实物核对，使用原生 USB 口查看固件日志。商品图上转接板的两处 VCC、控制器及电源开关仍待核实。板型未核实前可以先[无屏调试](#无屏调试)。
+先看[硬件版本与焊接图](hardware.md)。正式版沿用六色示例 PCB20261113 的信号引脚，启动时先设置空闲电平，GPIO18 保持未配置。所选双 Type-C 开发板的两个接口用途需按实物核对，使用原生 USB 口查看固件日志。先核对转接板的控制器和针序。确认两处 VCC 均为 3.3 V 输入且稳压余量充足后，再从开发板的 3V3 和 GND 取电。核实前断开屏板线束，先做[无屏调试](#无屏调试)。
 
 ## 写入现成固件
 
@@ -38,7 +38,7 @@ make firmware
 
 ## 无屏调试
 
-只有开发板时，完成上面的工具链安装后运行 `make firmware-debug`。调试版保留 AirDrop 接收、JPEG 解码、缩放和六色渲染，跳过屏幕 GPIO、SPI、DMA 和电源控制。它与正式版分别使用独立的构建目录。
+只有开发板时，完成上面的工具链安装后运行 `make firmware-debug`。调试版保留 AirDrop 接收、JPEG 解码、缩放和六色渲染，跳过屏幕 GPIO、SPI 和 DMA 操作。它与正式版分别使用独立的构建目录。
 
 按[烧录说明](#写入现成固件)核对板型、备份和端口后，可在项目根目录写入调试镜像并打开串口。
 
@@ -47,7 +47,7 @@ python3 -m esptool --chip esp32s3 --port "$PORT" write-flash 0x0 build/esp32s3-d
 python3 -m serial.tools.miniterm "$PORT" 115200
 ```
 
-启动时串口输出 `mode=NO_PANEL`。投送一张基线 JPEG 后，查看尺寸、方向、日期、接收耗时、缓冲峰值和内存余量。`panel=SKIPPED frame_bytes=172800` 表示已生成整帧并跳过刷屏。`frame_crc32` 是 SPI 重排前整幅 4 位打包画面的 CRC-32，可用于对比相同输入。它不能验证实屏效果或下电时序。
+启动时串口输出 `mode=NO_PANEL`。投送一张基线 JPEG 后，查看尺寸、方向、日期、接收耗时、缓冲峰值和内存余量。`panel=SKIPPED frame_bytes=172800` 表示已生成整帧并跳过刷屏。`frame_crc32` 是 SPI 重排前整幅 4 位打包画面的 CRC-32，可用于对比相同输入。它不能验证实屏效果或休眠时序。
 
 仍然每次上电只接受一张有效照片。接屏验证前请换回 `make firmware` 生成的正式镜像。快速上传命令 `bash tools/board.sh flash "$PORT"` 始终构建并写入正式版。
 
@@ -66,11 +66,11 @@ python3 -m serial.tools.miniterm "$PORT" 115200
 - 上传使用 10 秒套接字空闲超时和 30 分钟传输上限。它们独立于 10 分钟接收窗口。上述数值是工程初值，需据真机结果调整。
 - 归档允许目录和 AppleDouble 附件。文件按字节识别，读取 EXIF 方向、原始拍摄日期和 GPS。只对等比缩放后的照片使用 Natural 六色渲染。白边、日期和地点直接写入最终画面。
 - 串口用 `gps=present` 或 `gps=none` 标记是否收到有效坐标，不输出地名或经纬度。屏幕只在[匹配到城市](image-processing.md#底部的日期和地点)时显示图标和中文城市名。需要隐藏地点时，请在分享时移除定位信息。
-- 收包、归档、解码任一步失败均不启动屏幕。全刷已开始后若发生断电、驱动异常或 BUSY 超时，软件无法保证恢复原图。
+- 收包、归档、解码任一步失败均不触发刷屏。全刷已开始后若发生断电、驱动异常或 BUSY 超时，软件无法保证恢复原图。
 
 ## 串口排查
 
-先看启动提示，确认无线和内存均已就绪。出现 `rejected` 时记录格式和上电时间，检查本页的传输限制。刷屏失败的示例如下。
+若出现 `Panel GPIO initialization failed, skipping reception`，固件未能设置屏幕引脚的空闲电平，本次不会启动接收。正常启动后，确认无线和内存均已就绪。出现 `rejected` 时记录格式和上电时间，检查本页的传输限制。刷屏失败的示例如下。
 
 ```text
 panel=ERROR stage=write_frame cleanup=ERROR elapsed_ms=480
@@ -80,16 +80,16 @@ panel=ERROR stage=write_frame cleanup=ERROR elapsed_ms=480
 
 | stage | 检查方向 |
 | --- | --- |
-| `invalid_frame` | 检查帧指针及颜色索引。未启动屏幕 |
-| `start`、`reset` | 检查 DMA 可用量、板级初始化、开关和复位 |
+| `invalid_frame` | 检查帧指针及颜色索引。未启动 SPI |
+| `start`、`reset` | 检查 DMA 可用量、SPI 初始化、供电和复位信号 |
 | `reset_ready`、`frame_ready`、`power_on_ready`、`power_off_ready` | 对应阶段等待就绪超时，核对 BUSY 信号和供电 |
 | `prepare`、`write_frame` | 检查控制器命令、SPI 和整帧发送 |
 | `power_on`、`refresh`、`power_off`、`sleep` | 检查相应命令的发送结果 |
 | `busy_assert` | 全刷后 1 秒内未检测到 BUSY 拉低，核对接线与极性 |
 | `refresh_ready` | 全刷后 180 秒内未恢复就绪，记录 BUSY 波形及电压 |
-| `cleanup` | 前序命令成功，释放设备、总线或控制电源时出现错误 |
+| `cleanup` | 前序命令成功，释放 SPI 设备、总线或恢复 GPIO 空闲电平时出现错误 |
 
-`panel=ASLEEP` 代表软件执行完成。它无法独立证明屏幕显示正确或硬件已经断电。
+`panel=ASLEEP` 表示已发送控制器关闭驱动电压和深度休眠的命令，已释放 SPI 并恢复引脚空闲电平。请另行确认画面稳定。转接板 VCC 在拔掉 USB 前持续供电。
 
 ## 获取构建产物
 

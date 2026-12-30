@@ -31,22 +31,52 @@
 <rect x="500" y="198" width="513" height="720" rx="30" fill="#243d47" stroke="none" stroke-width="1" opacity=".13"/>
 <rect x="493.5" y="190" width="513" height="720" rx="30" fill="#efe9dc" stroke="#76817f" stroke-width="2.2" />
 <rect x="505.5" y="202" width="489" height="696" rx="20" fill="#f9f5eb" stroke="#c7c1b3" stroke-width="2.4" />
-<circle cx="660" cy="250" r="40" fill="#eee8d9" stroke="#b4ae9d" stroke-width="2" />
-<circle cx="660" cy="250" r="31" fill="url(#shield)" stroke="#7a8489" stroke-width="1.5" />
-<circle cx="660" cy="250" r="26" fill="none" stroke="#e6ebe7" stroke-width="1" />
-<circle cx="840" cy="250" r="40" fill="#eee8d9" stroke="#b4ae9d" stroke-width="2" />
-<circle cx="840" cy="250" r="31" fill="url(#shield)" stroke="#7a8489" stroke-width="1.5" />
-<circle cx="840" cy="250" r="26" fill="none" stroke="#e6ebe7" stroke-width="1" />
-<rect x="597" y="823" width="306" height="68" rx="9" fill="#e2ddcd" stroke="#b4ae9d" stroke-width="1.7" />
-<rect x="607.5" y="830.5" width="285" height="52.5" rx="4" fill="url(#shield)" stroke="#819293" stroke-width="1" />
+<circle cx="660" cy="250" r="39.75" fill="#eee8d9" stroke="#b4ae9d" stroke-width="2" />
+<circle cx="660" cy="250" r="32.25" fill="#d6d1c4" stroke="#aaa699" stroke-width="1" />
+<circle cx="660" cy="250" r="30" fill="url(#shield)" stroke="#7a8489" stroke-width="1.5" />
+<circle cx="840" cy="250" r="39.75" fill="#eee8d9" stroke="#b4ae9d" stroke-width="2" />
+<circle cx="840" cy="250" r="32.25" fill="#d6d1c4" stroke="#aaa699" stroke-width="1" />
+<circle cx="840" cy="250" r="30" fill="url(#shield)" stroke="#7a8489" stroke-width="1.5" />
+<circle cx="558.75" cy="850" r="39.75" fill="#eee8d9" stroke="#b4ae9d" stroke-width="2" />
+<circle cx="558.75" cy="850" r="32.25" fill="#d6d1c4" stroke="#aaa699" stroke-width="1" />
+<circle cx="558.75" cy="850" r="30" fill="url(#shield)" stroke="#7a8489" stroke-width="1.5" />
+<circle cx="941.25" cy="850" r="39.75" fill="#eee8d9" stroke="#b4ae9d" stroke-width="2" />
+<circle cx="941.25" cy="850" r="32.25" fill="#d6d1c4" stroke="#aaa699" stroke-width="1" />
+<circle cx="941.25" cy="850" r="30" fill="url(#shield)" stroke="#7a8489" stroke-width="1.5" />
 <rect x="490" y="302.5" width="24" height="195" rx="4" fill="#ddd5c8" stroke="#8f8b82" stroke-width="1.5" />
 </g>
-<g id="controller" >
-<rect x="923" y="332" width="63" height="135" rx="2" fill="#232934" stroke="#1d2f34" stroke-width="2" />
+<g id="stop-ribs" transform="translate(750 550) scale(7.5)" fill="#95d6c1" stroke="#318373" stroke-width=".14">
+ <rect x="-31.35" y="-37.82" width="1.4" height="2.2"/>
+ <rect x="25.2" y="-37.82" width="1.4" height="2.2"/>
+ <rect x="-31.35" y="-4.38" width="1.4" height="2.2"/>
+ <rect x="25.2" y="-4.38" width="1.4" height="2.2"/>
+ <rect x="27.55" y="-32.67" width="2.2" height="1.4"/>
+ <rect x="27.55" y="-8.73" width="2.2" height="1.4"/>
+ <rect x="-18.2" y="-1.95" width="1.4" height="3.8"/>
+ <rect x="16.8" y="-1.95" width="1.4" height="3.8"/>
+ <rect x="-23.35" y="4.8" width="4.2" height="1.4"/>
+ <rect x="19.15" y="4.8" width="4.2" height="1.4"/>
+ <rect x="-23.35" y="32.8" width="4.2" height="1.4"/>
+ <rect x="19.15" y="32.8" width="4.2" height="1.4"/>
+ <rect x="-18.2" y="40.15" width="1.4" height="3.8"/>
+ <rect x="16.8" y="40.15" width="1.4" height="3.8"/>
+</g>
+<g id="corner-stops" transform="translate(750 550) scale(7.5)" fill="#168d82" stroke="#03534e" stroke-linejoin="round" stroke-width=".14">
+ <path d="M-32.3 -35.62H-27.25V-34.22H-31.5V-30.47H-32.3Z"/>
+ <path d="M27.55 -35.62H21.9V-34.22H26.15V-30.47H27.55Z"/>
+ <path d="M-32.3 -4.38H-27.25V-5.78H-31.5V-9.53H-32.3Z"/>
+ <path d="M27.55 -4.38H21.9V-5.78H26.15V-9.53H27.55Z"/>
+ <path d="M-19.15 1.85H-14V3.25H-17.75V8H-19.15Z"/>
+ <path d="M19.15 1.85H14V3.25H17.75V8H19.15Z"/>
+ <path d="M-19.15 40.15H-14V38.75H-17.75V31.5H-19.15Z"/>
+ <path d="M19.15 40.15H14V38.75H17.75V31.5H19.15Z"/>
+</g>
+<g id="controller" transform="translate(2.625 0)">
+<rect x="923" y="332.5" width="63.625" height="135" rx="2" fill="#232934" stroke="#1d2f34" stroke-width="2" />
 <path d="M948 346h25v23h-20v22h20v22h-20v22h20v20h-25" stroke="#c1ac81" stroke-width="3" fill="none" />
-<rect x="513" y="295" width="428.6" height="210" rx="6" fill="url(#navy)" stroke="#243942" stroke-width="2" />
-<g transform="translate(523 355) rotate(90) scale(.72)"><use x="0" y="0" xlink:href="#usb"/></g>
-<g transform="translate(523 445) rotate(90) scale(.72)"><use x="0" y="0" xlink:href="#usb"/></g>
+<rect x="513" y="295.225" width="428.625" height="209.55" rx="6" fill="url(#navy)" stroke="#243942" stroke-width="2" />
+<g transform="translate(524.64 355) rotate(90) scale(.72)"><use x="0" y="0" xlink:href="#usb"/></g>
+<g transform="translate(524.64 445) rotate(90) scale(.72)"><use x="0" y="0" xlink:href="#usb"/></g>
 <circle cx="527" cy="307" r="5.9" fill="url(#copper)" stroke="none" stroke-width="1" />
 <circle cx="527" cy="307" r="3.8" fill="#192834" stroke="none" stroke-width="1" />
 <circle cx="527" cy="493" r="5.9" fill="url(#copper)" stroke="none" stroke-width="1" />
@@ -168,6 +198,12 @@
 </g>
 </g>
 <g id="harness" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(2.625 0)">
+<g id="verified-3v3-route">
+<path d="M927.05 307 C927.05 356 770 326 770 372 V474 Q770 504 794 529 V563" stroke="#fff3de" stroke-width="5.6" fill="none"/>
+<path d="M927.05 307 C927.05 356 770 326 770 372 V474 Q770 504 794 529 V563" stroke="#ba392b" stroke-width="4" stroke-dasharray="8 6" fill="none"/>
+<circle cx="927.05" cy="307" r="6" fill="none" stroke="#ff9b78" stroke-width="2"/>
+</g>
 <path d="M869.90 307 C869.90 342 760 321 760 367 V477 Q760 510 784 534 V563" stroke="#152937" stroke-width="6" fill="none" opacity=".16" transform="translate(2 5)"/>
 <path d="M869.90 307 C869.90 342 760 321 760 367 V477 Q760 510 784 534 V563" stroke="#1f383b" stroke-width="5" fill="none" opacity=".7"/>
 <path d="M869.90 307 C869.90 342 760 321 760 367 V477 Q760 510 784 534 V563" stroke="#1878bd" stroke-width="4" fill="none" />
@@ -204,31 +240,17 @@
 <path d="M774.65 307 C774.65 342 730 321 730 367 V477 Q730 510 754 534 V563" stroke="white" stroke-width="0.88" fill="none" opacity=".36" transform="translate(0 -2.6)"/>
 <circle cx="774.65" cy="307" r="5" fill="url(#solder)" stroke="none" stroke-width="1" />
 <circle cx="754" cy="563" r="3.5" fill="#df6219" stroke="none" stroke-width="1" />
-<path d="M736.55 307Q703 322 673 322H667Q652 322 652 344V475Q652 520 613 534T574 576V633" stroke="#152937" stroke-width="6.3" fill="none" opacity=".16" transform="translate(2 5)"/>
-<path d="M736.55 307Q703 322 673 322H667Q652 322 652 344V475Q652 520 613 534T574 576V633" stroke="#1f383b" stroke-width="5.3" fill="none" opacity=".7"/>
-<path d="M736.55 307Q703 322 673 322H667Q652 322 652 344V475Q652 520 613 534T574 576V633" stroke="#008e94" stroke-width="4.3" fill="none" />
-<path d="M736.55 307Q703 322 673 322H667Q652 322 652 344V475Q652 520 613 534T574 576V633" stroke="white" stroke-width="0.946" fill="none" opacity=".36" transform="translate(0 -2.6)"/>
-<circle cx="736.55" cy="307" r="5" fill="url(#solder)" stroke="none" stroke-width="1" />
-<path d="M527 307Q551 307 559 327L622 466Q645 516 673 527T708 564" stroke="#152937" stroke-width="6.8" fill="none" opacity=".16" transform="translate(2 5)"/>
-<path d="M527 307Q551 307 559 327L622 466Q645 516 673 527T708 564" stroke="#1f383b" stroke-width="5.8" fill="none" opacity=".7"/>
-<path d="M527 307Q551 307 559 327L622 466Q645 516 673 527T708 564" stroke="#142d3c" stroke-width="4.8" fill="none" />
-<path d="M527 307Q551 307 559 327L622 466Q645 516 673 527T708 564" stroke="white" stroke-width="1.056" fill="none" opacity=".36" transform="translate(0 -2.6)"/>
+<path d="M527 307Q527 316 536 316H547Q558 316 567 321Q572 323 580 323H631Q650 323 650 342V475Q650 514 675 527T708 564" stroke="#fffaf2" stroke-width="7.4" fill="none" opacity=".85"/>
+<path d="M527 307Q527 316 536 316H547Q558 316 567 321Q572 323 580 323H631Q650 323 650 342V475Q650 514 675 527T708 564" stroke="#152937" stroke-width="6.8" fill="none" opacity=".16" transform="translate(2 5)"/>
+<path d="M527 307Q527 316 536 316H547Q558 316 567 321Q572 323 580 323H631Q650 323 650 342V475Q650 514 675 527T708 564" stroke="#1f383b" stroke-width="5.8" fill="none" opacity=".7"/>
+<path d="M527 307Q527 316 536 316H547Q558 316 567 321Q572 323 580 323H631Q650 323 650 342V475Q650 514 675 527T708 564" stroke="#142d3c" stroke-width="4.8" fill="none" />
+<path d="M527 307Q527 316 536 316H547Q558 316 567 321Q572 323 580 323H631Q650 323 650 342V475Q650 514 675 527T708 564" stroke="white" stroke-width="1.056" fill="none" opacity=".36" transform="translate(0 -2.6)"/>
 <circle cx="527" cy="307" r="5" fill="url(#solder)" stroke="none" stroke-width="1" />
-<path d="M527 493Q588 527 578 549T559 575V632" stroke="#152937" stroke-width="6.8" fill="none" opacity=".16" transform="translate(2 5)"/>
-<path d="M527 493Q588 527 578 549T559 575V632" stroke="#1f383b" stroke-width="5.8" fill="none" opacity=".7"/>
-<path d="M527 493Q588 527 578 549T559 575V632" stroke="#142d3c" stroke-width="4.8" fill="none" />
-<path d="M527 493Q588 527 578 549T559 575V632" stroke="white" stroke-width="1.056" fill="none" opacity=".36" transform="translate(0 -2.6)"/>
-<circle cx="527" cy="493" r="3.3" fill="#142d3c" stroke="none" stroke-width="1" />
-<path d="M539 634V552Q539 540 522 523M587 634V584Q587 553 620 553H682" stroke="#a24623" stroke-width="3.6" fill="none" stroke-dasharray="7 7"/>
-<circle cx="682" cy="553" r="5" fill="#fffdf9" stroke="#a24623" stroke-width="2" />
-<circle cx="522" cy="523" r="5" fill="#fffdf9" stroke="#a24623" stroke-width="2" />
-<rect x="533" y="632.5" width="75" height="135" rx="5" fill="#e1efe8" stroke="#006e6c" stroke-width="2.2" stroke-dasharray="6 5"/>
-<text x="570" y="690" fill="#006e6c" font-size="20" font-weight="700" text-anchor="middle" >SW1</text>
-<text x="570" y="718" fill="#4a6170" font-size="18" font-weight="600" text-anchor="middle" >待选</text>
+</g>
 </g>
 <g id="flipped-adapter" >
 <rect x="670" y="561" width="160" height="47" rx="3" fill="#f7f3e8" stroke="#9a9b92" stroke-width="2" />
-<rect x="619" y="576.25" width="262.5" height="262.5" rx="6" fill="#2b383c" stroke="#132b31" stroke-width="2" />
+<rect x="618.75" y="576.25" width="262.5" height="262.5" rx="6" fill="#2b383c" stroke="#132b31" stroke-width="2" />
 <rect x="625" y="582.25" width="250.5" height="250.5" rx="4" fill="none" stroke="#52666a" stroke-width="1" />
 <rect x="670" y="568" width="160" height="37" rx="3" fill="#465757" stroke="#cadcda" stroke-width="1.8" stroke-dasharray="5 5"/>
 <text x="750" y="593" fill="#eaf3ef" font-size="18" font-weight="600" text-anchor="middle" >U1 · 盖侧</text>
@@ -287,40 +309,40 @@
 <text x="99" y="465" fill="#142d3c" font-size="23" font-weight="700" text-anchor="start" >六根信号线与共地</text>
 <text x="55" y="536" fill="#4a6170" font-size="20" font-weight="500" text-anchor="start" >沿主板中部收束，在板间隙转向 U1。</text>
 <text x="55" y="568" fill="#4a6170" font-size="20" font-weight="500" text-anchor="start" >不按图中线色顺序压接，逐线核对。</text>
-<path d="M55 487H446L491 522H679L730 483" stroke="#006e6c" stroke-width="1.8" fill="none" />
-<circle cx="730" cy="483" r="4.3" fill="#fff" stroke="#006e6c" stroke-width="2.2" />
+<path d="M55 487H446L498 542H580L603 517H677L733 483" stroke="#006e6c" stroke-width="1.8" fill="none" />
+<circle cx="733" cy="483" r="4.3" fill="#fff" stroke="#006e6c" stroke-width="2.2" />
 <text x="55" y="688" fill="#006e6c" font-size="20" font-weight="700" text-anchor="start" >03</text>
-<text x="99" y="688" fill="#142d3c" font-size="23" font-weight="700" text-anchor="start" >低有效开关预留位</text>
-<text x="55" y="759" fill="#4a6170" font-size="20" font-weight="500" text-anchor="start" >青线接 GPIO18，黑线接公共地。</text>
-<text x="55" y="791" fill="#4a6170" font-size="20" font-weight="500" text-anchor="start" >棕色虚线为供电预留路径，暂不焊接。</text>
-<path d="M55 711H402L469 677H533" stroke="#006e6c" stroke-width="1.8" fill="none" />
-<circle cx="533" cy="677" r="4.3" fill="#fff" stroke="#006e6c" stroke-width="2.2" />
+<text x="99" y="688" fill="#142d3c" font-size="23" font-weight="700" text-anchor="start" >U1 供电待核</text>
+<text x="55" y="759" fill="#4a6170" font-size="20" font-weight="500" text-anchor="start" >未核准时断开屏板线束，VCC 分别绝缘。</text>
+<text x="55" y="791" fill="#4a6170" font-size="20" font-weight="500" text-anchor="start" >核准后从主控板 3V3 和 GND 取电。</text>
+<path d="M55 711H540L615 636H645L670 586" stroke="#006e6c" stroke-width="1.8" fill="none" />
+<circle cx="670" cy="586" r="4.3" fill="#fff" stroke="#006e6c" stroke-width="2.2" />
 <text x="1057" y="253" fill="#006e6c" font-size="20" font-weight="700" text-anchor="start" >04</text>
-<text x="1101" y="253" fill="#142d3c" font-size="23" font-weight="700" text-anchor="start" >天线与磁件</text>
+<text x="1101" y="253" fill="#142d3c" font-size="23" font-weight="700" text-anchor="start" >天线与圆磁铁</text>
 <text x="1057" y="324" fill="#4a6170" font-size="20" font-weight="500" text-anchor="start" >主板天线朝右，远离线束。</text>
-<text x="1057" y="356" fill="#4a6170" font-size="20" font-weight="500" text-anchor="start" >顶部两枚圆磁铁和底部磁条固定在后盖。</text>
+<text x="1057" y="356" fill="#4a6170" font-size="20" font-weight="500" text-anchor="start" >上下各装 2 枚 Ø8 × 1 圆磁铁，避开排线。</text>
 <path d="M1443 277H1035L977 355" stroke="#006e6c" stroke-width="1.8" fill="none" />
 <circle cx="977" cy="355" r="4.3" fill="#fff" stroke="#006e6c" stroke-width="2.2" />
 <text x="1057" y="482" fill="#006e6c" font-size="20" font-weight="700" text-anchor="start" >05</text>
 <text x="1101" y="482" fill="#142d3c" font-size="23" font-weight="700" text-anchor="start" >转接板随排线翻面</text>
 <text x="1057" y="553" fill="#4a6170" font-size="20" font-weight="500" text-anchor="start" >连接器朝向后盖，先试插再固定。</text>
 <text x="1057" y="585" fill="#4a6170" font-size="20" font-weight="500" text-anchor="start" >核实焊点高度和线束转弯空间。</text>
-<path d="M1443 505H1024L935 581H830" stroke="#006e6c" stroke-width="1.8" fill="none" />
+<path d="M1443 505H1024L947 630H859L830 581" stroke="#006e6c" stroke-width="1.8" fill="none" />
 <circle cx="830" cy="581" r="4.3" fill="#fff" stroke="#006e6c" stroke-width="2.2" />
 <text x="1057" y="689" fill="#006e6c" font-size="20" font-weight="700" text-anchor="start" >06</text>
 <text x="1101" y="689" fill="#142d3c" font-size="23" font-weight="700" text-anchor="start" >屏幕下沿回折</text>
 <text x="1057" y="760" fill="#4a6170" font-size="20" font-weight="500" text-anchor="start" >保留原装 FPC 焊接，避免锐折。</text>
 <text x="1057" y="792" fill="#4a6170" font-size="20" font-weight="500" text-anchor="start" >先用等厚样带检验路径和弯曲半径。</text>
-<path d="M1443 712H1037L925 855H839" stroke="#006e6c" stroke-width="1.8" fill="none" />
-<circle cx="839" cy="855" r="4.3" fill="#fff" stroke="#006e6c" stroke-width="2.2" />
+<path d="M1443 712H1037L965 764H874L839 806" stroke="#006e6c" stroke-width="1.8" fill="none" />
+<circle cx="839" cy="806" r="4.3" fill="#fff" stroke="#006e6c" stroke-width="2.2" />
 </g>
 <g id="checks" >
 <path d="M56 952H1444" stroke="#bed1d1" stroke-width="2" fill="none" />
-<text x="56" y="994" fill="#006e6c" font-size="23" font-weight="700" text-anchor="start" >试装后再固定</text>
-<text x="56" y="1032" fill="#142d3c" font-size="21" font-weight="500" text-anchor="start" >先检查连接器、开关、磁件和排线的相对位置，再试合盖。</text>
-<text x="56" y="1066" fill="#142d3c" font-size="21" font-weight="500" text-anchor="start" >确认焊点与线束没有顶压屏幕，核对天线版本。</text>
+<text x="56" y="994" fill="#006e6c" font-size="23" font-weight="700" text-anchor="start" >深绿为 8 处限位挡角，浅绿为 14 根三角加强筋</text>
+<text x="56" y="1032" fill="#142d3c" font-size="21" font-weight="500" text-anchor="start" >板边单侧预留 0.25 mm。线束绕开挡角和加强筋，焊点勿顶屏。</text>
+<text x="56" y="1066" fill="#142d3c" font-size="21" font-weight="500" text-anchor="start" >先用等重假件在低处试吸，检查机身是否下滑或偏转。</text>
 <text x="766" y="994" fill="#a24623" font-size="23" font-weight="700" text-anchor="start" >尺寸来自 R1 模型，实板配合待测</text>
-<text x="766" y="1032" fill="#142d3c" font-size="21" font-weight="500" text-anchor="start" >彩线仅表示路径。主控、电源开关与 U1 位置需对照实物。</text>
-<text x="766" y="1066" fill="#142d3c" font-size="21" font-weight="500" text-anchor="start" >合盖前记录可用高度，复测供电、无线发现与刷新。</text>
+<text x="766" y="1032" fill="#142d3c" font-size="21" font-weight="500" text-anchor="start" >黑线接 GND，红虚线为核准后的 3V3 走线。其余为信号线。</text>
+<text x="766" y="1066" fill="#142d3c" font-size="21" font-weight="500" text-anchor="start" >核对版本、VCC 和稳压余量。禁止用 USB 5 V 或 GPIO 直供。</text>
 </g>
 </svg>

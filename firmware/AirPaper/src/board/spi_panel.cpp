@@ -11,38 +11,26 @@ namespace airpaper {
 namespace {
 using namespace pcb20261113;
 
-constexpr uint64_t pin(gpio_num_t n) { return 1ULL << n; }
-bool configure(uint64_t pins, gpio_mode_t mode) {
+bool configure(gpio_num_t pin, gpio_mode_t mode) {
     gpio_config_t cfg{};
-    cfg.pin_bit_mask = pins;
+    cfg.pin_bit_mask = 1ULL << pin;
     cfg.mode = mode;
     return gpio_config(&cfg) == ESP_OK;
+}
+
+bool drive(gpio_num_t pin, int level) {
+    return gpio_set_level(pin, level) == ESP_OK && configure(pin, GPIO_MODE_OUTPUT);
 }
 
 class SpiPanel final : public PanelBus {
     uint8_t *dma_ = nullptr;
     bool ownsBus_ = false;
     spi_device_handle_t device_ = nullptr;
-    bool switchReady_ = false;
-    static constexpr uint64_t Signals = pin(Din) | pin(Clk) | pin(Cs) | pin(CsS) |
-                                        pin(Dc) | pin(Rst) | pin(Busy);
 public:
     uint8_t *start() override {
         dma_ = static_cast<uint8_t *>(heap_caps_malloc(BlockBytes,
             MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
         if (!dma_) return nullptr;
-        if (!configure(Signals, GPIO_MODE_INPUT) || gpio_set_level(PwrN, 1) != ESP_OK ||
-            !configure(pin(PwrN), GPIO_MODE_OUTPUT)) return nullptr;
-        switchReady_ = true;
-        if (gpio_set_level(PwrN, 0) != ESP_OK) return nullptr;
-        pauseMs(PowerSettlingMs);
-        if (gpio_set_level(CsS, 1) != ESP_OK || !configure(pin(CsS), GPIO_MODE_OUTPUT))
-            return nullptr;
-        if (gpio_set_level(Cs, 1) != ESP_OK || gpio_set_level(Dc, 1) != ESP_OK ||
-            gpio_set_level(Rst, 1) != ESP_OK ||
-            !configure(pin(Cs) | pin(Dc) | pin(Rst), GPIO_MODE_OUTPUT) ||
-            !configure(pin(Busy), GPIO_MODE_INPUT)) return nullptr;
-
         spi_bus_config_t bus{};
         bus.mosi_io_num = Din;
         bus.sclk_io_num = Clk;
@@ -66,11 +54,7 @@ public:
         bool ok = true;
         if (device_ && spi_bus_remove_device(device_) != ESP_OK) ok = false;
         if (ownsBus_ && spi_bus_free(Host) != ESP_OK) ok = false;
-        if (switchReady_) {
-            // High impedance first prevents back-powering the unpowered panel.
-            if (!configure(Signals, GPIO_MODE_INPUT)) ok = false;
-            if (gpio_set_level(PwrN, 1) != ESP_OK) ok = false;
-        }
+        if (dma_ && !setPanelIdle()) ok = false;
         heap_caps_free(dma_);
         return ok;
     }
@@ -95,6 +79,13 @@ public:
 };
 
 } // namespace
+
+bool setPanelIdle() {
+    // VCC stays present until USB is unplugged. Deselect before driving CLK.
+    // Removing the SPI device can reset its pins, so restore the GPIO modes too.
+    return drive(Cs, 1) && drive(CsS, 1) && drive(Rst, 1) && drive(Dc, 1) &&
+           drive(Clk, 0) && drive(Din, 0) && configure(Busy, GPIO_MODE_INPUT);
+}
 
 bool showPanel(const uint8_t *frame, PanelResult *result) {
     SpiPanel device;

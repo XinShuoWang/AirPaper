@@ -35,10 +35,17 @@ class Card:
     reveal: float = 0.60
     glass_play: float = 0.45
     pcb_tape: float = 0.20
+    stop_play: float = 0.25  # nominal gap per PCB edge, not a press fit
+    stop_wall: float = 1.40
+    usb_stop_wall: float = 0.80
+    stop_engagement: float = 1.00  # above the PCB seating plane
+    rib_width: float = 1.40
+    mcu_rib: float = 2.20
+    drv_rib: float = 4.20
     mcu_w: float = 57.15
     mcu_h: float = 27.94
     mcu_t: float = 6
-    mcu_left: float = -31.6
+    mcu_left: float = -31.25
     antenna: float = 6.0
     mcu_y: float = 20
     mcu_base: float = 2.4
@@ -58,17 +65,10 @@ class Card:
     fpc_width: float = 26
     fpc_t: float = 0.12
     fpc_lead: float = 2.00
-    switch_x: float = -24
-    switch_y: float = -20
-    switch_w: float = 10
-    switch_h: float = 18
-    switch_t: float = 4.5
     disc_d: float = 8
-    disc_x: float = 12
+    disc_top_x: float = 12
+    disc_bottom_x: float = 25.5
     disc_y: float = 40
-    strip_w: float = 38
-    strip_h: float = 7
-    strip_y: float = -40.9
     mag_t: float = 1
     mag_slack: float = 0.30
     mag_floor: float = 0.8
@@ -161,7 +161,70 @@ def pads(p):
     for x in (-p.drv_size/2+2, p.drv_size/2-2):
         for y in (p.drv_bottom+5, p.drv_bottom+p.drv_size-4):
             yield x, y, 3, 4, p.drv_base+p.drv_component
-    yield p.switch_x, p.switch_y, p.switch_w-2, p.switch_h-3, p.drv_base
+
+
+def magnets(p):
+    """Keep the upper pair inboard of the antenna and the lower pair clear of the flex."""
+    for row, x, y in (("T", p.disc_top_x, p.disc_y), ("B", p.disc_bottom_x, -p.disc_y)):
+        yield "disc_"+row+"L", -x, y
+        yield "disc_"+row+"R", x, y
+
+
+def stop_profiles(p):
+    """L outlines and top Z, shared by the lid and its drawings."""
+    gap, wall = p.stop_play, p.stop_wall
+
+    def corner(x, y, sx, sy, reach_x, reach_y, end_wall):
+        # Local +u and +v both point outwards from this PCB corner.
+        outline = [(-reach_x, gap), (gap, gap), (gap, -reach_y),
+                   (gap+end_wall, -reach_y), (gap+end_wall, gap+wall),
+                   (-reach_x, gap+wall)]
+        return [(x+sx*u, y+sy*v) for u, v in outline]
+
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            x = p.mcu_left if sx < 0 else p.mcu_left+p.mcu_w
+            y = p.mcu_y+sy*p.mcu_h/2
+            end = p.usb_stop_wall if sx < 0 else wall
+            yield corner(x, y, sx, sy, 4, 3.5, end), p.mcu_base+p.stop_engagement
+
+            x = sx*p.drv_size/2
+            y = p.drv_bottom if sy < 0 else p.drv_bottom+p.drv_size
+            top = p.drv_base+p.drv_component+p.stop_engagement
+            yield corner(x, y, sx, sy, 3.5, 7 if sy < 0 else 4.5, wall), top
+
+
+def rib_profiles(p):
+    """Outside face centre and outward run (x, y, dx, dy), crest Z."""
+    offset = p.stop_play+p.stop_wall
+    right = p.mcu_left+p.mcu_w
+    low = p.mcu_base+p.stop_engagement-0.4
+    high = p.drv_base+p.drv_component+p.stop_engagement-0.6
+    for sign in (-1, 1):
+        # The USB side has only 0.30 mm to the case wall. Brace its return
+        # along Y, leaving the two sockets and the frame insertion path open.
+        y = p.mcu_y+sign*p.mcu_h/2
+        for x in (p.mcu_left+0.6, right):
+            yield x, y+sign*offset, 0, sign*p.mcu_rib, low
+        yield right+offset, y-sign*2, p.mcu_rib, 0, low
+
+        # U1 and the ribbon occupy the middle of the driver. Back each corner
+        # in both axes, keeping the lower side ribs above the magnet pockets.
+        x = sign*p.drv_size/2
+        y = p.drv_bottom+p.drv_size
+        yield x, y+offset, 0, p.drv_rib-0.4, high
+        yield x, p.drv_bottom-offset, 0, -(p.drv_rib-0.4), high
+        for at in (y-2, p.drv_bottom+5):
+            yield x+sign*offset, at, sign*p.drv_rib, 0, high
+
+
+def rib(p, x, y, dx, dy, top):
+    # The local XY section is in the outward / upward plane. Extruding it
+    # about the centreline joins the stop and the lid along both flat legs.
+    run = abs(dx)+abs(dy)
+    plane = cq.Plane((x, y, 0), xDir=(dx, dy, 0), normal=(dy, -dx, 0))
+    section = [(0, top), (run, p.lid), (0, p.lid)]
+    return cq.Workplane(plane).polyline(section).close().extrude(p.rib_width/2, both=True)
 
 
 def back(p):
@@ -169,15 +232,18 @@ def back(p):
     lid = lid.faces("<Z").edges().fillet(0.4)
     rim_top = p.mag_floor+p.mag_recess
     d = p.disc_d + 2*p.mag_slack
-    for x in (-p.disc_x, p.disc_x):
-        lid = lid.union(cylinder(x, p.disc_y, d+2*p.mag_rim, p.lid-0.1, rim_top))
-        lid = lid.cut(cylinder(x, p.disc_y, d, p.mag_floor, rim_top+1))
-    w, h = p.strip_w+2*p.mag_slack, p.strip_h+2*p.mag_slack
-    lid = lid.union(block(w+2*p.mag_rim, h+2*p.mag_rim, p.lid-0.1, rim_top,
-                          0, p.strip_y, 0.5+p.mag_rim))
-    lid = lid.cut(block(w, h, p.mag_floor, rim_top+1, 0, p.strip_y, 0.5))
+    for _, x, y in magnets(p):
+        lid = lid.union(cylinder(x, y, d+2*p.mag_rim, p.lid-0.1, rim_top))
+        lid = lid.cut(cylinder(x, y, d, p.mag_floor, rim_top+1))
     for x, y, w, h, base in pads(p):
         lid = lid.union(block(w, h, p.lid-0.1, base-p.pcb_tape, x, y, 0.7))
+    for points, top in stop_profiles(p):
+        # No lip over the board. Bevel the entry edge to guide a straight drop.
+        stop = (cq.Workplane("XY", origin=(0, 0, p.lid)).polyline(points).close()
+                .extrude(top-p.lid).edges("|Z").fillet(0.25).edges(">Z").chamfer(0.15))
+        lid = lid.union(stop)
+    for profile in rib_profiles(p):
+        lid = lid.union(rib(p, *profile))
     return lid
 
 
@@ -220,17 +286,57 @@ def envelopes(p):
                                         x, p.drv_bottom+p.drv_size-4))
     driver = driver.union(underside)
     yield "driver", driver
-    yield "power_switch", block(p.switch_w, p.switch_h, p.drv_base, p.drv_base+p.switch_t,
-                                p.switch_x, p.switch_y)
     low = p.mag_floor+p.mag_tape
-    for side, x in (("L", -p.disc_x), ("R", p.disc_x)):
-        yield "disc_"+side, cylinder(x, p.disc_y, p.disc_d, low, low+p.mag_t)
-    yield "strip", block(p.strip_w, p.strip_h, low, low+p.mag_t, 0, p.strip_y)
+    for name, x, y in magnets(p):
+        yield name, cylinder(x, y, p.disc_d, low, low+p.mag_t)
 
 
 def require(valid, message):
     if not valid:
         raise ValueError(message)
+
+
+def check_fit(p, shapes):
+    """Verify the stops and the assembly path on the finished solid."""
+    lid = shapes["back"].val()
+    require(p.mcu_left-p.stop_play-p.usb_stop_wall >= -p.width/2+p.wall+0.2,
+            "USB stop too close to the front wall")
+    require(p.stop_play > 0 and 0.15 < p.stop_engagement < p.drv_pcb,
+            "Check stop gap and engagement")
+    require(p.drv_size/2-3.5 >= p.fpc_width/2+0.5, "Stop enters FPC margin")
+    for name in ("REF_ESP32_S3", "REF_driver"):
+        board = shapes[name]
+        for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            # One-axis travel should end on two separate corner faces.
+            for travel, contacts in ((p.stop_play, 0), (p.stop_play+0.05, 2)):
+                moved = board.translate((dx*travel, dy*travel, 0))
+                hits = lid.intersect(moved.val()).Solids()
+                require(len(hits) == contacts, f"{name} stop at {dx,dy}, {travel:g} mm")
+
+    # Insert all discs straight into the open back, including the tape zone.
+    for name, x, y in magnets(p):
+        path = cylinder(x, y, p.disc_d, p.mag_floor, p.depth)
+        require(lid.intersect(path.val()).Volume() < 1e-5, name+" insertion")
+    print(f"Both boards: paired stops at ±{p.stop_play:g} mm in X/Y, disc paths clear")
+
+    # The closed USB window cannot pass straight down through the sockets.
+    # Sample the frame + glass approaching from the left, then rotating down.
+    # The flex changes shape during closure and must be checked with a sample.
+    hinge = (-p.width/2, 0, p.lid+p.seam)
+    axis = (hinge[0], 1, hinge[2])
+    moving = ("front", "REF_glass")
+    fixed = cq.Compound.makeCompound([obj.val() for name, obj in shapes.items()
+                                     if name not in (*moving, "REF_FPC_route")])
+    # Keep clear of the seam adhesive until the frame is level.
+    poses = ([(3.25, -1.2, z) for z in (7, 5, 3, 1)] +
+             [(3.25, x, 0.3) for x in (-1.2, -0.8, -0.4, 0)] +
+             [(a, 0, 0.3) for a in (3, 2, 1, 0)] + [(0, 0, 0)])
+    for angle, x, z in poses:
+        for name in moving:
+            part = shapes[name].rotate(hinge, axis, -angle).translate((x, 0, z))
+            require(part.val().intersect(fixed).Volume() < 1e-5,
+                    f"Closure clash: {name}, {angle:g}°, offset ({x:g}, {z:g}) mm")
+    print(f"Frame + glass: {len(poses)} closure poses clear of rigid parts")
 
 
 def check_clearance(p, shapes):
@@ -264,6 +370,7 @@ def export(p):
     refs = {"REF_"+name: solid for name, solid in envelopes(p)}
     shapes = {**parts, **refs}
     check_clearance(p, shapes)
+    check_fit(p, shapes)
     for ext in ("step", "stl"):
         (ROOT/ext).mkdir(exist_ok=True)
     for name, obj in parts.items():
@@ -287,7 +394,7 @@ def export(p):
             color = (0.69,0.73,0.72)
         if name == "REF_FPC_route":
             color = (0.86,0.50,0.10)
-        if name.startswith(("REF_disc", "REF_strip")):
+        if name.startswith("REF_disc_"):
             color = (0.35,0.37,0.42)
         assembly.add(obj, name=name, color=cq.Color(*color))
     path = ROOT/"step"/"assembly.step"

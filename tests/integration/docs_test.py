@@ -37,18 +37,26 @@ def rows(name):
 
 pins = (root / "firmware/AirPaper/src/board/pcb20261113.h").read_text()
 mapping = dict(re.findall(r"(\w+) = GPIO_NUM_(\d+)", pins))
+assert "18" not in mapping.values(), "GPIO18 must remain free"
 table = (root / "docs/hardware.md").read_text()
 schematic = rows("schematic.svg")
 soldering = rows("soldering.svg")
 for key, signal, label in [
     ("Busy", "BUSY", "BUSY"), ("Cs", "CS-M", "CS"), ("Clk", "CLK", "CLK"),
     ("Din", "DIN", "SDA"), ("Rst", "RST", "RST"), ("Dc", "D/C", "DC"),
-    ("CsS", "CS-S", "商品图未见 CS-S"), ("PwrN", "PWR_N", "外接负载开关使能端"),
+    ("CsS", "CS-S", "商品图未见 CS-S"),
 ]:
     number = mapping[key]
     pin = "GPIO" + number
     assert f"| {label} | {pin} |" in table, (key, pin, "hardware.md")
     assert any({signal, pin} <= row for row in schematic), (key, pin, "schematic.svg")
-    if key not in ("CsS", "PwrN"):
+    if key != "CsS":
         assert any({label, "IO" + number} <= row for row in soldering), (key, pin, "soldering.svg")
-print(f"docs: {len(pages)} pages, SVG syntax, eight GPIO assignments and six solder pairs passed")
+supply_rows = [row for row in soldering if "VCC" in row]
+assert len(supply_rows) == 2 and all("3V3" in row for row in supply_rows), "check both VCC labels"
+assert any("GND" in row for row in soldering), "missing ground"
+for name in ("schematic.svg", "soldering.svg", "routing.svg"):
+    diagram = (root / "hardware/wiring" / name).read_text()
+    assert all(label in diagram for label in ("3V3", "GND", "VCC")), name
+    assert not re.search(r"\b(SW1|PWR_N)\b", diagram), name
+print(f"docs: {len(pages)} pages, SVG syntax, seven GPIO assignments, six solder pairs and supply labels passed")

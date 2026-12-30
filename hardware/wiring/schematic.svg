@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1500" height="1100" viewBox="0 0 1500 1100" role="img" aria-labelledby="title desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
 <title id="title">AirPaper · 模块连接原理图</title>
-<desc id="desc">SPI2  ·  Mode 0  ·  2 MHz  ·  无 MISO  ·  开关与电源待选型</desc>
+<desc id="desc">SPI2  ·  Mode 0  ·  2 MHz  ·  无 MISO  ·  屏板供电待核</desc>
 <defs><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="#dbe4e4"/></pattern></defs>
 <rect x="0" y="0" width="1500" height="1100" rx="0" fill="#fbfbf8" stroke="none" stroke-width="1" />
 <rect x="0" y="156" width="1500" height="794" rx="0" fill="url(#dots)" stroke="none" stroke-width="1" />
@@ -9,12 +9,12 @@
 <text x="196" y="47" fill="#4a6170" font-size="16" font-weight="600" text-anchor="start" letter-spacing="2">/    HARDWARE     02    —    03</text>
 <text x="56" y="114" fill="#142d3c" font-size="42" font-weight="700" text-anchor="start" >模块连接原理图</text>
 <text x="1444" y="50" fill="#006e6c" font-size="21" font-weight="700" text-anchor="end" >PCB20261113   /   ESP32-S3-N16R8</text>
-<text x="1444" y="111" fill="#4a6170" font-size="22" font-weight="500" text-anchor="end" >SPI2  ·  Mode 0  ·  2 MHz  ·  无 MISO  ·  开关与电源待选型</text>
+<text x="1444" y="111" fill="#4a6170" font-size="22" font-weight="500" text-anchor="end" >SPI2  ·  Mode 0  ·  2 MHz  ·  无 MISO  ·  屏板供电待核</text>
 <path d="M56 149H1444" stroke="#bed1d1" stroke-width="2" fill="none" />
 <path d="M56 149h72" stroke="#006e6c" stroke-width="5" fill="none" />
 </g>
 <g id="mainboard" >
-<rect x="56" y="197" width="252" height="493" rx="2" fill="#ffffff" stroke="#142d3c" stroke-width="2.3" />
+<rect x="56" y="197" width="252" height="610" rx="2" fill="#ffffff" stroke="#142d3c" stroke-width="2.3" />
 <rect x="57" y="198" width="250" height="80" rx="0" fill="#edf4f1" stroke="none" stroke-width="1" />
 <path d="M56 278h252" stroke="#142d3c" stroke-width="1.5" fill="none" />
 <text x="76" y="231" fill="#142d3c" font-size="23" font-weight="700" text-anchor="start" >A1   ESP32-S3</text>
@@ -83,45 +83,30 @@
 <path d="M327 599l16 16m0 -16l-16 16" stroke="#a24623" stroke-width="3" fill="none" />
 <text x="769" y="614" fill="#4a6170" font-size="20" font-weight="700" text-anchor="start" >U1</text>
 <text x="856" y="614" fill="#142d3c" font-size="21" font-weight="700" text-anchor="start" >无 CS-S 标记</text>
-<text x="532" y="613" fill="#a24623" font-size="20" font-weight="600" text-anchor="middle" >工作时高，外部留空</text>
+<text x="532" y="613" fill="#a24623" font-size="20" font-weight="600" text-anchor="middle" >主控端预留，外部不接</text>
 </g>
-<g id="power-control" >
-<text x="77" y="668" fill="#142d3c" font-size="22" font-weight="700" text-anchor="start" >GPIO18</text>
-<text x="287" y="668" fill="#4a6170" font-size="20" font-weight="600" text-anchor="end" >PWR_N</text>
-<path d="M308 661H414" stroke="#006e6c" stroke-width="3" fill="none" />
-<circle cx="421" cy="661" r="7" fill="white" stroke="#006e6c" stroke-width="3" />
-<path d="M182 690V705" stroke="#142d3c" stroke-width="2.5" fill="none" />
-<path d="M182 705v14m-15 0h30m-25 6h20m-15 6h10" stroke="#142d3c" stroke-width="2.5" fill="none" />
-<text x="182" y="754" fill="#142d3c" font-size="18" font-weight="700" text-anchor="middle" >GND</text>
-<rect x="428" y="638" width="217" height="169" rx="4" fill="#fff9ef" stroke="#a24623" stroke-width="2" />
-<text x="442" y="668" fill="#006e6c" font-size="21" font-weight="700" text-anchor="start" >EN</text>
-<text x="628" y="668" fill="#a24623" font-size="18" font-weight="700" text-anchor="end" >SW1  低有效</text>
-<text x="536" y="709" fill="#142d3c" font-size="23" font-weight="700" text-anchor="middle" >外置负载开关</text>
-<text x="536" y="740" fill="#4a6170" font-size="18" font-weight="500" text-anchor="middle" >要求默认关断</text>
-<text x="444" y="785" fill="#a24623" font-size="21" font-weight="700" text-anchor="start" >IN</text>
-<text x="629" y="785" fill="#a24623" font-size="21" font-weight="700" text-anchor="end" >OUT</text>
-<text x="536" y="788" fill="#142d3c" font-size="17" font-weight="600" text-anchor="middle" >GND</text>
-<path d="M536 807v14m-15 0h30m-25 6h20m-15 6h10" stroke="#142d3c" stroke-width="2.5" fill="none" />
-<text x="536" y="856" fill="#142d3c" font-size="18" font-weight="700" text-anchor="middle" >GND</text>
-<path d="M645 777H672M712 711H750M712 777H750" stroke="#a24623" stroke-width="2.5" fill="none" stroke-dasharray="6 4"/>
-<circle cx="672" cy="777" r="5.7" fill="white" stroke="#a24623" stroke-width="2" />
-<circle cx="712" cy="711" r="5.7" fill="white" stroke="#a24623" stroke-width="2" />
-<circle cx="712" cy="777" r="5.7" fill="white" stroke="#a24623" stroke-width="2" />
-<text x="769" y="719" fill="#4a6170" font-size="20" font-weight="700" text-anchor="start" >U1</text>
-<text x="769" y="785" fill="#4a6170" font-size="20" font-weight="700" text-anchor="start" >U1</text>
-<text x="861" y="719" fill="#a24623" font-size="20" font-weight="700" text-anchor="start" >VCC ？</text>
-<text x="861" y="785" fill="#a24623" font-size="20" font-weight="700" text-anchor="start" >VCC ？</text>
-<text x="769" y="666" fill="#4a6170" font-size="20" font-weight="700" text-anchor="start" >U1</text>
-<text x="856" y="666" fill="#142d3c" font-size="21" font-weight="700" text-anchor="start" >GND</text>
-<path d="M912 659H1019V807" stroke="#142d3c" stroke-width="2.5" fill="none" />
-<path d="M1019 807v14m-15 0h30m-25 6h20m-15 6h10" stroke="#142d3c" stroke-width="2.5" fill="none" />
-<text x="1019" y="856" fill="#142d3c" font-size="18" font-weight="700" text-anchor="middle" >GND</text>
-<rect x="56" y="803" width="284" height="84" rx="3" fill="#fff9ef" stroke="#a24623" stroke-width="2" stroke-dasharray="8 5"/>
-<text x="196" y="837" fill="#142d3c" font-size="22" font-weight="700" text-anchor="middle" >USB 同源稳压支路</text>
-<text x="196" y="869" fill="#a24623" font-size="20" font-weight="500" text-anchor="middle" >取电点与电压待核</text>
-<path d="M340 845H381V777H428" stroke="#be3b32" stroke-width="3.5" fill="none" stroke-dasharray="9 6"/>
-<path d="M182 704H84V803" stroke="#142d3c" stroke-width="2.5" fill="none" />
-<circle cx="182" cy="704" r="4.5" fill="#142d3c" stroke="none" stroke-width="1" />
+<g id="common-ground">
+<text x="77" y="666" fill="#142d3c" font-size="22" font-weight="700">GND</text>
+<path d="M308 659H750" stroke="#142d3c" stroke-width="3" fill="none"/>
+<text x="527" y="650" fill="#4a6170" font-size="18" font-weight="500" text-anchor="middle">公共地</text>
+<text x="769" y="666" fill="#4a6170" font-size="20" font-weight="700">U1</text>
+<text x="856" y="666" fill="#142d3c" font-size="21" font-weight="700">GND</text>
+</g>
+<g id="regulated-supply">
+<text x="77" y="748" fill="#a24623" font-size="22" font-weight="700">3V3</text>
+<text x="285" y="748" fill="#a24623" font-size="20" font-weight="600" text-anchor="end">稳压输出</text>
+<path d="M308 741H654M654 715H750M654 715V771H750" stroke="#ba392b" stroke-width="3" stroke-dasharray="9 5" fill="none"/>
+<circle cx="654" cy="741" r="5" fill="#ba392b"/>
+<text x="484" y="719" fill="#a24623" font-size="20" font-weight="700" text-anchor="middle">仅限两脚同接 3.3 V 的版本</text>
+<text x="484" y="777" fill="#a24623" font-size="19" font-weight="600" text-anchor="middle">未核准时断开整组屏板线束</text>
+<text x="769" y="722" fill="#4a6170" font-size="20" font-weight="700">U1</text>
+<text x="769" y="778" fill="#4a6170" font-size="20" font-weight="700">U1</text>
+<text x="856" y="722" fill="#a24623" font-size="21" font-weight="700">VCC</text>
+<text x="856" y="778" fill="#a24623" font-size="21" font-weight="700">VCC</text>
+<text x="56" y="860" fill="#006e6c" font-size="23" font-weight="700">红虚线 · 实板核准后接线</text>
+<text x="56" y="900" fill="#142d3c" font-size="21">开发板 3V3 接屏板已确认的 VCC，GND 直连。USB 接通时持续供电。</text>
+<text x="766" y="860" fill="#a24623" font-size="23" font-weight="700">先核对实板版本、U1 线序和 VCC 输入要求</text>
+<text x="766" y="900" fill="#142d3c" font-size="21">确认 3.3 V 适用，且稳压器能同时承受无线收发与全刷的峰值电流。</text>
 </g>
 <g id="flex" >
 <path d="M1062 397H1210M1062 409H1210" stroke="#b67c33" stroke-width="2.5" fill="none" />
@@ -141,15 +126,14 @@
 <path d="M1235 688H1419" stroke="#bed1d1" stroke-width="1.5" fill="none" />
 <text x="1327" y="738" fill="#4a6170" font-size="20" font-weight="600" text-anchor="middle" >裸屏 VDD</text>
 <text x="1327" y="774" fill="#142d3c" font-size="22" font-weight="700" text-anchor="middle" >2.4 – 3.6 V</text>
-<text x="987" y="906" fill="#a24623" font-size="20" font-weight="600" text-anchor="middle" >两个 VCC 分别留空，待确认是否同网及额定电压。</text>
 </g>
-<g id="checks" >
-<path d="M56 952H1444" stroke="#bed1d1" stroke-width="2" fill="none" />
-<text x="56" y="994" fill="#006e6c" font-size="23" font-weight="700" text-anchor="start" >关断与共地</text>
-<text x="56" y="1032" fill="#142d3c" font-size="21" font-weight="500" text-anchor="start" >A1、A2 与 SW1 共地。GPIO18 只接低有效使能端。</text>
-<text x="56" y="1066" fill="#142d3c" font-size="21" font-weight="500" text-anchor="start" >确认供电、逻辑电平与峰值电流后再接屏。</text>
-<text x="766" y="994" fill="#a24623" font-size="23" font-weight="700" text-anchor="start" >屏幕参数引用 SR T037A02 规格书</text>
-<text x="766" y="1032" fill="#142d3c" font-size="21" font-weight="500" text-anchor="start" >BUSY 按固件假设低忙，供应商规格书对极性的描述冲突。</text>
-<text x="766" y="1066" fill="#142d3c" font-size="21" font-weight="500" text-anchor="start" >确认屏幕与驱动板版本、升压电路及实际接口，再连接开关输出。</text>
+<g id="checks">
+<path d="M56 952H1444" stroke="#bed1d1" stroke-width="2" fill="none"/>
+<text x="56" y="994" fill="#006e6c" font-size="23" font-weight="700">接线核对</text>
+<text x="56" y="1032" fill="#142d3c" font-size="21">裸屏 VDD 仅供参考。禁止用 USB 5 V 或 GPIO 直接给屏板供电。</text>
+<text x="56" y="1066" fill="#142d3c" font-size="21">GPIO17 和 GPIO18 均不接线。核实屏板逻辑电平与 BUSY 极性。</text>
+<text x="766" y="994" fill="#a24623" font-size="23" font-weight="700">仅供比对   /   SR 焊接版 v20261209 的 U1</text>
+<text x="766" y="1032" fill="#142d3c" font-size="21">6 为 DC，7 空置，8 为 CS。9、10 同接 EPD_3V3。</text>
+<text x="766" y="1066" fill="#142d3c" font-size="21">商品图的版本与丝印不同，须按到货板原理图逐脚核对。</text>
 </g>
 </svg>

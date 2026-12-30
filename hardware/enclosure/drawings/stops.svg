@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 1680 1188" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title>AirPaper R1 · 板边限位与三角加强筋</title>
+<rect x="0" y="0" width="1680" height="1188" rx="0" fill="#fcfbf7" stroke="none" stroke-width="2" />
+<text x="52" y="53" font-size="29" font-weight="700" fill="#007769" text-anchor="start" >AirPaper   /   R1</text>
+<text x="352" y="55" font-size="33" font-weight="700" fill="#173c3d" text-anchor="start" >板边限位与三角加强筋</text>
+<text x="1628" y="50" font-size="19" font-weight="600" fill="#527574" text-anchor="end" >ME  04   /   04</text>
+<path d="M52 82L1628 82" stroke="#173c3d" stroke-width="2" fill="none"/>
+<text x="52" y="115" font-size="19" font-weight="500" fill="#527574" text-anchor="start" >沿 X 方向局部剖视，背盖外面朝下。两图同一比例，橙色标出与挡角和背盖一体成型的加强筋。</text>
+<path d="M52 1112L1628 1112" stroke="#527574" stroke-width="1.5" fill="none"/>
+<text x="52" y="1154" font-size="19" font-weight="550" fill="#173c3d" text-anchor="start" >试装版     /     单位 mm     /     以标注和 STEP 为准</text>
+<text x="1628" y="1154" font-size="19" font-weight="600" fill="#ab5418" text-anchor="end" >装配尺寸待实测      ·      不可直接批量生产</text>
+<text x="76" y="182" font-size="26" font-weight="700" fill="#007769" text-anchor="start" >主控右下角</text>
+<text x="778" y="182" font-size="20" font-weight="600" fill="#527574" text-anchor="end" >Y = 8.03</text>
+<clipPath id="cut0"><rect x="76" y="258" width="702" height="425"/></clipPath>
+<g clip-path="url(#cut0)">
+<polygon points="-2256.2,615.6 -2343.6,615.6 -2343.6,661.6 -2343.25,665.19 -2342.2,668.641 -2340.5,671.822 -2338.21,674.611 -2335.42,676.899 -2332.24,678.599 -2328.79,679.646 -2325.2,680 784.4,680 787.99,679.646 791.441,678.599 794.622,676.899 797.411,674.611 799.699,671.822 801.399,668.641 802.446,665.19 802.8,661.6 802.8,615.6 598.1,615.6 496.9,542 496.9,530.5 490,523.6 439.4,523.6 432.5,530.5 432.5,615.6 -2219.4,615.6 -2219.4,530.5 -2226.3,523.6 -2249.3,523.6 -2256.2,530.5" fill="#f0e9d9" stroke="#173c3d" stroke-width="1.8"/>
+<polygon points="421,293.6 -2207.9,293.6 -2207.9,569.6 421,569.6" fill="#aad3c7" stroke="#173c3d" stroke-width="1.8"/>
+<path d="M496.9 542L598.1 615.6H496.9Z" fill="#e99b43" stroke="#ab5418" stroke-width="1.5"/>
+</g>
+<text x="214" y="338" font-size="21" font-weight="650" fill="#173c3d" text-anchor="middle" >主控占位</text>
+<text x="426.75" y="233" font-size="19" font-weight="650" fill="#007769" text-anchor="middle" >板边单侧 0.25</text>
+<path d="M421 245L421 532.8" stroke="#007769" stroke-width="1.3" fill="none" stroke-dasharray="5 4"/>
+<path d="M432.5 245L432.5 532.8" stroke="#007769" stroke-width="1.3" fill="none" stroke-dasharray="5 4"/>
+<path d="M404.75 251L448.75 251" stroke="#007769" stroke-width="1.5" fill="none"/>
+<text x="662" y="476" font-size="20" font-weight="650" fill="#ab5418" text-anchor="middle" >三角加强筋</text>
+<path d="M662 488L529.284 578.8" stroke="#ab5418" stroke-width="1.5" fill="none"/>
+<path d="M496.9 615.6L496.9 736" stroke="#98b3ae" stroke-width="1.1" fill="none"/>
+<path d="M492.9 734L500.9 726" stroke="#007769" stroke-width="2" fill="none"/>
+<path d="M598.1 615.6L598.1 736" stroke="#98b3ae" stroke-width="1.1" fill="none"/>
+<path d="M594.1 734L602.1 726" stroke="#007769" stroke-width="2" fill="none"/>
+<path d="M496.9 730L598.1 730" stroke="#007769" stroke-width="1.2" fill="none"/>
+<text x="547.5" y="722" font-size="19" font-weight="650" fill="#007769" text-anchor="middle" >2.20</text>
+<path d="M76 774L778 774" stroke="#98b3ae" stroke-width="1.5" fill="none"/>
+<text x="882" y="182" font-size="26" font-weight="700" fill="#007769" text-anchor="start" >转接板右下角</text>
+<text x="1584" y="182" font-size="20" font-weight="600" fill="#527574" text-anchor="end" >Y = -33.50</text>
+<clipPath id="cut1"><rect x="882" y="258" width="702" height="425"/></clipPath>
+<g clip-path="url(#cut1)">
+<polygon points="-652.1,615.6 -1151.2,615.6 -1151.2,661.6 -1150.85,665.19 -1149.8,668.641 -1148.1,671.822 -1145.81,674.611 -1143.02,676.899 -1139.84,678.599 -1136.39,679.646 -1132.8,680 1976.8,680 1980.39,679.646 1983.84,678.599 1987.02,676.899 1989.81,674.611 1992.1,671.822 1993.8,668.641 1994.85,665.19 1995.2,661.6 1995.2,615.6 1496.1,615.6 1302.9,339.6 1302.9,318.9 1296,312 1245.4,312 1238.5,318.9 1238.5,615.6 1204,615.6 1204,367.2 1066,367.2 1066,615.6 -222,615.6 -222,367.2 -360,367.2 -360,615.6 -394.5,615.6 -394.5,318.9 -401.4,312 -452,312 -458.9,318.9 -458.9,339.6" fill="#f0e9d9" stroke="#173c3d" stroke-width="1.8"/>
+<polygon points="1227,284.4 -383,284.4 -383,358 1227,358" fill="#aad3c7" stroke="#173c3d" stroke-width="1.8"/>
+<path d="M1302.9 339.6L1496.1 615.6H1302.9Z" fill="#e99b43" stroke="#ab5418" stroke-width="1.5"/>
+</g>
+<text x="1020" y="338" font-size="21" font-weight="650" fill="#173c3d" text-anchor="middle" >转接板 PCB</text>
+<rect x="1075.2" y="358" width="119.6" height="9.2" rx="0" fill="#007769" stroke="none" stroke-width="2" />
+<text x="958" y="444" font-size="19" font-weight="600" fill="#007769" text-anchor="middle" >胶厚 0.20</text>
+<path d="M1010 438L1135 362.6" stroke="#007769" stroke-width="1.5" fill="none"/>
+<text x="1232.75" y="233" font-size="19" font-weight="650" fill="#007769" text-anchor="middle" >板边单侧 0.25</text>
+<path d="M1227 245L1227 330.4" stroke="#007769" stroke-width="1.3" fill="none" stroke-dasharray="5 4"/>
+<path d="M1238.5 245L1238.5 330.4" stroke="#007769" stroke-width="1.3" fill="none" stroke-dasharray="5 4"/>
+<path d="M1210.75 251L1254.75 251" stroke="#007769" stroke-width="1.5" fill="none"/>
+<text x="1468" y="380" font-size="20" font-weight="650" fill="#ab5418" text-anchor="middle" >三角加强筋</text>
+<path d="M1468 392L1364.72 477.6" stroke="#ab5418" stroke-width="1.5" fill="none"/>
+<path d="M1302.9 615.6L1302.9 736" stroke="#98b3ae" stroke-width="1.1" fill="none"/>
+<path d="M1298.9 734L1306.9 726" stroke="#007769" stroke-width="2" fill="none"/>
+<path d="M1496.1 615.6L1496.1 736" stroke="#98b3ae" stroke-width="1.1" fill="none"/>
+<path d="M1492.1 734L1500.1 726" stroke="#007769" stroke-width="2" fill="none"/>
+<path d="M1302.9 730L1496.1 730" stroke="#007769" stroke-width="1.2" fill="none"/>
+<text x="1399.5" y="722" font-size="19" font-weight="650" fill="#007769" text-anchor="middle" >4.20</text>
+<path d="M882 774L1584 774" stroke="#98b3ae" stroke-width="1.5" fill="none"/>
+<text x="76" y="832" font-size="24" font-weight="650" fill="#173c3d" text-anchor="start" >主控  /  四个挡角，六根筋</text>
+<text x="76" y="892" font-size="20" font-weight="500" fill="#527574" text-anchor="start" >USB 侧挡边厚 0.80，距前框内壁 0.30。两角从上、下侧加筋。</text>
+<text x="76" y="943" font-size="20" font-weight="500" fill="#527574" text-anchor="start" >天线侧两角各有两根筋，给板端留出插拔受力面。</text>
+<text x="76" y="994" font-size="20" font-weight="500" fill="#527574" text-anchor="start" >四个粘台顶面 Z = 2.20，板底 Z = 2.40，挡角顶 Z = 3.40。</text>
+<text x="882" y="832" font-size="24" font-weight="650" fill="#173c3d" text-anchor="start" >转接板  /  四个挡角，八根筋</text>
+<text x="882" y="892" font-size="20" font-weight="500" fill="#527574" text-anchor="start" >两侧加强筋向外伸 4.20，上下两边伸 3.80。筋宽均为 1.40。</text>
+<text x="882" y="943" font-size="20" font-weight="500" fill="#527574" text-anchor="start" >下方两挡角之间留 28.00，居中走 26.00 宽的排线。</text>
+<text x="882" y="994" font-size="20" font-weight="500" fill="#527574" text-anchor="start" >四个粘台顶面 Z = 6.80，板底 Z = 7.00，挡角顶 Z = 8.00。</text>
+<text x="76" y="1070" font-size="21" font-weight="600" fill="#ab5418" text-anchor="start" >挡角只限制平面滑移。板件必须能自然落座，禁止压入、掰开挡角或让屏幕承担夹紧力。</text>
+</svg>

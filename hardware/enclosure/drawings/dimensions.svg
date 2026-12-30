@@ -3,7 +3,7 @@
 <rect x="0" y="0" width="1680" height="1188" rx="0" fill="#fcfbf7" stroke="none" stroke-width="2" />
 <text x="52" y="53" font-size="29" font-weight="700" fill="#007769" text-anchor="start" >AirPaper   /   R1</text>
 <text x="352" y="55" font-size="33" font-weight="700" fill="#173c3d" text-anchor="start" >外形、开窗和内侧定位</text>
-<text x="1628" y="50" font-size="19" font-weight="600" fill="#527574" text-anchor="end" >ME  01   /   03</text>
+<text x="1628" y="50" font-size="19" font-weight="600" fill="#527574" text-anchor="end" >ME  01   /   04</text>
 <path d="M52 82L1628 82" stroke="#173c3d" stroke-width="2" fill="none"/>
 <text x="52" y="115" font-size="19" font-weight="500" fill="#527574" text-anchor="start" >从屏幕正面看向背盖。三视图同高，侧视图左侧为背面，右侧为屏幕。</text>
 <path d="M52 1112L1628 1112" stroke="#527574" stroke-width="1.5" fill="none"/>
@@ -87,40 +87,68 @@
 <text x="814.8" y="608" font-size="19" font-weight="650" fill="#007769" text-anchor="middle" >6.4</text>
 <text x="814.8" y="729" font-size="20" font-weight="700" fill="#007769" text-anchor="middle" >USB-C</text>
 <text x="814.8" y="761" font-size="18" font-weight="550" fill="#527574" text-anchor="middle" >R1.6</text>
-<rect x="1039.8" y="470" width="64" height="48" rx="4" fill="#b6cfc8" stroke="#527574" stroke-width="1.5" />
-<rect x="1039.8" y="358" width="64" height="48" rx="4" fill="#b6cfc8" stroke="#527574" stroke-width="1.5" />
-<rect x="1305" y="470" width="64" height="48" rx="4" fill="#b6cfc8" stroke="#527574" stroke-width="1.5" />
-<rect x="1305" y="358" width="64" height="48" rx="4" fill="#b6cfc8" stroke="#527574" stroke-width="1.5" />
+<rect x="1042.6" y="470" width="64" height="48" rx="4" fill="#b6cfc8" stroke="#527574" stroke-width="1.5" />
+<rect x="1042.6" y="358" width="64" height="48" rx="4" fill="#b6cfc8" stroke="#527574" stroke-width="1.5" />
+<rect x="1307.8" y="470" width="64" height="48" rx="4" fill="#b6cfc8" stroke="#527574" stroke-width="1.5" />
+<rect x="1307.8" y="358" width="64" height="48" rx="4" fill="#b6cfc8" stroke="#527574" stroke-width="1.5" />
 <rect x="1132.6" y="850" width="24" height="32" rx="4" fill="#b6cfc8" stroke="#527574" stroke-width="1.5" />
 <rect x="1132.6" y="642" width="24" height="32" rx="4" fill="#b6cfc8" stroke="#527574" stroke-width="1.5" />
 <rect x="1380.6" y="850" width="24" height="32" rx="4" fill="#b6cfc8" stroke="#527574" stroke-width="1.5" />
 <rect x="1380.6" y="642" width="24" height="32" rx="4" fill="#b6cfc8" stroke="#527574" stroke-width="1.5" />
-<rect x="1044.6" y="698" width="64" height="120" rx="4" fill="#b6cfc8" stroke="#527574" stroke-width="1.5" />
 <circle cx="1172.6" cy="278" r="42.4" fill="#ffffff" stroke="#173c3d" stroke-width="1.5"/>
 <circle cx="1172.6" cy="278" r="34.4" fill="#dce7e4" stroke="#007769" stroke-width="1.5"/>
 <circle cx="1364.6" cy="278" r="42.4" fill="#ffffff" stroke="#173c3d" stroke-width="1.5"/>
 <circle cx="1364.6" cy="278" r="34.4" fill="#dce7e4" stroke="#007769" stroke-width="1.5"/>
+<circle cx="1064.6" cy="918" r="42.4" fill="#ffffff" stroke="#173c3d" stroke-width="1.5"/>
+<circle cx="1064.6" cy="918" r="34.4" fill="#dce7e4" stroke="#007769" stroke-width="1.5"/>
+<circle cx="1472.6" cy="918" r="42.4" fill="#ffffff" stroke="#173c3d" stroke-width="1.5"/>
+<circle cx="1472.6" cy="918" r="34.4" fill="#dce7e4" stroke="#007769" stroke-width="1.5"/>
 <path d="M1172.6 278L1172.6 175" stroke="#98b3ae" stroke-width="1.1" fill="none"/>
 <path d="M1168.6 185L1176.6 177" stroke="#007769" stroke-width="2" fill="none"/>
 <path d="M1364.6 278L1364.6 175" stroke="#98b3ae" stroke-width="1.1" fill="none"/>
 <path d="M1360.6 185L1368.6 177" stroke="#007769" stroke-width="2" fill="none"/>
 <path d="M1172.6 181L1364.6 181" stroke="#007769" stroke-width="1.2" fill="none"/>
 <text x="1268.6" y="173" font-size="19" font-weight="650" fill="#007769" text-anchor="middle" >24  中心距</text>
-<text x="1268.6" y="284" font-size="18" font-weight="600" fill="#007769" text-anchor="middle" >2 × ⌀8.6</text>
-<rect x="1106.2" y="886.8" width="324.8" height="76.8" rx="12" fill="#ffffff" stroke="#007769" stroke-width="1.5" />
-<rect x="1114.2" y="894.8" width="308.8" height="60.8" rx="4" fill="#dce7e4" stroke="#007769" stroke-width="1.5" />
-<text x="1268.6" y="932.2" font-size="18" font-weight="600" fill="#007769" text-anchor="middle" >磁条槽   38.6 × 7.6</text>
-<rect x="1015.8" y="326.24" width="457.2" height="223.52" rx="0" fill="none" stroke="#007769" stroke-width="1.8" stroke-dasharray="7 5"/>
+<text x="1268.6" y="284" font-size="18" font-weight="600" fill="#007769" text-anchor="middle" >4 × ⌀8.6</text>
+<path d="M1064.6 918L1064.6 971.6" stroke="#98b3ae" stroke-width="1.1" fill="none"/>
+<path d="M1060.6 969.6L1068.6 961.6" stroke="#007769" stroke-width="2" fill="none"/>
+<path d="M1472.6 918L1472.6 971.6" stroke="#98b3ae" stroke-width="1.1" fill="none"/>
+<path d="M1468.6 969.6L1476.6 961.6" stroke="#007769" stroke-width="2" fill="none"/>
+<path d="M1064.6 965.6L1472.6 965.6" stroke="#007769" stroke-width="1.2" fill="none"/>
+<text x="1268.6" y="957.6" font-size="19" font-weight="650" fill="#007769" text-anchor="middle" >51  中心距</text>
+<rect x="1017.8" y="562.96" width="11.2" height="17.6" rx="0" fill="#e99b43" stroke="#ab5418" stroke-width="1" />
+<rect x="1470.2" y="562.96" width="11.2" height="17.6" rx="0" fill="#e99b43" stroke="#ab5418" stroke-width="1" />
+<rect x="1489" y="528.16" width="17.6" height="11.2" rx="0" fill="#e99b43" stroke="#ab5418" stroke-width="1" />
+<rect x="1123" y="582.4" width="11.2" height="30.4" rx="0" fill="#e99b43" stroke="#ab5418" stroke-width="1" />
+<rect x="1123" y="919.2" width="11.2" height="30.4" rx="0" fill="#e99b43" stroke="#ab5418" stroke-width="1" />
+<rect x="1081.8" y="636.4" width="33.6" height="11.2" rx="0" fill="#e99b43" stroke="#ab5418" stroke-width="1" />
+<rect x="1081.8" y="860.4" width="33.6" height="11.2" rx="0" fill="#e99b43" stroke="#ab5418" stroke-width="1" />
+<rect x="1017.8" y="295.44" width="11.2" height="17.6" rx="0" fill="#e99b43" stroke="#ab5418" stroke-width="1" />
+<rect x="1470.2" y="295.44" width="11.2" height="17.6" rx="0" fill="#e99b43" stroke="#ab5418" stroke-width="1" />
+<rect x="1489" y="336.64" width="17.6" height="11.2" rx="0" fill="#e99b43" stroke="#ab5418" stroke-width="1" />
+<rect x="1403" y="582.4" width="11.2" height="30.4" rx="0" fill="#e99b43" stroke="#ab5418" stroke-width="1" />
+<rect x="1403" y="919.2" width="11.2" height="30.4" rx="0" fill="#e99b43" stroke="#ab5418" stroke-width="1" />
+<rect x="1421.8" y="636.4" width="33.6" height="11.2" rx="0" fill="#e99b43" stroke="#ab5418" stroke-width="1" />
+<rect x="1421.8" y="860.4" width="33.6" height="11.2" rx="0" fill="#e99b43" stroke="#ab5418" stroke-width="1" />
+<polygon points="1050.6,551.76 1016.6,551.76 1016.6,521.76 1010.2,521.76 1010.2,562.96 1050.6,562.96" fill="#007769" stroke="#173c3d" stroke-width="1"/>
+<polygon points="1156.6,908 1126.6,908 1126.6,850 1115.4,850 1115.4,919.2 1156.6,919.2" fill="#007769" stroke="#173c3d" stroke-width="1"/>
+<polygon points="1050.6,324.24 1016.6,324.24 1016.6,354.24 1010.2,354.24 1010.2,313.04 1050.6,313.04" fill="#007769" stroke="#173c3d" stroke-width="1"/>
+<polygon points="1156.6,624 1126.6,624 1126.6,662 1115.4,662 1115.4,612.8 1156.6,612.8" fill="#007769" stroke="#173c3d" stroke-width="1"/>
+<polygon points="1443.8,551.76 1477.8,551.76 1477.8,521.76 1489,521.76 1489,562.96 1443.8,562.96" fill="#007769" stroke="#173c3d" stroke-width="1"/>
+<polygon points="1380.6,908 1410.6,908 1410.6,850 1421.8,850 1421.8,919.2 1380.6,919.2" fill="#007769" stroke="#173c3d" stroke-width="1"/>
+<polygon points="1443.8,324.24 1477.8,324.24 1477.8,354.24 1489,354.24 1489,313.04 1443.8,313.04" fill="#007769" stroke="#173c3d" stroke-width="1"/>
+<polygon points="1380.6,624 1410.6,624 1410.6,662 1421.8,662 1421.8,612.8 1380.6,612.8" fill="#007769" stroke="#173c3d" stroke-width="1"/>
+<rect x="1018.6" y="326.24" width="457.2" height="223.52" rx="0" fill="none" stroke="#007769" stroke-width="1.8" stroke-dasharray="7 5"/>
 <rect x="1128.6" y="626" width="280" height="280" rx="0" fill="none" stroke="#007769" stroke-width="1.8" stroke-dasharray="7 5"/>
-<rect x="1036.6" y="686" width="80" height="144" rx="0" fill="none" stroke="#007769" stroke-width="1.8" stroke-dasharray="7 5"/>
 <text x="1244.6" y="445" font-size="20" font-weight="650" fill="#007769" text-anchor="middle" >主控板    57.15 × 27.94</text>
 <text x="1268.6" y="742" font-size="21" font-weight="650" fill="#007769" text-anchor="middle" >转接板</text>
 <text x="1268.6" y="774" font-size="19" font-weight="600" fill="#527574" text-anchor="middle" >35 × 35   假设</text>
-<text x="1076.6" y="765" font-size="17" font-weight="600" fill="#173c3d" text-anchor="middle" >开关</text>
-<text x="1460.6" y="750" font-size="18" font-weight="600" fill="#527574" text-anchor="middle" >粘台</text>
-<path d="M1452.6 758L1392.6 866" stroke="#527574" stroke-width="1.5" fill="none"/>
+<text x="1468.6" y="734" font-size="17" font-weight="650" fill="#ab5418" text-anchor="middle" >加强筋</text>
+<path d="M1460.6 710L1440.6 642" stroke="#ab5418" stroke-width="1.5" fill="none"/>
+<text x="1468.6" y="782" font-size="18" font-weight="650" fill="#007769" text-anchor="middle" >挡角</text>
+<path d="M1460.6 790L1416.2 854" stroke="#007769" stroke-width="1.5" fill="none"/>
 <text x="385.6" y="1032" font-size="22" font-weight="650" fill="#173c3d" text-anchor="middle" >正视   /   前框</text>
 <text x="814.8" y="1032" font-size="22" font-weight="650" fill="#173c3d" text-anchor="middle" >左视   /   双口共窗</text>
-<text x="1268.6" y="1032" font-size="22" font-weight="650" fill="#173c3d" text-anchor="middle" >背盖内面   /   虚线为板件占位</text>
+<text x="1268.6" y="1032" font-size="22" font-weight="650" fill="#173c3d" text-anchor="middle" >背盖内面   /   虚线为板边，浅绿为粘台</text>
 <text x="840" y="1084" font-size="20" font-weight="550" fill="#ab5418" text-anchor="middle" >USB 中心距顶 22、34，距背面 5.6   ·   插口间距与高度均为试装假设   ·   开窗标注取最小透孔，正面倒角 0.25</text>
 </svg>
