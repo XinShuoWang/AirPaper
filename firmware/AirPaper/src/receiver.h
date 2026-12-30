@@ -1,23 +1,14 @@
 #pragma once
 #include "archive.h"
-#include "types.h"
+#include "core/limits.h"
+#include "core/types.h"
+#include "core/workspace.h"
 #include <atomic>
 #include <condition_variable>
 #include <mutex>
 
 namespace airpaper {
-constexpr size_t RingSize = 64 * 1024;
-constexpr uint64_t WindowMs = 600000;
-constexpr uint64_t TransferMs = 30 * 60 * 1000;
 using ClockMs = uint64_t (*)();
-
-// Allocated once in PSRAM. The decoder and renderer never need to run together.
-struct Storage {
-    alignas(float) uint8_t ring[RingSize];
-    uint8_t rgb[PhotoSize];
-    uint8_t frame[FrameSize];
-};
-static_assert(sizeof(Storage) == 984832, "recheck memory budget");
 
 class Receiver {
 public:

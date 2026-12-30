@@ -5,7 +5,7 @@ CXXFLAGS ?= -O2
 CFLAGS ?= -O2
 CXXOPT := -std=c++17 -ffp-contract=off -I$(S) -Wall -Wextra -Werror -pthread $(CXXFLAGS)
 CORE := $(S)/archive.cpp $(S)/receiver.cpp $(S)/hooks.cpp $(S)/jpeg.cpp $(S)/panel.cpp $(S)/render.cpp
-HDR := $(wildcard $(S)/*.h $(S)/tjpgd/*.h)
+HDR := $(wildcard $(S)/*.h $(S)/*/*.h)
 DROP_KEY := $(shell $(PYTHON) tools/prepare.py --key)
 ifeq ($(DROP_KEY),)
 $(error Cannot identify ESP32Drop inputs)

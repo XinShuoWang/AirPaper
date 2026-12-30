@@ -1,6 +1,7 @@
 #pragma once
 
-#include "types.h"
+#include "core/layout.h"
+#include <stdint.h>
 
 namespace airpaper {
 

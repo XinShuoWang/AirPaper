@@ -1,5 +1,4 @@
 #include "render.h"
-#include "receiver.h"
 #include <algorithm>
 #include <cstring>
 #include <cstdlib>
@@ -34,14 +33,14 @@ void stamp(uint8_t *frame, const char *date) {
     for (int i = 0; i < 10; ++i) {
         if (date[i] == '.') {
             for (int j = 0; j < 4; ++j)
-                for (int k = 0; k < 4; ++k) pixel(frame, x + j, 665 + k, 0);
+                for (int k = 0; k < 4; ++k) pixel(frame, x + j, DateTop + DateHeight - 4 + k, 0);
             x += 8;
         } else {
             const auto &glyph = digits[date[i] - '0'];
-            for (int row = 0; row < 18; ++row)
+            for (int row = 0; row < DateHeight; ++row)
                 for (int col = 0; col < 14; ++col)
                     if (glyph[row / 2] & (64 >> (col / 2)))
-                        pixel(frame, x + col, 651 + row, 0);
+                        pixel(frame, x + col, DateTop + row, 0);
             x += 18;
         }
     }
@@ -85,14 +84,14 @@ uint8_t quantize(const uint8_t *rgb, Rgb &error) {
 }
 
 struct Diffusion { Rgb lines[2][CanvasWidth + 2]; };
+static_assert(alignof(Diffusion) <= alignof(Scratch), "misaligned scratch");
 static_assert(sizeof(Diffusion) <= RingSize, "scratch must fit the idle JPEG ring");
 } // namespace
 
-void render(const Photo &p, Storage &memory) {
-    auto *frame = memory.frame;
+void render(const Photo &p, Frame &frame, Scratch &scratch) {
     std::memset(frame, 0x11, FrameSize);
     // Serpentine Floyd-Steinberg. The two guard pixels absorb edge errors.
-    auto *e = new (memory.ring) Diffusion{};
+    auto *e = new (scratch.bytes) Diffusion{};
     for (int y = 0; y < p.h; ++y) {
         auto &row = e->lines[y & 1];
         auto &next = e->lines[(y & 1) ^ 1];
@@ -102,7 +101,7 @@ void render(const Photo &p, Storage &memory) {
             const uint8_t *rgb = p.rgb + 3 * ((y + p.y) * CanvasWidth + p.x + x);
             const int i = x + 1;
             Rgb residual = row[i];
-            pixel(frame, 24 + p.x + x, 24 + p.y + y, quantize(rgb, residual));
+            pixel(frame, frameX(p.x + x), frameY(p.y + y), quantize(rgb, residual));
             for (int c = 0; c < 3; ++c) {
                 float unit = residual.c[c] * 0.0625f;
                 row[i + step].c[c]  += 7 * unit;

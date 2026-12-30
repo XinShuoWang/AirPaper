@@ -1,4 +1,4 @@
-#include "receiver.h"
+#include "core/workspace.h"
 #include "render.h"
 #include <cassert>
 #include <cstdio>
@@ -18,7 +18,7 @@ int main() {
     for (int i = 0; i < CanvasWidth * CanvasHeight; ++i)
         for (int c = 0; c < 3; ++c)
             memory.rgb[3*i+c] = colors[i%6] & (4 >> c) ? 255 : 0;
-    render(p, memory);
+    render(p, memory.frame, memory.ring);
     for (int y = 0; y < p.h; ++y)
         for (int x = 0; x < p.w; ++x)
             assert(ink(24+x, 24+y) == values[x%6]);
@@ -26,7 +26,7 @@ int main() {
     // Odd placement and width. A gray field should average half black / white.
     p = {memory.rgb, 15, 137, 401, 301, ""};
     std::memset(p.rgb, 127, PhotoSize);
-    render(p, memory);
+    render(p, memory.frame, memory.ring);
     int black = 0;
     for (int y = 0; y < PanelHeight; ++y) {
         for (int x = 0; x < PanelWidth; ++x) {

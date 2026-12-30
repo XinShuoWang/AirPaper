@@ -1,5 +1,6 @@
 #include "jpeg.h"
-#include "receiver.h"
+#include "core/limits.h"
+#include "core/workspace.h"
 #include "render.h"
 #include <cstdio>
 
@@ -18,13 +19,13 @@ int main(int argc, char **argv) {
     static Storage memory;
     Photo photo{memory.rgb, 0, 0, 0, 0, {}};
     const bool ok = decode(readFile, file, photo) && !std::ferror(file) &&
-                    std::ftell(file) >= 0 && size_t(std::ftell(file)) <= Archive::MaxPhoto;
+                    std::ftell(file) >= 0 && size_t(std::ftell(file)) <= MaxPhotoBytes;
     std::fclose(file);
     if (!ok) {
         std::fprintf(stderr, "Rejected: need one valid baseline JPEG within limits.\n");
         return 1;
     }
-    render(photo, memory);
+    render(photo, memory.frame, memory.ring);
     FILE *out = std::fopen(argv[2], "wb");
     if (!out) { std::perror(argv[2]); return 1; }
     std::fprintf(out, "P6\n%d %d\n255\n", PanelWidth, PanelHeight);
@@ -35,5 +36,5 @@ int main(int argc, char **argv) {
     const bool failed = std::ferror(out);
     if (std::fclose(out) || failed) return 1;
     std::printf("%dx%d at (%d,%d), date=%s\n", photo.w, photo.h,
-                photo.x+24, photo.y+24, photo.date[0] ? photo.date : "none");
+                frameX(photo.x), frameY(photo.y), photo.date[0] ? photo.date : "none");
 }

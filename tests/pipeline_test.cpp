@@ -78,7 +78,7 @@ static bool send(Receiver &rx, Recorder &panel, const Bytes &data, size_t piece,
     if (slowWorker) std::this_thread::sleep_for(std::chrono::milliseconds(20));
     auto worker = [&] {
         if (auto *photo = rx.poll()) {
-            render(*photo, memory);
+            render(*photo, memory.frame, memory.ring);
             assert(showPanel(memory.frame, panel));
         }
     };

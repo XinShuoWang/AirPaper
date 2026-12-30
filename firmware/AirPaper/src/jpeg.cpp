@@ -1,4 +1,5 @@
 #include "jpeg.h"
+#include "core/limits.h"
 #include "tjpgd/tjpgd.h"
 
 #include <cstdlib>
@@ -12,8 +13,6 @@ namespace airpaper {
 namespace {
 
 constexpr size_t PoolSize = 8192;
-constexpr uint32_t MaxPixels = 64000000;
-constexpr int MaxEdge = 16384;
 
 using Buffer = std::unique_ptr<uint8_t, decltype(&std::free)>;
 

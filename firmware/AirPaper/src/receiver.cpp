@@ -50,7 +50,7 @@ bool Receiver::write(void *self, const uint8_t *p, size_t n) {
         }
         const size_t tail = (r.head_ + r.used_) % RingSize;
         const size_t chunk = std::min({n, RingSize - tail, RingSize - r.used_});
-        std::memcpy(r.memory_.ring + tail, p, chunk);
+        std::memcpy(r.memory_.ring.bytes + tail, p, chunk);
         n -= chunk;
         p += chunk;
         r.used_ += chunk;
@@ -67,7 +67,7 @@ size_t Receiver::read(void *self, uint8_t *out, size_t n) {
         r.changed_.wait_for(lock, std::chrono::milliseconds(250));
     if (r.cancelled_ || r.elapsed() >= TransferMs || !r.used_) return 0;
     const size_t take = std::min({n, r.used_, RingSize - r.head_});
-    std::memcpy(out, r.memory_.ring + r.head_, take);
+    std::memcpy(out, r.memory_.ring.bytes + r.head_, take);
     r.head_ = (r.head_ + take) % RingSize;
     r.used_ -= take;
     lock.unlock();

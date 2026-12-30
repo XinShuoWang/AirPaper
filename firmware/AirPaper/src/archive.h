@@ -1,6 +1,5 @@
 #pragma once
-#include <stddef.h>
-#include <stdint.h>
+#include "core/limits.h"
 
 namespace airpaper {
 
@@ -9,8 +8,8 @@ namespace airpaper {
 class Archive {
 public:
     using Write = bool (*)(void *, const uint8_t *, size_t);
-    static constexpr size_t MaxPhoto = 32u * 1024 * 1024;
-    static constexpr size_t MaxArchive = 36u * 1024 * 1024;
+    static constexpr size_t MaxPhoto = MaxPhotoBytes;
+    static constexpr size_t MaxArchive = MaxArchiveBytes;
 
     void reset(Write write, void *context);
     bool feed(const uint8_t *data, size_t size);

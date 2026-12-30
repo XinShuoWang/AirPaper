@@ -91,9 +91,10 @@ void loop() {
                       photo->originalHeight, photo->orientation);
         Serial.printf("JPEG bytes=%u receive_ms=%lu ring_peak=%u rect=(%d,%d) %dx%d date=%s\n",
             unsigned(receiver->bytes()), (unsigned long)receiver->elapsed(),
-            unsigned(receiver->peak()), photo->x + 24, photo->y + 24, photo->w, photo->h,
+            unsigned(receiver->peak()), airpaper::frameX(photo->x), airpaper::frameY(photo->y),
+            photo->w, photo->h,
             photo->date[0] ? photo->date : "(none)");
-        airpaper::render(*photo, *memory);
+        airpaper::render(*photo, memory->frame, memory->ring);
         present();
         receiver = nullptr; // the bound instance keeps rejecting subsequent uploads
     }

@@ -1,5 +1,5 @@
 // Optional cross-check. Build against the SR repository, never linked into firmware.
-#include "receiver.h"
+#include "core/workspace.h"
 #include "render.h"
 extern "C" {
 #include "image_style.h"
@@ -31,7 +31,7 @@ int main() {
                 }
             }
         }
-        render(p, memory);
+        render(p, memory.frame, memory.ring);
         assert(image_style_render(p.rgb, PhotoSize, p.w, p.h, IMAGE_STYLE_NATURAL,
                                   ref.data(), ref.size(), work.data(), work.size(), nullptr, nullptr));
         for (int y = 0; y < p.h; ++y)
