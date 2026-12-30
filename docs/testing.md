@@ -45,3 +45,9 @@ make reference SR=.work/reference
 ```
 
 [构建工作流](../.github/workflows/firmware.yml)还会交叉编译正式和无屏固件，检查分区、镜像校验值和地址。运行结果不能证明 iPhone 能发现设备、板卡电源足够或屏幕实际完成了刷新。
+
+## 文档与交付文件
+
+运行 `python3 tests/integration/docs_test.py` 验证本地链接、页内引用、SVG 格式，以及固件 GPIO 与接线表、模块原理图、彩色焊接图的对应。该检查覆盖六路屏幕信号及原理图上的两个辅助引脚。它无法识别到货板的物理针序。
+
+运行 `python3 hardware/enclosure/source/print_pack.py` 打包前框和背盖，再解包比对每个文件。需要重建几何时，请按[外壳复验](../hardware/enclosure/README.md#改尺寸与复验)另装 CAD 依赖。CI 的打印包检验只检查已提交的交付文件。

@@ -18,6 +18,13 @@ jobs:
           make -j2 test | tee host.log
           make -j2 sanitize | tee sanitizer.log
           python3 tests/integration/build_test.py | tee incremental.log
+      - run: python3 tests/integration/docs_test.py
+      - run: python3 hardware/enclosure/source/print_pack.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AirPaper-R1-fit-check
+          path: build/AirPaper-R1-fit-check.zip
+          if-no-files-found: error
       - uses: arduino/setup-arduino-cli@v2
       - run: bash tools/board.sh setup
       - run: make firmware
