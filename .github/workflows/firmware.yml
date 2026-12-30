@@ -13,7 +13,7 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install 'Pillow>=10.2'
       - run: make -j2 test && make -j2 sanitize
-      - run: python3 tests/build_test.py
+      - run: python3 tests/integration/build_test.py
       - uses: arduino/setup-arduino-cli@v2
       - run: bash tools/board.sh setup
       - run: make firmware

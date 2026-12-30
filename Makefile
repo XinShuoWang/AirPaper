@@ -27,8 +27,8 @@ test: $(B)/board_test $(B)/board_debug_test $(B)/render_test $(B)/archive_test $
 	$(B)/panel_test
 	$(B)/render_test
 	$(B)/drop_test
-	$(PYTHON) tests/jpeg_test.py $(B)/jpeg_test
-	$(PYTHON) tests/pipeline_test.py $(B)/pipeline_test
+	$(PYTHON) tests/unit/jpeg_test.py $(B)/jpeg_test
+	$(PYTHON) tests/integration/pipeline_test.py $(B)/pipeline_test
 	$(PYTHON) tests/board/smoke.py $(B)/board_test $(B)/board_debug_test
 	$(PYTHON) tests/integration/frames_test.py $(B)/preview $(B)/board_debug_test
 
@@ -61,19 +61,19 @@ $(B):
 $(B)/tjpgd.o: $(S)/tjpgd/tjpgd.c $(TJPGD_HDR) | $(B)
 	$(CC) -std=c11 $(CFLAGS) -c $< -o $@
 
-$(B)/jpeg_test: tests/jpeg_test.cpp $(JPEG) $(JPEG_HDR) | $(B)
+$(B)/jpeg_test: tests/unit/jpeg_test.cpp $(JPEG) $(JPEG_HDR) | $(B)
 	$(CXX) $(CXXOPT) $< $(JPEG) -o $@
 
-$(B)/archive_test: tests/archive_test.cpp $(S)/receive/archive.cpp $(S)/receive/archive.h $(S)/core/limits.h | $(B)
+$(B)/archive_test: tests/unit/archive_test.cpp $(S)/receive/archive.cpp $(S)/receive/archive.h $(S)/core/limits.h | $(B)
 	$(CXX) $(CXXOPT) $< $(S)/receive/archive.cpp -o $@
 
-$(B)/panel_test: tests/panel_test.cpp tests/support/fake_panel.h $(S)/display/panel.cpp $(S)/display/panel.h $(S)/core/layout.h | $(B)
+$(B)/panel_test: tests/unit/panel_test.cpp tests/support/fake_panel.h $(S)/display/panel.cpp $(S)/display/panel.h $(S)/core/layout.h | $(B)
 	$(CXX) $(CXXOPT) $< $(S)/display/panel.cpp -o $@
 
-$(DROP_BUILD)/drop_test: tests/drop_test.cpp tests/support/drop_host/miniz.h | $(DROP_BUILD) prepare
+$(DROP_BUILD)/drop_test: tests/integration/drop_test.cpp tests/support/drop_host/miniz.h | $(DROP_BUILD) prepare
 	$(CXX) $(CXXOPT) $(DROPINC) $< -lz -o $@
 
-$(DROP_BUILD)/pipeline_test: tests/pipeline_test.cpp $(CORE) $(HDR) tests/support/fake_panel.h $(B)/tjpgd.o tests/support/drop_host/miniz.h | $(DROP_BUILD) prepare
+$(DROP_BUILD)/pipeline_test: tests/integration/pipeline_test.cpp $(CORE) $(HDR) tests/support/fake_panel.h $(B)/tjpgd.o tests/support/drop_host/miniz.h | $(DROP_BUILD) prepare
 	$(CXX) $(CXXOPT) $(DROPINC) $< $(CORE) $(B)/tjpgd.o -lz -o $@
 
 $(B)/preview: tools/preview.cpp $(JPEG) $(S)/image/render.cpp $(JPEG_HDR) $(RENDER_HDR) | $(B)
@@ -91,7 +91,7 @@ firmware-debug:
 clean:
 	rm -rf build .work/patched
 
-$(B)/render_test: tests/render_test.cpp $(S)/image/render.cpp $(RENDER_HDR) | $(B)
+$(B)/render_test: tests/unit/render_test.cpp $(S)/image/render.cpp $(RENDER_HDR) | $(B)
 	$(CXX) $(CXXOPT) $< $(S)/image/render.cpp -o $@
 
 $(DROP_BUILD)/board_debug_test: BOARD_FLAGS := -DAIRPAPER_NO_PANEL=1
@@ -105,5 +105,5 @@ reference: | $(B)
 	for src in image_style image_style_low_noise image_style_experimental; do \
 	    $(CC) -O2 -ffp-contract=off -c "$(STYLE)/$$src.c" -o "$(B)/$$src.o" || exit 1; \
 	done
-	$(CXX) $(CXXOPT) -I"$(STYLE)" tests/natural_reference.cpp $(S)/image/render.cpp $(B)/image_style*.o -o $(B)/reference
+	$(CXX) $(CXXOPT) -I"$(STYLE)" tests/integration/natural_reference.cpp $(S)/image/render.cpp $(B)/image_style*.o -o $(B)/reference
 	$(B)/reference

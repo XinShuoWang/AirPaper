@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 
 
-root = Path(__file__).resolve().parents[1]
+root = Path(__file__).resolve().parents[2]
 consumers = ("drop_test", "pipeline_test", "board_test", "board_debug_test")
 
 

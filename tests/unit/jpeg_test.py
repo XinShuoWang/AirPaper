@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 from PIL import Image, ImageOps
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "support"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))
 from jpeg_data import exif, jpeg, segment, with_meta
 
 
