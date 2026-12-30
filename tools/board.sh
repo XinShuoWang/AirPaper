@@ -37,7 +37,7 @@ mkdir -p "$out"
     --build-property "compiler.cpp.extra_flags=$flags" \
     --output-dir "$out" firmware/AirPaper
 test -s "$out/AirPaper.ino.bin"
-python3 tools/merged.py "esp32s3$variant"
+python3 tools/merged.py "esp32s3$variant" --metadata "$cli" "$fqbn" "$revision"
 if [[ ${1:-} == flash ]]; then
     "$cli" upload --fqbn "$fqbn" --port "$2" --input-dir "$out" firmware/AirPaper
 fi

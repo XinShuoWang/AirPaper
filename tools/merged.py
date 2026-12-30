@@ -1,12 +1,16 @@
 """Verify the Arduino flash layout and export only the populated prefix."""
 import argparse
+import json
+import subprocess
 from hashlib import sha256
 from pathlib import Path
 from struct import unpack_from
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("target", nargs="?", default="esp32s3", choices=("esp32s3", "esp32s3-debug"))
-target = parser.parse_args().target
+parser.add_argument("--metadata", nargs=3, metavar=("CLI", "FQBN", "DROP_KEY"))
+args = parser.parse_args()
+target = args.target
 root = Path(__file__).resolve().parents[1] / "build" / target
 image = (root / "AirPaper.ino.merged.bin").read_bytes()
 if len(image) != 16 * 1024 * 1024:
@@ -34,3 +38,25 @@ suffix = "-debug" if target == "esp32s3-debug" else ""
 output = root / f"AirPaper-ESP32S3-N16R8{suffix}.bin"
 output.write_bytes(image[:end])
 print(f"{output.name}  offset=0x0 bytes={end} sha256={sha256(image[:end]).hexdigest()}")
+
+# Only a fresh compile can attest which toolchain and source tree produced it.
+if args.metadata:
+    cli, fqbn, drop_key = args.metadata
+    project = root.parents[1]
+
+    def run(*command):
+        return subprocess.check_output(command, cwd=project, text=True).strip()
+
+    platforms = json.loads(run(cli, "core", "list", "--format", "json"))["platforms"]
+    core = next(p for p in platforms if p["id"] == "esp32:esp32")
+    tracked = (project / ".git").exists()
+    info = {
+        "file": output.name, "bytes": end, "offset": 0,
+        "sha256": sha256(image[:end]).hexdigest(), "no_panel": bool(suffix),
+        "revision": run("git", "rev-parse", "HEAD") if tracked else None,
+        "dirty": bool(run("git", "status", "--porcelain", "--", "firmware", "tools",
+                          "third_party", "patches", "Makefile")) if tracked else None,
+        "fqbn": fqbn, "arduino_cli": run(cli, "version"),
+        "esp32_core": core["installed_version"], "drop_inputs_sha256": drop_key,
+    }
+    output.with_suffix(".json").write_text(json.dumps(info, indent=2) + "\n")
