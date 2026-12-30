@@ -1,0 +1,440 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1500" height="1100" viewBox="0 0 1500 1100" role="img" aria-labelledby="title desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="title">AirPaper · 彩色焊接图</title>
+<desc id="desc">双 USB-C 未焊针开发板  ·  转接端按商品图丝印展开  ·  待实板核对</desc>
+<defs><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="#dbe4e4"/></pattern></defs>
+<rect x="0" y="0" width="1500" height="1100" rx="0" fill="#fbfbf8" stroke="none" stroke-width="1" />
+<rect x="0" y="156" width="1500" height="794" rx="0" fill="url(#dots)" stroke="none" stroke-width="1" />
+<g id="heading" >
+<text x="56" y="48" fill="#006e6c" font-size="25" font-weight="700" text-anchor="start" >AirPaper</text>
+<text x="196" y="47" fill="#4a6170" font-size="16" font-weight="600" text-anchor="start" letter-spacing="2">/    HARDWARE     01    —    03</text>
+<text x="56" y="114" fill="#142d3c" font-size="42" font-weight="700" text-anchor="start" >彩色焊接图</text>
+<text x="1444" y="50" fill="#006e6c" font-size="21" font-weight="700" text-anchor="end" >PCB20261113   /   ESP32-S3-N16R8</text>
+<text x="1444" y="111" fill="#4a6170" font-size="22" font-weight="500" text-anchor="end" >双 USB-C 未焊针开发板  ·  转接端按商品图丝印展开  ·  待实板核对</text>
+<path d="M56 149H1444" stroke="#bed1d1" stroke-width="2" fill="none" />
+<path d="M56 149h72" stroke="#006e6c" stroke-width="5" fill="none" />
+</g>
+<defs>
+<linearGradient id="navy" x2=".8" y2="1"><stop stop-color="#304955"/><stop offset=".55" stop-color="#1a333e"/><stop offset="1" stop-color="#0c232e"/></linearGradient>
+<linearGradient id="pcb" x2=".45" y2="1"><stop stop-color="#1f7260"/><stop offset=".5" stop-color="#16614f"/><stop offset="1" stop-color="#0b453f"/></linearGradient>
+<linearGradient id="shield" x2=".8" y2=".9"><stop stop-color="#8c999a"/><stop offset=".12" stop-color="#c4caca"/><stop offset=".42" stop-color="#ebece7"/><stop offset=".63" stop-color="#c2c9c9"/><stop offset=".9" stop-color="#99a5a8"/><stop offset="1" stop-color="#cdd2cf"/></linearGradient>
+<linearGradient id="ceramic" x2=".2" y2="1"><stop stop-color="#e6c9a0"/><stop offset=".8" stop-color="#987451"/><stop offset="1" stop-color="#70523e"/></linearGradient>
+<linearGradient id="insulator" x2=".1" y2="1"><stop stop-color="#41484b"/><stop offset=".8" stop-color="#191e20"/><stop offset="1" stop-color="#0e1317"/></linearGradient>
+<linearGradient id="copper" x2=".5" y2="1"><stop stop-color="#f5d083"/><stop offset=".8" stop-color="#c08744"/><stop offset="1" stop-color="#edba5f"/></linearGradient>
+<radialGradient id="solder" cx=".33" cy=".3" r=".8"><stop stop-color="#ffffff"/><stop offset=".26" stop-color="#b0bfbe"/><stop offset=".56" stop-color="#758389"/><stop offset=".76" stop-color="#dae2dd"/><stop offset="1" stop-color="#5c6e77"/></radialGradient>
+<g id="hole"><circle r="10" fill="url(#copper)" stroke="#192b2c"/><circle r="6.5" fill="#162429"/><circle r="4.9" fill="#51646a"/></g>
+<g id="cap"><rect x="-13" y="-6" width="26" height="12" rx="2" fill="url(#shield)" stroke="#0a3231"/><rect x="-8" y="-5.5" width="16" height="11" rx="1" fill="url(#ceramic)"/></g>
+<g id="chip"><rect x="-30" y="-28" width="60" height="60" rx="3" fill="#13262b"/><rect x="-30" y="-30" width="60" height="60" rx="4" fill="url(#insulator)" stroke="#0d2126"/><circle cx="-20" cy="-20" r="3" fill="#818584"/></g>
+<g id="mount"><circle r="13" fill="url(#copper)"/><circle r="9" fill="#083932"/><circle r="7.5" cy="1" fill="#f6f7ef"/></g>
+<g id="usb"><rect x="-47" y="-46" width="94" height="79" rx="5" fill="url(#shield)" stroke="#727f80" stroke-width="2"/><path d="M-29 -46v14h8v-14M29 -46v14h-8v-14" stroke="#536067" stroke-width="3" fill="none"/><rect x="-48" y="10" width="96" height="27" rx="13" fill="#2d3638" stroke="#93a0a3" stroke-width="3"/><path d="M-33 23h66" stroke="#82827a" stroke-width="4"/></g>
+</defs>
+<g id="ESP32-S3-N16R8" >
+<text x="1230" y="195" fill="#142d3c" font-size="23" font-weight="700" text-anchor="middle" >ESP32-S3-N16R8</text>
+<text x="1230" y="226" fill="#4a6170" font-size="19" font-weight="500" text-anchor="middle" >元件面朝上，天线在上，双 USB-C 在下</text>
+<rect x="1071" y="269" width="347" height="642" rx="14" fill="#152a2e" stroke="none" stroke-width="1" opacity=".15"/>
+<rect x="1065" y="263" width="346" height="639" rx="12" fill="#091e20" stroke="none" stroke-width="1" />
+<rect x="1065" y="255" width="346" height="643" rx="12" fill="url(#navy)" stroke="#3e5356" stroke-width="2" />
+<rect x="1071" y="261" width="334" height="631" rx="9" fill="none" stroke="#7c928f" stroke-width="1" />
+<path d="M1127 491l24 24h64l25 25" stroke="#39535b" stroke-width="2" fill="none" />
+<path d="M1127 495l30 30h64l25 25" stroke="#39535b" stroke-width="2" fill="none" />
+<path d="M1127 499l36 36h64l25 25" stroke="#39535b" stroke-width="2" fill="none" />
+<path d="M1127 503l42 42h64l25 25" stroke="#39535b" stroke-width="2" fill="none" />
+<path d="M1127 507l48 48h64l25 25" stroke="#39535b" stroke-width="2" fill="none" />
+<path d="M1127 511l54 54h64l25 25" stroke="#39535b" stroke-width="2" fill="none" />
+<path d="M1127 515l60 60h64l25 25" stroke="#39535b" stroke-width="2" fill="none" />
+<path d="M1127 519l66 66h64l25 25" stroke="#39535b" stroke-width="2" fill="none" />
+<use x="1088" y="277" xlink:href="#hole" />
+<use x="1388" y="277" xlink:href="#hole" />
+<text x="1107" y="283" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="start" >3V3</text>
+<text x="1369" y="283" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="end" >GND</text>
+<use x="1088" y="305.4" xlink:href="#hole" />
+<use x="1388" y="305.4" xlink:href="#hole" />
+<text x="1107" y="311.4" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="start" >3V3</text>
+<text x="1369" y="311.4" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="end" >TX</text>
+<use x="1088" y="333.8" xlink:href="#hole" />
+<use x="1388" y="333.8" xlink:href="#hole" />
+<text x="1107" y="339.8" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="start" >RST</text>
+<text x="1369" y="339.8" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="end" >RX</text>
+<use x="1088" y="362.2" xlink:href="#hole" />
+<use x="1388" y="362.2" xlink:href="#hole" />
+<text x="1107" y="368.2" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="start" >4</text>
+<text x="1369" y="368.2" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="end" >1</text>
+<use x="1088" y="390.6" xlink:href="#hole" />
+<use x="1388" y="390.6" xlink:href="#hole" />
+<text x="1107" y="396.6" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="start" >5</text>
+<text x="1369" y="396.6" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="end" >2</text>
+<use x="1088" y="419" xlink:href="#hole" />
+<use x="1388" y="419" xlink:href="#hole" />
+<text x="1107" y="425" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="start" >6</text>
+<text x="1369" y="425" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="end" >42</text>
+<use x="1088" y="447.4" xlink:href="#hole" />
+<use x="1388" y="447.4" xlink:href="#hole" />
+<text x="1107" y="453.4" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="start" >7</text>
+<text x="1369" y="453.4" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="end" >41</text>
+<use x="1088" y="475.79999999999995" xlink:href="#hole" />
+<use x="1388" y="475.79999999999995" xlink:href="#hole" />
+<text x="1107" y="481.79999999999995" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="start" >15</text>
+<text x="1369" y="481.79999999999995" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="end" >40</text>
+<use x="1088" y="504.2" xlink:href="#hole" />
+<use x="1388" y="504.2" xlink:href="#hole" />
+<text x="1107" y="510.2" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="start" >16</text>
+<text x="1369" y="510.2" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="end" >39</text>
+<use x="1088" y="532.6" xlink:href="#hole" />
+<use x="1388" y="532.6" xlink:href="#hole" />
+<text x="1107" y="538.6" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="start" >17</text>
+<text x="1369" y="538.6" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="end" >38</text>
+<use x="1088" y="561" xlink:href="#hole" />
+<use x="1388" y="561" xlink:href="#hole" />
+<text x="1107" y="567" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="start" >18</text>
+<text x="1369" y="567" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="end" >37</text>
+<use x="1088" y="589.4" xlink:href="#hole" />
+<use x="1388" y="589.4" xlink:href="#hole" />
+<text x="1107" y="595.4" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="start" >8</text>
+<text x="1369" y="595.4" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="end" >36</text>
+<use x="1088" y="617.8" xlink:href="#hole" />
+<use x="1388" y="617.8" xlink:href="#hole" />
+<text x="1107" y="623.8" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="start" >3</text>
+<text x="1369" y="623.8" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="end" >35</text>
+<use x="1088" y="646.2" xlink:href="#hole" />
+<use x="1388" y="646.2" xlink:href="#hole" />
+<text x="1107" y="652.2" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="start" >46</text>
+<text x="1369" y="652.2" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="end" >0</text>
+<use x="1088" y="674.5999999999999" xlink:href="#hole" />
+<use x="1388" y="674.5999999999999" xlink:href="#hole" />
+<text x="1107" y="680.5999999999999" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="start" >9</text>
+<text x="1369" y="680.5999999999999" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="end" >45</text>
+<use x="1088" y="703" xlink:href="#hole" />
+<use x="1388" y="703" xlink:href="#hole" />
+<text x="1107" y="709" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="start" >10</text>
+<text x="1369" y="709" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="end" >48</text>
+<use x="1088" y="731.4" xlink:href="#hole" />
+<use x="1388" y="731.4" xlink:href="#hole" />
+<text x="1107" y="737.4" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="start" >11</text>
+<text x="1369" y="737.4" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="end" >47</text>
+<use x="1088" y="759.8" xlink:href="#hole" />
+<use x="1388" y="759.8" xlink:href="#hole" />
+<text x="1107" y="765.8" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="start" >12</text>
+<text x="1369" y="765.8" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="end" >21</text>
+<use x="1088" y="788.2" xlink:href="#hole" />
+<use x="1388" y="788.2" xlink:href="#hole" />
+<text x="1107" y="794.2" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="start" >13</text>
+<text x="1369" y="794.2" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="end" >20</text>
+<use x="1088" y="816.6" xlink:href="#hole" />
+<use x="1388" y="816.6" xlink:href="#hole" />
+<text x="1107" y="822.6" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="start" >14</text>
+<text x="1369" y="822.6" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="end" >19</text>
+<use x="1088" y="845" xlink:href="#hole" />
+<use x="1388" y="845" xlink:href="#hole" />
+<text x="1107" y="851" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="start" >5V</text>
+<text x="1369" y="851" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="end" >GND</text>
+<use x="1088" y="873.4" xlink:href="#hole" />
+<use x="1388" y="873.4" xlink:href="#hole" />
+<text x="1107" y="879.4" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="start" >GND</text>
+<text x="1369" y="879.4" fill="#eaf3ef" font-size="16" font-weight="600" text-anchor="end" >GND</text>
+<rect x="1150" y="241" width="177" height="66" rx="3" fill="#202128" stroke="none" stroke-width="1" />
+<rect x="1151" y="308" width="176" height="180" rx="4" fill="#122527" stroke="none" stroke-width="1" />
+<rect x="1144" y="316" width="190" height="7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="1157" y="482" width="7" height="11" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="1144" y="329" width="190" height="7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="1170" y="482" width="7" height="11" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="1144" y="342" width="190" height="7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="1183" y="482" width="7" height="11" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="1144" y="355" width="190" height="7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="1196" y="482" width="7" height="11" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="1144" y="368" width="190" height="7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="1209" y="482" width="7" height="11" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="1144" y="381" width="190" height="7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="1222" y="482" width="7" height="11" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="1144" y="394" width="190" height="7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="1235" y="482" width="7" height="11" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="1144" y="407" width="190" height="7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="1248" y="482" width="7" height="11" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="1144" y="420" width="190" height="7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="1261" y="482" width="7" height="11" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="1144" y="433" width="190" height="7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="1274" y="482" width="7" height="11" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="1144" y="446" width="190" height="7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="1287" y="482" width="7" height="11" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="1144" y="459" width="190" height="7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="1300" y="482" width="7" height="11" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="1144" y="472" width="190" height="7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="1313" y="482" width="7" height="11" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="1151" y="308" width="176" height="180" rx="4" fill="#14292b" stroke="none" stroke-width="1" />
+<rect x="1158" y="313" width="162" height="168" rx="10" fill="url(#shield)" stroke="#919b99" stroke-width="2" />
+<rect x="1163" y="318" width="152" height="158" rx="7" fill="none" stroke="#bcc6c5" stroke-width="1.6" />
+<text x="1239" y="362" fill="#526269" font-size="23" font-weight="700" text-anchor="middle" >ESP32-S3</text>
+<text x="1239" y="389" fill="#53676e" font-size="18" font-weight="600" text-anchor="middle" >N16R8</text>
+<g transform="translate(1248 763)">
+<rect x="-22" y="-36" width="4" height="72" rx="1" fill="url(#shield)" stroke="none" stroke-width="1" />
+<rect x="-36" y="-22" width="72" height="4" rx="1" fill="url(#shield)" stroke="none" stroke-width="1" />
+<rect x="-14" y="-36" width="4" height="72" rx="1" fill="url(#shield)" stroke="none" stroke-width="1" />
+<rect x="-36" y="-14" width="72" height="4" rx="1" fill="url(#shield)" stroke="none" stroke-width="1" />
+<rect x="-6" y="-36" width="4" height="72" rx="1" fill="url(#shield)" stroke="none" stroke-width="1" />
+<rect x="-36" y="-6" width="72" height="4" rx="1" fill="url(#shield)" stroke="none" stroke-width="1" />
+<rect x="2" y="-36" width="4" height="72" rx="1" fill="url(#shield)" stroke="none" stroke-width="1" />
+<rect x="-36" y="2" width="72" height="4" rx="1" fill="url(#shield)" stroke="none" stroke-width="1" />
+<rect x="10" y="-36" width="4" height="72" rx="1" fill="url(#shield)" stroke="none" stroke-width="1" />
+<rect x="-36" y="10" width="72" height="4" rx="1" fill="url(#shield)" stroke="none" stroke-width="1" />
+<rect x="18" y="-36" width="4" height="72" rx="1" fill="url(#shield)" stroke="none" stroke-width="1" />
+<rect x="-36" y="18" width="72" height="4" rx="1" fill="url(#shield)" stroke="none" stroke-width="1" />
+<use x="0" y="0" xlink:href="#chip" />
+</g>
+<use x="1160" y="537" xlink:href="#cap" />
+<use x="1160" y="712" xlink:href="#cap" />
+<use x="1196" y="537" xlink:href="#cap" />
+<use x="1195" y="712" xlink:href="#cap" />
+<use x="1232" y="537" xlink:href="#cap" />
+<use x="1230" y="712" xlink:href="#cap" />
+<use x="1268" y="537" xlink:href="#cap" />
+<use x="1265" y="712" xlink:href="#cap" />
+<rect x="1169" y="564" width="40" height="76" rx="5" fill="url(#shield)" stroke="none" stroke-width="1" />
+<rect x="1157" y="574" width="62" height="45" rx="3" fill="url(#insulator)" stroke="none" stroke-width="1" />
+<rect x="1154" y="650" width="49" height="49" rx="2" fill="#ebefec" stroke="none" stroke-width="1" />
+<circle cx="1179" cy="674" r="15" fill="#d4ddd6" stroke="none" stroke-width="1" />
+<circle cx="1179" cy="674" r="7" fill="#dccf91" stroke="none" stroke-width="1" />
+<rect x="1260" y="555" width="56" height="36" rx="3" fill="url(#shield)" stroke="none" stroke-width="1" />
+<circle cx="1288" cy="573" r="13" fill="#161f23" stroke="#747e82" stroke-width="3" />
+<rect x="1260" y="623" width="56" height="36" rx="3" fill="url(#shield)" stroke="none" stroke-width="1" />
+<circle cx="1288" cy="641" r="13" fill="#161f23" stroke="#747e82" stroke-width="3" />
+<text x="1287" y="615" fill="#eaf3ef" font-size="14" font-weight="500" text-anchor="middle" >RST</text>
+<text x="1287" y="683" fill="#eaf3ef" font-size="13" font-weight="500" text-anchor="middle" >BOOT</text>
+<use x="0" y="0" xlink:href="#usb" transform="translate(1190 874) scale(.87)"/>
+<use x="0" y="0" xlink:href="#usb" transform="translate(1286 874) scale(.87)"/>
+</g>
+<g id="adapter-product-markings" >
+<text x="56" y="196" fill="#142d3c" font-size="24" font-weight="700" text-anchor="start" >屏幕转接板  ·  商品图示意</text>
+<text x="56" y="230" fill="#4a6170" font-size="20" font-weight="500" text-anchor="start" >右方抽出 U1 信号名，实际针位请逐线测量。</text>
+<rect x="68" y="367" width="254" height="284" rx="9" fill="#172029" stroke="none" stroke-width="1" opacity=".2"/>
+<rect x="61" y="361" width="254" height="282" rx="9" fill="#11151b" stroke="none" stroke-width="1" />
+<rect x="61" y="355" width="254" height="282" rx="9" fill="url(#insulator)" stroke="#434448" stroke-width="1.6" />
+<rect x="46" y="412" width="47" height="169" rx="4" fill="#efe6d6" stroke="#b9af9c" stroke-width="2" />
+<rect x="49" y="417" width="13" height="159" rx="2" fill="#f9f0e4" stroke="none" stroke-width="1" />
+<text x="94" y="403" fill="white" font-size="14" font-weight="700" text-anchor="start" >U1</text>
+<rect x="87" y="419" width="16" height="6" rx="1" fill="url(#shield)" stroke="none" stroke-width="1" />
+<rect x="87" y="435" width="16" height="6" rx="1" fill="url(#shield)" stroke="none" stroke-width="1" />
+<rect x="87" y="451" width="16" height="6" rx="1" fill="url(#shield)" stroke="none" stroke-width="1" />
+<rect x="87" y="467" width="16" height="6" rx="1" fill="url(#shield)" stroke="none" stroke-width="1" />
+<rect x="87" y="483" width="16" height="6" rx="1" fill="url(#shield)" stroke="none" stroke-width="1" />
+<rect x="87" y="499" width="16" height="6" rx="1" fill="url(#shield)" stroke="none" stroke-width="1" />
+<rect x="87" y="515" width="16" height="6" rx="1" fill="url(#shield)" stroke="none" stroke-width="1" />
+<rect x="87" y="531" width="16" height="6" rx="1" fill="url(#shield)" stroke="none" stroke-width="1" />
+<rect x="87" y="547" width="16" height="6" rx="1" fill="url(#shield)" stroke="none" stroke-width="1" />
+<rect x="87" y="563" width="16" height="6" rx="1" fill="url(#shield)" stroke="none" stroke-width="1" />
+<rect x="254" y="397" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="254" y="403.2" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="254" y="409.4" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="254" y="415.6" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="254" y="421.8" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="254" y="428" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="254" y="434.2" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="254" y="440.4" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="254" y="446.6" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="254" y="452.8" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="254" y="459" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="254" y="465.2" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="254" y="471.4" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="254" y="477.6" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="254" y="483.8" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="254" y="490" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="254" y="496.2" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="254" y="502.4" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="254" y="508.6" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="254" y="514.8" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="254" y="521" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="254" y="527.2" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="254" y="533.4" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="254" y="539.6" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="254" y="545.8" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="254" y="552" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="254" y="558.2" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="254" y="564.4" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="254" y="570.6" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="254" y="576.8" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="254" y="583" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<rect x="254" y="589.2" width="44" height="3.7" rx="1" fill="url(#copper)" stroke="none" stroke-width="1" />
+<text x="243" y="607" fill="#eaf3ef" font-size="14" font-weight="600" text-anchor="start" >FPC</text>
+<text x="172" y="506" fill="#eaf3ef" font-size="17" font-weight="500" text-anchor="middle" transform="rotate(-90 172 506)">V2026/10/28 ?</text>
+<rect x="116" y="511" width="33" height="42" rx="3" fill="url(#shield)" stroke="none" stroke-width="1" />
+<rect x="116" y="515" width="33" height="34" rx="3" fill="url(#insulator)" stroke="none" stroke-width="1" />
+<use x="217" y="397" xlink:href="#cap" />
+<use x="217" y="420" xlink:href="#cap" />
+<use x="217" y="443" xlink:href="#cap" />
+<use x="217" y="466" xlink:href="#cap" />
+<use x="217" y="489" xlink:href="#cap" />
+<use x="217" y="512" xlink:href="#cap" />
+<use x="217" y="535" xlink:href="#cap" />
+<use x="217" y="558" xlink:href="#cap" />
+<use x="217" y="581" xlink:href="#cap" />
+<use x="117" y="598" xlink:href="#cap" />
+<use x="152" y="598" xlink:href="#cap" />
+<use x="187" y="598" xlink:href="#cap" />
+<path d="M66 406V320H302M66 587V715H302" stroke="#4a6170" stroke-width="1.5" fill="none" stroke-dasharray="5 6"/>
+<text x="191" y="309" fill="#4a6170" font-size="18" font-weight="600" text-anchor="middle" >U1 信号展开</text>
+<path d="M317 294V736" stroke="#bed1d1" stroke-width="2" fill="none" />
+<text x="410" y="318" fill="#142d3c" font-size="20" font-weight="700" text-anchor="end" >GND</text>
+<text x="410" y="369" fill="#142d3c" font-size="20" font-weight="700" text-anchor="end" >BUSY</text>
+<text x="410" y="420" fill="#142d3c" font-size="20" font-weight="700" text-anchor="end" >CLK</text>
+<text x="410" y="471" fill="#142d3c" font-size="20" font-weight="700" text-anchor="end" >SDA</text>
+<text x="410" y="522" fill="#142d3c" font-size="20" font-weight="700" text-anchor="end" >RST</text>
+<text x="410" y="573" fill="#142d3c" font-size="20" font-weight="700" text-anchor="end" >CS</text>
+<text x="410" y="624" fill="#142d3c" font-size="20" font-weight="700" text-anchor="end" >DC</text>
+<text x="410" y="675" fill="#a24623" font-size="20" font-weight="700" text-anchor="end" >VCC</text>
+<circle cx="445" cy="668" r="8" fill="white" stroke="#a24623" stroke-width="2.5" />
+<text x="410" y="726" fill="#a24623" font-size="20" font-weight="700" text-anchor="end" >VCC</text>
+<circle cx="445" cy="719" r="8" fill="white" stroke="#a24623" stroke-width="2.5" />
+</g>
+<g id="leads" stroke-linejoin="round" stroke-linecap="round">
+<path d="M445 566C542 566 537 541 638 541H799C908 541 901 390.6 1088 390.6" stroke="#fbfbf8" stroke-width="23" fill="none" stroke-dasharray="339 500" stroke-dashoffset="-46"/>
+<path d="M445 566C542 566 537 541 638 541H799C908 541 901 390.6 1088 390.6" stroke="#152937" stroke-width="15" fill="none" opacity=".16" transform="translate(2 5)"/>
+<path d="M445 566C542 566 537 541 638 541H799C908 541 901 390.6 1088 390.6" stroke="#1f383b" stroke-width="14" fill="none" opacity=".7"/>
+<path d="M445 566C542 566 537 541 638 541H799C908 541 901 390.6 1088 390.6" stroke="#4b51b3" stroke-width="13" fill="none" />
+<path d="M445 566C542 566 537 541 638 541H799C908 541 901 390.6 1088 390.6" stroke="white" stroke-width="2.86" fill="none" opacity=".36" transform="translate(0 -2.6)"/>
+<circle cx="445" cy="566" r="12" fill="url(#copper)" stroke="#15383a" stroke-width="1.5" />
+<circle cx="445" cy="566" r="9.4" fill="url(#solder)" stroke="none" stroke-width="1" />
+<circle cx="442.3" cy="562.2" r="2.2" fill="#fff" stroke="none" stroke-width="1" />
+<circle cx="1088" cy="390.6" r="12" fill="url(#copper)" stroke="#15383a" stroke-width="1.5" />
+<circle cx="1088" cy="390.6" r="9.4" fill="url(#solder)" stroke="none" stroke-width="1" />
+<circle cx="1085.3" cy="386.8" r="2.2" fill="#fff" stroke="none" stroke-width="1" />
+<path d="M445 362C542 362 537 321 638 321H799C908 321 901 362.2 1088 362.2" stroke="#fbfbf8" stroke-width="23" fill="none" stroke-dasharray="339 500" stroke-dashoffset="-46"/>
+<path d="M445 362C542 362 537 321 638 321H799C908 321 901 362.2 1088 362.2" stroke="#152937" stroke-width="15" fill="none" opacity=".16" transform="translate(2 5)"/>
+<path d="M445 362C542 362 537 321 638 321H799C908 321 901 362.2 1088 362.2" stroke="#1f383b" stroke-width="14" fill="none" opacity=".7"/>
+<path d="M445 362C542 362 537 321 638 321H799C908 321 901 362.2 1088 362.2" stroke="#1878bd" stroke-width="13" fill="none" />
+<path d="M445 362C542 362 537 321 638 321H799C908 321 901 362.2 1088 362.2" stroke="white" stroke-width="2.86" fill="none" opacity=".36" transform="translate(0 -2.6)"/>
+<circle cx="445" cy="362" r="12" fill="url(#copper)" stroke="#15383a" stroke-width="1.5" />
+<circle cx="445" cy="362" r="9.4" fill="url(#solder)" stroke="none" stroke-width="1" />
+<circle cx="442.3" cy="358.2" r="2.2" fill="#fff" stroke="none" stroke-width="1" />
+<circle cx="1088" cy="362.2" r="12" fill="url(#copper)" stroke="#15383a" stroke-width="1.5" />
+<circle cx="1088" cy="362.2" r="9.4" fill="url(#solder)" stroke="none" stroke-width="1" />
+<circle cx="1085.3" cy="358.4" r="2.2" fill="#fff" stroke="none" stroke-width="1" />
+<path d="M445 413C542 413 537 376 638 376H799C908 376 901 419 1088 419" stroke="#fbfbf8" stroke-width="23" fill="none" stroke-dasharray="339 500" stroke-dashoffset="-46"/>
+<path d="M445 413C542 413 537 376 638 376H799C908 376 901 419 1088 419" stroke="#152937" stroke-width="15" fill="none" opacity=".16" transform="translate(2 5)"/>
+<path d="M445 413C542 413 537 376 638 376H799C908 376 901 419 1088 419" stroke="#1f383b" stroke-width="14" fill="none" opacity=".7"/>
+<path d="M445 413C542 413 537 376 638 376H799C908 376 901 419 1088 419" stroke="#e8ad0a" stroke-width="13" fill="none" />
+<path d="M445 413C542 413 537 376 638 376H799C908 376 901 419 1088 419" stroke="white" stroke-width="2.86" fill="none" opacity=".36" transform="translate(0 -2.6)"/>
+<circle cx="445" cy="413" r="12" fill="url(#copper)" stroke="#15383a" stroke-width="1.5" />
+<circle cx="445" cy="413" r="9.4" fill="url(#solder)" stroke="none" stroke-width="1" />
+<circle cx="442.3" cy="409.2" r="2.2" fill="#fff" stroke="none" stroke-width="1" />
+<circle cx="1088" cy="419" r="12" fill="url(#copper)" stroke="#15383a" stroke-width="1.5" />
+<circle cx="1088" cy="419" r="9.4" fill="url(#solder)" stroke="none" stroke-width="1" />
+<circle cx="1085.3" cy="415.2" r="2.2" fill="#fff" stroke="none" stroke-width="1" />
+<path d="M445 464C542 464 537 431 638 431H799C908 431 901 447.4 1088 447.4" stroke="#fbfbf8" stroke-width="23" fill="none" stroke-dasharray="339 500" stroke-dashoffset="-46"/>
+<path d="M445 464C542 464 537 431 638 431H799C908 431 901 447.4 1088 447.4" stroke="#152937" stroke-width="15" fill="none" opacity=".16" transform="translate(2 5)"/>
+<path d="M445 464C542 464 537 431 638 431H799C908 431 901 447.4 1088 447.4" stroke="#1f383b" stroke-width="14" fill="none" opacity=".7"/>
+<path d="M445 464C542 464 537 431 638 431H799C908 431 901 447.4 1088 447.4" stroke="#1f9257" stroke-width="13" fill="none" />
+<path d="M445 464C542 464 537 431 638 431H799C908 431 901 447.4 1088 447.4" stroke="white" stroke-width="2.86" fill="none" opacity=".36" transform="translate(0 -2.6)"/>
+<circle cx="445" cy="464" r="12" fill="url(#copper)" stroke="#15383a" stroke-width="1.5" />
+<circle cx="445" cy="464" r="9.4" fill="url(#solder)" stroke="none" stroke-width="1" />
+<circle cx="442.3" cy="460.2" r="2.2" fill="#fff" stroke="none" stroke-width="1" />
+<circle cx="1088" cy="447.4" r="12" fill="url(#copper)" stroke="#15383a" stroke-width="1.5" />
+<circle cx="1088" cy="447.4" r="9.4" fill="url(#solder)" stroke="none" stroke-width="1" />
+<circle cx="1085.3" cy="443.59999999999997" r="2.2" fill="#fff" stroke="none" stroke-width="1" />
+<path d="M445 515C542 515 537 486 638 486H799C908 486 901 475.79999999999995 1088 475.79999999999995" stroke="#fbfbf8" stroke-width="23" fill="none" stroke-dasharray="339 500" stroke-dashoffset="-46"/>
+<path d="M445 515C542 515 537 486 638 486H799C908 486 901 475.79999999999995 1088 475.79999999999995" stroke="#152937" stroke-width="15" fill="none" opacity=".16" transform="translate(2 5)"/>
+<path d="M445 515C542 515 537 486 638 486H799C908 486 901 475.79999999999995 1088 475.79999999999995" stroke="#1f383b" stroke-width="14" fill="none" opacity=".7"/>
+<path d="M445 515C542 515 537 486 638 486H799C908 486 901 475.79999999999995 1088 475.79999999999995" stroke="#c43f72" stroke-width="13" fill="none" />
+<path d="M445 515C542 515 537 486 638 486H799C908 486 901 475.79999999999995 1088 475.79999999999995" stroke="white" stroke-width="2.86" fill="none" opacity=".36" transform="translate(0 -2.6)"/>
+<circle cx="445" cy="515" r="12" fill="url(#copper)" stroke="#15383a" stroke-width="1.5" />
+<circle cx="445" cy="515" r="9.4" fill="url(#solder)" stroke="none" stroke-width="1" />
+<circle cx="442.3" cy="511.2" r="2.2" fill="#fff" stroke="none" stroke-width="1" />
+<circle cx="1088" cy="475.79999999999995" r="12" fill="url(#copper)" stroke="#15383a" stroke-width="1.5" />
+<circle cx="1088" cy="475.79999999999995" r="9.4" fill="url(#solder)" stroke="none" stroke-width="1" />
+<circle cx="1085.3" cy="471.99999999999994" r="2.2" fill="#fff" stroke="none" stroke-width="1" />
+<path d="M445 617C542 617 537 596 638 596H799C908 596 901 504.2 1088 504.2" stroke="#fbfbf8" stroke-width="23" fill="none" stroke-dasharray="339 500" stroke-dashoffset="-46"/>
+<path d="M445 617C542 617 537 596 638 596H799C908 596 901 504.2 1088 504.2" stroke="#152937" stroke-width="15" fill="none" opacity=".16" transform="translate(2 5)"/>
+<path d="M445 617C542 617 537 596 638 596H799C908 596 901 504.2 1088 504.2" stroke="#1f383b" stroke-width="14" fill="none" opacity=".7"/>
+<path d="M445 617C542 617 537 596 638 596H799C908 596 901 504.2 1088 504.2" stroke="#df6219" stroke-width="13" fill="none" />
+<path d="M445 617C542 617 537 596 638 596H799C908 596 901 504.2 1088 504.2" stroke="white" stroke-width="2.86" fill="none" opacity=".36" transform="translate(0 -2.6)"/>
+<circle cx="445" cy="617" r="12" fill="url(#copper)" stroke="#15383a" stroke-width="1.5" />
+<circle cx="445" cy="617" r="9.4" fill="url(#solder)" stroke="none" stroke-width="1" />
+<circle cx="442.3" cy="613.2" r="2.2" fill="#fff" stroke="none" stroke-width="1" />
+<circle cx="1088" cy="504.2" r="12" fill="url(#copper)" stroke="#15383a" stroke-width="1.5" />
+<circle cx="1088" cy="504.2" r="9.4" fill="url(#solder)" stroke="none" stroke-width="1" />
+<circle cx="1085.3" cy="500.4" r="2.2" fill="#fff" stroke="none" stroke-width="1" />
+<path d="M445 311C514 311 507 264 550 264H621" stroke="#152937" stroke-width="15" fill="none" opacity=".16" transform="translate(2 5)"/>
+<path d="M445 311C514 311 507 264 550 264H621" stroke="#1f383b" stroke-width="14" fill="none" opacity=".7"/>
+<path d="M445 311C514 311 507 264 550 264H621" stroke="#30373e" stroke-width="13" fill="none" />
+<path d="M445 311C514 311 507 264 550 264H621" stroke="white" stroke-width="2.86" fill="none" opacity=".36" transform="translate(0 -2.6)"/>
+<circle cx="445" cy="311" r="12" fill="url(#copper)" stroke="#15383a" stroke-width="1.5" />
+<circle cx="445" cy="311" r="9.4" fill="url(#solder)" stroke="none" stroke-width="1" />
+<circle cx="442.3" cy="307.2" r="2.2" fill="#fff" stroke="none" stroke-width="1" />
+<path d="M1088 873.4H961" stroke="#152937" stroke-width="15" fill="none" opacity=".16" transform="translate(2 5)"/>
+<path d="M1088 873.4H961" stroke="#1f383b" stroke-width="14" fill="none" opacity=".7"/>
+<path d="M1088 873.4H961" stroke="#30373e" stroke-width="13" fill="none" />
+<path d="M1088 873.4H961" stroke="white" stroke-width="2.86" fill="none" opacity=".36" transform="translate(0 -2.6)"/>
+<circle cx="1088" cy="873.4" r="12" fill="url(#copper)" stroke="#15383a" stroke-width="1.5" />
+<circle cx="1088" cy="873.4" r="9.4" fill="url(#solder)" stroke="none" stroke-width="1" />
+<circle cx="1085.3" cy="869.6" r="2.2" fill="#fff" stroke="none" stroke-width="1" />
+<circle cx="1088" cy="532.6" r="12" fill="none" stroke="#bc9bdc" stroke-width="2" />
+<path d="M1075 533H1021" stroke="#8e5eae" stroke-width="2" fill="none" stroke-dasharray="5 6"/>
+<text x="1015" y="540" fill="#76449e" font-size="18" font-weight="700" text-anchor="end" >空</text>
+<path d="M1088 561C954 561 991 674 831 674H791V739" stroke="#152937" stroke-width="15" fill="none" opacity=".16" transform="translate(2 5)"/>
+<path d="M1088 561C954 561 991 674 831 674H791V739" stroke="#1f383b" stroke-width="14" fill="none" opacity=".7"/>
+<path d="M1088 561C954 561 991 674 831 674H791V739" stroke="#008e94" stroke-width="13" fill="none" />
+<path d="M1088 561C954 561 991 674 831 674H791V739" stroke="white" stroke-width="2.86" fill="none" opacity=".36" transform="translate(0 -2.6)"/>
+<circle cx="1088" cy="561" r="12" fill="url(#copper)" stroke="#15383a" stroke-width="1.5" />
+<circle cx="1088" cy="561" r="9.4" fill="url(#solder)" stroke="none" stroke-width="1" />
+<circle cx="1085.3" cy="557.2" r="2.2" fill="#fff" stroke="none" stroke-width="1" />
+</g>
+<g id="labels" >
+<rect x="590" y="301" width="258" height="41" rx="5" fill="#ffffff" stroke="#1878bd" stroke-width="2" />
+<text x="605" y="328" fill="#4a6170" font-size="19" font-weight="700" text-anchor="start" >BUSY</text>
+<text x="702" y="328" fill="#142d3c" font-size="22" font-weight="700" text-anchor="middle" >→</text>
+<text x="753" y="328" fill="#142d3c" font-size="19" font-weight="700" text-anchor="start" >IO4</text>
+<text x="832" y="328" fill="#4a6170" font-size="17" font-weight="600" text-anchor="end" >蓝</text>
+<rect x="590" y="521" width="258" height="41" rx="5" fill="#ffffff" stroke="#4b51b3" stroke-width="2" />
+<text x="605" y="548" fill="#4a6170" font-size="19" font-weight="700" text-anchor="start" >CS</text>
+<text x="702" y="548" fill="#142d3c" font-size="22" font-weight="700" text-anchor="middle" >←</text>
+<text x="753" y="548" fill="#142d3c" font-size="19" font-weight="700" text-anchor="start" >IO5</text>
+<text x="832" y="548" fill="#4a6170" font-size="17" font-weight="600" text-anchor="end" >靛</text>
+<rect x="590" y="356" width="258" height="41" rx="5" fill="#ffffff" stroke="#e8ad0a" stroke-width="2" />
+<text x="605" y="383" fill="#4a6170" font-size="19" font-weight="700" text-anchor="start" >CLK</text>
+<text x="702" y="383" fill="#142d3c" font-size="22" font-weight="700" text-anchor="middle" >←</text>
+<text x="753" y="383" fill="#142d3c" font-size="19" font-weight="700" text-anchor="start" >IO6</text>
+<text x="832" y="383" fill="#4a6170" font-size="17" font-weight="600" text-anchor="end" >黄</text>
+<rect x="590" y="411" width="258" height="41" rx="5" fill="#ffffff" stroke="#1f9257" stroke-width="2" />
+<text x="605" y="438" fill="#4a6170" font-size="19" font-weight="700" text-anchor="start" >SDA</text>
+<text x="702" y="438" fill="#142d3c" font-size="22" font-weight="700" text-anchor="middle" >←</text>
+<text x="753" y="438" fill="#142d3c" font-size="19" font-weight="700" text-anchor="start" >IO7</text>
+<text x="832" y="438" fill="#4a6170" font-size="17" font-weight="600" text-anchor="end" >绿</text>
+<rect x="590" y="466" width="258" height="41" rx="5" fill="#ffffff" stroke="#c43f72" stroke-width="2" />
+<text x="605" y="493" fill="#4a6170" font-size="19" font-weight="700" text-anchor="start" >RST</text>
+<text x="702" y="493" fill="#142d3c" font-size="22" font-weight="700" text-anchor="middle" >←</text>
+<text x="753" y="493" fill="#142d3c" font-size="19" font-weight="700" text-anchor="start" >IO15</text>
+<text x="832" y="493" fill="#4a6170" font-size="17" font-weight="600" text-anchor="end" >粉</text>
+<rect x="590" y="576" width="258" height="41" rx="5" fill="#ffffff" stroke="#df6219" stroke-width="2" />
+<text x="605" y="603" fill="#4a6170" font-size="19" font-weight="700" text-anchor="start" >DC</text>
+<text x="702" y="603" fill="#142d3c" font-size="22" font-weight="700" text-anchor="middle" >←</text>
+<text x="753" y="603" fill="#142d3c" font-size="19" font-weight="700" text-anchor="start" >IO16</text>
+<text x="832" y="603" fill="#4a6170" font-size="17" font-weight="600" text-anchor="end" >橙</text>
+<text x="636" y="271" fill="#142d3c" font-size="21" font-weight="700" text-anchor="start" >GND  共地</text>
+<text x="939" y="881" fill="#142d3c" font-size="20" font-weight="700" text-anchor="end" >GND</text>
+<text x="766" y="653" fill="#006e6c" font-size="20" font-weight="700" text-anchor="middle" >IO18 · PWR_N</text>
+</g>
+<g id="load-switch" stroke-linejoin="round" stroke-linecap="round">
+<rect x="585" y="729" width="278" height="184" rx="10" fill="#eff5f1" stroke="#006e6c" stroke-width="2" stroke-dasharray="8 6"/>
+<path d="M457 668H500M457 719H500" stroke="#a24623" stroke-width="2.6" fill="none" stroke-dasharray="6 5"/>
+<text x="518" y="674" fill="#a24623" font-size="22" font-weight="700" text-anchor="start" >?</text>
+<text x="518" y="725" fill="#a24623" font-size="22" font-weight="700" text-anchor="start" >?</text>
+<circle cx="585" cy="775" r="6.6" fill="white" stroke="#a24623" stroke-width="2.5" />
+<circle cx="791" cy="735" r="6.6" fill="#006e6c" stroke="none" stroke-width="1" />
+<text x="607" y="769" fill="#a24623" font-size="18" font-weight="700" text-anchor="start" >OUT</text>
+<text x="782" y="769" fill="#006e6c" font-size="17" font-weight="700" text-anchor="middle" >EN 低有效</text>
+<text x="724" y="815" fill="#142d3c" font-size="25" font-weight="700" text-anchor="middle" >外接电源开关</text>
+<text x="724" y="849" fill="#4a6170" font-size="19" font-weight="500" text-anchor="middle" >电压与电流待核</text>
+<text x="605" y="892" fill="#a24623" font-size="18" font-weight="700" text-anchor="start" >IN</text>
+<text x="801" y="892" fill="#142d3c" font-size="18" font-weight="700" text-anchor="middle" >GND</text>
+<path d="M585 884H503" stroke="#a24623" stroke-width="3" fill="none" stroke-dasharray="8 7"/>
+<circle cx="502" cy="884" r="5" fill="#fbfbf8" stroke="#a24623" stroke-width="2" />
+<text x="56" y="801" fill="#a24623" font-size="23" font-weight="700" text-anchor="start" >两个 VCC 分别留空，待查证</text>
+<text x="56" y="848" fill="#4a6170" font-size="20" font-weight="500" text-anchor="start" >确认针位、是否同网、额定电压与峰值电流。</text>
+<text x="56" y="891" fill="#a24623" font-size="21" font-weight="600" text-anchor="start" >USB 同源稳压支路，取电点待核</text>
+</g>
+<g id="checks" >
+<path d="M56 952H1444" stroke="#bed1d1" stroke-width="2" fill="none" />
+<text x="56" y="994" fill="#006e6c" font-size="23" font-weight="700" text-anchor="start" >断电后先测通断</text>
+<text x="56" y="1032" fill="#142d3c" font-size="21" font-weight="500" text-anchor="start" >彩线是建议配色，箭头为信号方向。黑色 GND 同网。</text>
+<text x="56" y="1066" fill="#142d3c" font-size="21" font-weight="500" text-anchor="start" >U1 按名称识别，不能用商品图中的线色或相邻顺序定位。</text>
+<text x="766" y="994" fill="#a24623" font-size="23" font-weight="700" text-anchor="start" >供电条件尚未确认</text>
+<text x="766" y="1032" fill="#142d3c" font-size="21" font-weight="500" text-anchor="start" >GPIO15 接屏 RST。GPIO17 外部留空，GPIO18 只控开关。</text>
+<text x="766" y="1066" fill="#142d3c" font-size="21" font-weight="500" text-anchor="start" >请勿短接两个 VCC 或将 USB 5 V 直接接到屏板。</text>
+</g>
+</svg>
