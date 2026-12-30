@@ -4,7 +4,7 @@
 
 ![AirPaper 在桌面平放的概念图](docs/assets/renders/hero.png)
 
-[快速上手](#快速上手)　·　[硬件与接线](docs/hardware.md)　·　[固件与烧录](docs/firmware.md)　·　[打印外壳](hardware/enclosure/README.md)　·　[验证记录](docs/reports/)
+[快速上手](#快速上手)　·　[硬件与接线](docs/hardware.md)　·　[固件与烧录](docs/firmware.md)　·　[打印外壳](hardware/enclosure/README.md)　·　[验证记录](docs/reports/2026-12-30-refactor.md)
 
 > **当前进度**　主机回归和 ESP32-S3 双版本交叉编译已通过。生活场景是概念渲染，外壳是 R1 试装设计。尚未验证真实投送、刷屏、断电留图及磁吸。商品图上屏板的两个 VCC 接法待核实，请先用无屏版调试。
 
