@@ -1,6 +1,12 @@
 // Real sketch, firmware and patched ESP32Drop public headers. Only startup
 // calls and the Arduino/IDF peripherals are simulated. No radio, TLS or SDK.
 #include "../../firmware/AirPaper/AirPaper.ino"
+#include <Arduino.h>
+#include <ESP32AWDL.h>
+#include <ESP32Drop.h>
+#include <esp_heap_caps.h>
+#include <esp_timer.h>
+#include "hooks.h"
 #include "ad_pack.h"
 #include "driver/gpio.h"
 #include "driver/spi_master.h"
