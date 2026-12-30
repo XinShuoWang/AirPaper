@@ -14,6 +14,6 @@ R1 是一套 **68.4 × 96 × 11.8 mm 的暖白色薄卡试装设计**。屏幕�
 | 试排线和磁件 | [壳内走线图](wiring/routing.svg) · [装配 STEP](enclosure/step/assembly.step) |
 | 询价或制作一套样件 | [下单说明](enclosure/ORDER.txt) · [单件 STEP](enclosure/step/) · [单件 STL](enclosure/stl/) |
 
-**先量板，再打印。** 商品图只标了主控板身尺寸。转接板、插头、天线、磁吸力和排线弯曲半径都需核实。请先用纸板和等厚样带试排，按[复测表](enclosure/README.md#到货复测表)更新模型。
+**先看[采购与送印前检查](../docs/preflight.md)，量板后再打印。** 商品图只标了主控板身尺寸。转接板、插头、天线、磁吸力和排线弯曲半径都需核实。请先用纸板和等厚样带试排，按[复测表](enclosure/README.md#到货复测表)更新模型。
 
 **屏板优先从开发板 3V3 和 GND 取电。** 先确认该批板的输入要求、端子定义和稳压余量，再执行[通电检查](../docs/hardware.md#首次通电)。未确认时两个 VCC 分别绝缘，断开屏板线束，用[无屏固件](../docs/firmware.md#无屏调试)验证接收和渲染。

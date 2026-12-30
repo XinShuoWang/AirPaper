@@ -4,9 +4,9 @@
 
 ![AirPaper 在桌面平放的概念图](docs/assets/renders/hero.png)
 
-[快速上手](#快速上手)　·　[硬件与接线](docs/hardware.md)　·　[固件与烧录](docs/firmware.md)　·　[打印外壳](hardware/enclosure/README.md)　·　[验证记录](docs/reports/2026-12-30-refactor.md)
+[下单前检查](docs/preflight.md)　·　[快速上手](#快速上手)　·　[硬件与接线](docs/hardware.md)　·　[固件与烧录](docs/firmware.md)　·　[打印外壳](hardware/enclosure/README.md)　·　[验证记录](docs/reports/2026-12-30-preflight.md)
 
-> **当前进度**　主机回归和 ESP32-S3 双版本交叉编译已通过。生活场景是概念渲染，外壳是 R1 试装设计。尚未验证真实投送、刷屏、断电留图及磁吸。商品图上屏板的两个 VCC 接法待核实，请先用无屏版调试。
+> **当前进度**　主机回归和三种 ESP32-S3 镜像交叉编译通过。尚未实测投送、刷屏、断电展示及磁吸，生活场景是概念渲染。先用一块主控验证目标 iPhone，确认屏板版号、供电与排线后再买屏。R1 外壳先询价，量板后再试印。见[采购顺序和卖家询问模板](docs/preflight.md)。
 
 ## 一次上电，换一张照片
 
@@ -29,7 +29,7 @@
 | --- | --- |
 | 只有电脑 | 按[测试指南](docs/testing.md)准备工具，运行 `make preview IMAGE=tests/fixtures/location.jpg`，打开 `build/host/preview.ppm` |
 | ESP32-S3-N16R8 开发板 | [安装工具链](docs/firmware.md#从源码构建)，运行 `make firmware-debug`，按[无屏调试](docs/firmware.md#无屏调试)检查接收与整帧 CRC32 |
-| 开发板和墨水屏 | [核实转接板与电源](docs/hardware.md)，再用 `make firmware` 或[获取构建产物](docs/firmware.md#获取构建产物)，按[烧录说明](docs/firmware.md#写入现成固件)操作 |
+| 开发板和墨水屏 | [核实转接板与电源](docs/hardware.md)，先做[独立点屏](docs/firmware.md#独立点屏)，再写入[正式固件](docs/firmware.md#写入现成固件) |
 
 ## 结构与制作
 
@@ -47,7 +47,7 @@
 
 ![双 USB-C 共同侧窗](docs/assets/renders/side.png)
 
-前框、背盖和侧视图由模型直接渲染。爆炸图中的绿色块表示主控和屏幕转接板的预留空间。**下单前请先对照[复测表](hardware/enclosure/README.md#到货复测表)量板。** 确认开孔、板高、排线和打印公差后，从项目根目录运行 `python3 hardware/enclosure/source/print_pack.py`，得到单套询价包 `build/AirPaper-R1-fit-check.zip`。
+前框、背盖和侧视图由模型直接渲染。爆炸图中的绿色块表示主控和屏幕转接板的预留空间。**送印前请先对照[复测表](hardware/enclosure/README.md#到货复测表)量板，并填写[尺寸初筛表](hardware/enclosure/fit-check.html)。** 确认开孔、板高、排线和打印公差后，从项目根目录运行 `python3 hardware/enclosure/source/print_pack.py`，得到单套询价包 `build/AirPaper-R1-fit-check.zip`。
 
 [物料清单](hardware/BOM.md) · [焊接图](hardware/wiring/soldering.svg) · [原理图](hardware/wiring/schematic.svg) · [壳内走线](hardware/wiring/routing.svg) · [厚度对比](docs/assets/diagrams/thickness.svg) · [STEP](hardware/enclosure/step/) · [STL](hardware/enclosure/stl/) · [下单说明](hardware/enclosure/ORDER.txt)
 

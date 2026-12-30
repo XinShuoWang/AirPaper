@@ -2,7 +2,13 @@
 
 [设计](../README.md) · [测试记录](testing.md) · [源码入口](../firmware/AirPaper/AirPaper.ino)
 
-固件面向 **ESP32-S3-N16R8**，使用 16 MB Flash、8 MB 八线 PSRAM。只保留 SR-EPD37-480X720 的六色照片渲染流程。上电不清屏、不刷测试图，也不等待串口连接。
+固件面向 **ESP32-S3-N16R8**，使用 16 MB Flash、8 MB 八线 PSRAM。正式版只保留 SR-EPD37-480X720 的六色照片渲染流程。三个版本上电均不会自动清屏或刷测试图。
+
+| 调试顺序 | 构建 | 是否驱动屏幕 | 触发方式 |
+| --- | --- | --- | --- |
+| 1　[无屏版](#无屏调试) | `make firmware-debug` | 否，拔掉整束 U1 | 收到照片后输出整帧 CRC32 |
+| 2　[独立点屏版](#独立点屏) | `make firmware-panel-check` | 是，无需手机，不启动无线 | 串口手动触发一次全屏校验图 |
+| 3　正式版 | `make firmware` | 是 | 收到照片后刷新一次 |
 
 ## 接线前
 
@@ -23,7 +29,7 @@ PORT=/dev/cu.usbmodem101
 python3 -m esptool --chip esp32s3 --port "$PORT" write-flash 0x0 AirPaper-ESP32S3-N16R8.bin
 ```
 
-烧录后可用 `python3 -m serial.tools.miniterm "$PORT" 115200` 查看串口。若 USB 串口重新枚举，重新核对端口名。串口只输出状态，无需从电脑传照片。
+烧录后可用 `python3 -m serial.tools.miniterm "$PORT" 115200` 查看串口。若 USB 串口重新枚举，重新核对端口名。正式版和无屏版的串口只输出状态。独立点屏版另接受手动测试命令。
 
 ## 从源码构建
 
@@ -49,7 +55,31 @@ python3 -m serial.tools.miniterm "$PORT" 115200
 
 启动时串口输出 `mode=NO_PANEL`。投送一张基线 JPEG 后，查看尺寸、方向、日期、接收耗时、缓冲峰值和内存余量。`panel=SKIPPED frame_bytes=172800` 表示已生成整帧并跳过刷屏。`frame_crc32` 是 SPI 重排前整幅 4 位打包画面的 CRC-32，可用于对比相同输入。它不能验证实屏效果或休眠时序。
 
-仍然每次上电只接受一张有效照片。接屏验证前请换回 `make firmware` 生成的正式镜像。快速上传命令 `bash tools/board.sh flash "$PORT"` 始终构建并写入正式版。
+每次上电只接受一张有效照片。[固定图与手机测试顺序](preflight.md#先验证实际手机)中，`location.jpg` 原文件的帧摘要应为 `5f3b7d4c`。无屏版的 `listener task started` 只代表已创建任务。主循环每约 5 秒输出一次汇总，解码时会推迟。错过开机提示也可核对模式。
+
+| 观察什么 | 如何定位 |
+| --- | --- |
+| `mode=NO_PANEL`、`admission` | `open` 表示应用允许新图，`closed` 可能表示正在处理、已取图或窗口到期 |
+| `query_seen`、`resp_tx` | 打开手机分享面板，观察是否收到发现查询、是否发出响应。没有变化时检查手机无线状态、热点、天线与环境 |
+| `tcp_accept`、`tls_ok`、`tls_alg` | 已有 TCP 连接却无法建立 TLS 时保存内存数据。算法名仅表示配置已加载 |
+| `discover_ok`、`ask_ok`、`upload_ok`、`file_err` | 观察发现、请求、上传成功和错误计数的变化，结合 `rejected` 与 `format` 区分传输和图片格式问题 |
+| `largest_internal` | 此刻最大的连续片内空闲块，单位字节。上游[说明](https://github.com/s-iwaki-d/ESP32Drop#limits)指出总空闲量足够时仍可能因连续块不足而失败。汇总采样可能漏掉瞬时低谷 |
+
+## 独立点屏
+
+此镜像不接收照片，直接生成 480 × 720 六色校验图。**会覆盖屏幕原图**。先按[供电与刷新](hardware.md#02--供电与刷新)确认本批屏板的针序、控制器、BUSY 极性、常供电时序与稳压余量。仅在供电和接线已核准后接屏。无屏版不能用于已接屏的试验。
+
+1. 断电并拔掉整束 U1。接主控原生 USB，按前文准备 `esptool` 和端口。在仓库根目录运行以下两条命令。快捷命令 `bash tools/board.sh flash "$PORT"` 总是写正式版。
+
+   ```bash
+   make firmware-panel-check
+   python3 -m esptool --chip esp32s3 --port "$PORT" write-flash 0x0 build/esp32s3-panel-check/AirPaper-ESP32S3-N16R8-panel-check.bin
+   ```
+
+2. 拔掉 USB、确认断电后接好已核准的整束线。将屏幕平放在绝缘支撑上，避免扭动原装排线。重新上电并确认端口，用 `python3 -m serial.tools.miniterm "$PORT" 115200 --eol LF` 查看输出。
+3. 看到 `mode=PANEL_CHECK send TEST + LF` 后，输入大写 `TEST` 并回车。仅接受完整的一行，结尾用 LF 或 CRLF。启动时已驱动屏幕空闲电平，未发命令时不刷新。出现 `panel=REFRESHING` 后维持供电，等待 `panel=ASLEEP` 并确认画面稳定。每次上电只允许一次尝试，失败后也不会自动重刷。
+4. 竖放且排线朝下，检查四边连续黑框、朝上箭头，从左上角顺时针应有 1、2、3、4 个黑方块。中间六条横带自上而下为黑、白、黄、红、蓝、绿。记录 BUSY、电压、各色与朝向。出现 `stage=idle` 或 `stage=psram` 时先查 GPIO 或 PSRAM，其余见[串口排查](#串口排查)。
+5. 独立点屏成功后，按同样的断电、断开屏板、烧录、断电接线顺序换回正式镜像。用真实照片复测无线与刷新共同工作时的电源。
 
 ## 换一张照片
 
@@ -93,9 +123,9 @@ panel=ERROR stage=write_frame cleanup=ERROR elapsed_ms=480
 
 ## 获取构建产物
 
-在 [GitHub Actions](https://github.com/XinShuoWang/AirPaper/actions/workflows/firmware.yml) 选择包含本次更改的成功运行。正式版归档为 `AirPaper-ESP32-S3-N16R8`，调试版单独带 `-debug` 后缀。运行日志另存为 `AirPaper-test-logs`。本地尚未推送的提交不会出现在远端。
+在 [GitHub Actions](https://github.com/XinShuoWang/AirPaper/actions/workflows/firmware.yml) 选择包含本次更改的成功运行。正式版归档为 `AirPaper-ESP32-S3-N16R8`，无屏版与独立点屏版分别带 `-debug` 和 `-panel-check` 后缀。运行日志另存为 `AirPaper-test-logs`。本地尚未推送的提交不会出现在远端。
 
-每个合并镜像旁的同名 JSON 记录了文件大小、SHA-256、写入地址、构建参数、工具链、源码提交及补丁输入摘要。构建来源没有 Git 记录时，提交号和修改状态为 null。若 dirty 为 true，仅靠提交号无法复原这次构建。把两个版本从同一份源码构建完成后，可运行以下命令核对。
+每个合并镜像旁的同名 JSON 记录了文件大小、SHA-256、写入地址、构建参数、工具链、源码提交及补丁输入摘要。构建来源没有 Git 记录时，提交号和修改状态为 null。若 dirty 为 true，仅靠提交号无法复原这次构建。把三个版本从同一份源码构建完成后，可运行以下命令核对。
 
 ```bash
 python3 tests/integration/artifacts_test.py
