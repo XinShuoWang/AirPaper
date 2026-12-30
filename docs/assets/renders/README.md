@@ -17,3 +17,16 @@ A close editorial photograph of a single adult's hand holding this one palm-size
 ## [fridge.png](fridge.png)
 
 A sunlit architectural lifestyle photograph of this one small card held directly against the vertical brushed stainless steel fridge door by invisible built-in magnets, completely flush. Show front and slight right edge in view, left edge is hidden so no USB port is visible. Off to the right at the edge of the picture, the refrigerator handle and second door, beyond a very soft blurred kitchen with muted greenery. Tight landscape 3:2 composition, device fills about 60 percent of image height. No other magnets, props or pictures. No visible magnetic hardware.
+
+## 从 CAD 重现工程视图
+
+[正面](front.png) · [背面](back.png) · [双口侧面](side.png) · [爆炸图](exploded.png) · [厚度对比](../diagrams/thickness.svg)
+
+工程视图直接加载前框和背盖 STL，屏幕使用项目的金毛图片作纹理。绿色块表示主控板、驱动板和开关的预留体积。两枚圆磁铁与磁条同时展开便于辨认安装位置。端口内部仅为示意。爆炸间距用于观察分层，不能当作装配间距。
+
+在仓库根目录使用[外壳模型](../../../hardware/enclosure/source/model.py)的 CadQuery 环境运行第一行。在独立的 Python 3.11 环境中安装 `bpy==4.3.0` 和 `numpy==1.26.4` 后运行第二行。用 `draft` 替换 `render` 可将草稿输出至 `build/cad-preview/`。
+
+```bash
+python tools/render_cad.py extract
+python tools/render_cad.py render
+```

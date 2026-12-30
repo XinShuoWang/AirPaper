@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="436" viewBox="0 0 1080 436" role="img" aria-labelledby="title desc">
+<title id="title">AirPaper R1 试装尺寸与厚度对比</title>
+<desc id="desc">各横条按同一标尺画出主控 6 毫米、转接板 6.1 毫米、机壳 11.8 毫米和叠放两板 12.1 毫米。板高为假设。</desc>
+<style>text{font:500 19px "PingFang SC","Microsoft YaHei",sans-serif;fill:#163936}.title{font-size:30px;font-weight:bold}.sub{font-size:17px;fill:#45645f}.num{font:600 19px Menlo,monospace}</style>
+<rect width="1080" height="436" fill="#f9f8f3"/>
+<text x="42" y="56" class="title">为什么把两块板平铺？</text>
+<text x="42" y="94" class="sub">R1 试装设计  /  平面 68.4 × 96 mm  /  同一厚度标尺，按模型估算</text>
+<path d="M42 119H1038" stroke="#b4c8c1"/>
+<text x="42" y="174">主控板预留</text>
+<text x="42" y="233">转接板预留</text>
+<text x="42" y="292">两板直接叠放</text>
+<text x="42" y="351">平铺后整机</text>
+<rect x="247" y="151" width="312" height="28" fill="#338473"/>
+<rect x="247" y="210" width="317.2" height="28" fill="#c47645"/>
+<rect x="247" y="269" width="312" height="28" fill="#338473"/>
+<rect x="559" y="269" width="317.2" height="28" fill="#c47645"/>
+<rect x="247" y="328" width="613.6" height="28" fill="#163936"/>
+<text x="915" y="174" class="num">6.0 mm</text>
+<text x="915" y="233" class="num">6.1 mm</text>
+<text x="915" y="292" class="num">12.1 mm</text>
+<text x="915" y="351" class="num">11.8 mm</text>
+<text x="42" y="402" class="sub">叠放值仅含两块板。平铺后整机值含屏幕与外壳。元件、焊点、排线和胶层需按实物复核。</text>
+</svg>
