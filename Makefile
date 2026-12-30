@@ -30,6 +30,7 @@ test: $(B)/board_test $(B)/board_debug_test $(B)/render_test $(B)/archive_test $
 	$(PYTHON) tests/jpeg_test.py $(B)/jpeg_test
 	$(PYTHON) tests/pipeline_test.py $(B)/pipeline_test
 	$(PYTHON) tests/board/smoke.py $(B)/board_test $(B)/board_debug_test
+	$(PYTHON) tests/integration/frames_test.py $(B)/preview $(B)/board_debug_test
 
 SAN := -g -O1 -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all
 ifeq ($(shell uname -s),Linux)
