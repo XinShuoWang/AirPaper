@@ -1,0 +1,54 @@
+Comparing the same assumed solder joint. Units mm.
+R1: C 7.9663, S 2.0000, inner R 1.5200, wall 1.1900, return to PCB edge 5.0700
+depth only: C 7.9663, S 0.4292, inner R 2.5200, wall 1.7608, return to PCB edge 3.4992
+study: C 7.9663, S 2.3042, inner R 2.5200, wall 1.8858, return to PCB edge 1.6242
+short: C 7.9663, S 2.1542, inner R 2.5200, wall 2.0358, return to PCB edge 1.4742
+long: C 7.9663, S 2.4542, inner R 2.5200, wall 1.7358, return to PCB edge 1.7742
+C limits for 19.7..20.3 at fixed stack: 5.09469, 8.27469
+USB bridge 1.050
+PCB vs glass: 2.600 MCU, 3.000 adapter
+FIT STUDY ONLY: FPC attachment or bend limit unverified
+FPC straight 2.304, inner R2.520, bottom gap 1.886 mm
+11 bodies including plug gauge: all intersections < 1e-5 mm^3
+Both boards: paired stops at ±0.3 mm in X/Y, disc paths clear
+Display insertion: 41 poses, MCU insertion: 91 poses, back closure: 41 poses, clear with folded flex in place
+front: STEP 8737.09 mm^3, STL 8736.91 mm^3, 11196 triangles, watertight
+back: STEP 10975.56 mm^3, STL 10975.52 mm^3, 32420 triangles, watertight
+Assembly: 10 solids, FPC R2.58, PCB overlap 7.97 mm
+8 extra approach poses from Z offset -12 to -10.25 clear
+FPC length 19.7
+11 bodies including plug gauge: all intersections < 1e-5 mm^3
+FPC length 20.3
+11 bodies including plug gauge: all intersections < 1e-5 mm^3
+Centred small board: 16/18 rear clashes, including both ports at zero offset: [(26, 0, 0, 0.030568), (14, 0, 0, 0.030568)]
+MCU 56.15 x 26.94, socket inset 1.00, edge gaps left 0.30, right 2.30, top/bottom 1.30 each
+11 bodies including plug gauge: all intersections < 1e-5 mm^3
+MCU 57.15 x 27.94, socket inset 1.00, edge gaps left 0.30, right 1.30, top/bottom 0.80 each
+11 bodies including plug gauge: all intersections < 1e-5 mm^3
+MCU 58.15 x 28.94, socket inset 1.00, edge gaps left 0.30, right 0.30, top/bottom 0.30 each
+11 bodies including plug gauge: all intersections < 1e-5 mm^3
+54 straight overmould sweeps clear. No electrical mating or retention test.
+Matched back for 56.15 x 26.94, same front and USB datum
+11 bodies including plug gauge: all intersections < 1e-5 mm^3
+Both boards: paired stops at ±0.3 mm in X/Y, disc paths clear
+Display insertion: 41 poses, MCU insertion: 91 poses, back closure: 41 poses, clear with folded flex in place
+Matched back for 57.15 x 27.94, same front and USB datum
+11 bodies including plug gauge: all intersections < 1e-5 mm^3
+Both boards: paired stops at ±0.3 mm in X/Y, disc paths clear
+Display insertion: 41 poses, MCU insertion: 91 poses, back closure: 41 poses, clear with folded flex in place
+Both adjusted backs clear, 0.30 mm single-axis play.
+back: 0.000000 mm^3 overlap
+front: 0.000000 mm^3 overlap
+glass: 0.000000 mm^3 overlap
+FPC_route: 0.000000 mm^3 overlap
+ESP32_S3: 0.000000 mm^3 overlap
+disc_TL: 0.000000 mm^3 overlap
+disc_TR: 0.000000 mm^3 overlap
+disc_BL: 0.000000 mm^3 overlap
+disc_BR: 0.000000 mm^3 overlap
+tape at -15.5, -37.25: 0.000000 mm^3 overlap
+tape at -15.5, -11.25: 0.000000 mm^3 overlap
+tape at 15.5, -37.25: 0.000000 mm^3 overlap
+tape at 15.5, -11.25: 0.000000 mm^3 overlap
+Static fit only. Missing the mating plug, wires, solder and actual FPC landing.
+build/AirPaper-fit-study/STUDY-ONLY.step exported. For review only.

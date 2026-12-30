@@ -39,6 +39,8 @@
 
 ## 送印前四项尺寸
 
+首样如能接受增加 2 mm 宽度、4 mm 高度和 2 mm 厚度，建议参考[放宽版试算](../hardware/enclosure/studies/70.4x100x13.8/README.md)。该方案移动了转接板和磁槽，需按实测板件调整背盖。以下数据和初筛表只适用于原尺寸 R1。
+
 下载并在浏览器打开[离线尺寸初筛表](../hardware/enclosure/fit-check.html)，量好后打印或保存为 PDF。首件目标见 [ORDER.txt](../hardware/enclosure/ORDER.txt)。以下均为 mm。
 
 | 检查 | R1 的实际限制 |

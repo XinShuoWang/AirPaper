@@ -1,12 +1,13 @@
-"""Check only the SR soldered v20261209 adapter STEP against the R1 layout."""
+"""Check only the SR soldered v20261209 adapter STEP against a Card layout."""
 from pathlib import Path
 import sys
 
 from model import Card, back, block, cq, envelopes, front, pads, require
 
 
-def check(path):
-    p = Card()
+def check(path, p=None):
+    if p is None:
+        p = Card()
     # This revision has U1 near -X on the component side. Rotate it to +Y
     # and turn the components toward -Z. Register the actual PCB seating face.
     ref = cq.importers.importStep(str(path)).rotate((0, 0, 0), (1, -1, 0), 180)

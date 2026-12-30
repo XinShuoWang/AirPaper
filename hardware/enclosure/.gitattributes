@@ -1,3 +1,4 @@
 # Generated exchange files. Review the parametric source and dimensions instead.
 step/*.step -diff
 stl/*.stl binary
+studies/*/*.step -diff

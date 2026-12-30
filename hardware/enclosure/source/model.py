@@ -400,7 +400,8 @@ def check_clearance(p, shapes):
     print(f"{len(items)} bodies including plug gauge: all intersections < 1e-5 mm^3")
 
 
-def export(p):
+def export(p, *, root=None, assembly_name="AirPaper_R1"):
+    root = ROOT if root is None else Path(root)
     if None in (p.fpc_overlap, p.fpc_root_depth, p.fpc_min_inner):
         print("FIT STUDY ONLY: FPC attachment or bend limit unverified")
     print(f"FPC straight {p.fpc_lead:.3f}, inner R{p.bend-p.fpc_t/2:.3f}, "
@@ -411,10 +412,10 @@ def export(p):
     check_clearance(p, shapes)
     check_fit(p, shapes)
     for ext in ("step", "stl"):
-        (ROOT/ext).mkdir(exist_ok=True)
+        (root/ext).mkdir(exist_ok=True)
     for name, obj in parts.items():
-        step = ROOT/"step"/f"{name}.step"
-        stl = ROOT/"stl"/f"{name}.stl"
+        step = root/"step"/f"{name}.step"
+        stl = root/"stl"/f"{name}.stl"
         cq.exporters.export(obj, str(step))
         cq.exporters.export(obj, str(stl), tolerance=0.015, angularTolerance=0.10)
         body = cq.importers.importStep(str(step))
@@ -426,7 +427,7 @@ def export(p):
         require(abs(mesh.volume/volume-1) < 0.001, "STL volume differs by more than 0.1%")
         print(f"{name}: STEP {volume:.2f} mm^3, STL {mesh.volume:.2f} mm^3, "
               f"{len(mesh.faces)} triangles, watertight")
-    assembly = cq.Assembly(name="AirPaper_R1")
+    assembly = cq.Assembly(name=assembly_name)
     for name, obj in shapes.items():
         color = (0.96,0.93,0.86) if name in parts else (0.16,0.40,0.35)
         if name == "REF_glass":
@@ -436,7 +437,7 @@ def export(p):
         if name.startswith("REF_disc_"):
             color = (0.35,0.37,0.42)
         assembly.add(obj, name=name, color=cq.Color(*color))
-    path = ROOT/"step"/"assembly.step"
+    path = root/"step"/"assembly.step"
     assembly.export(str(path))
     loaded = cq.importers.importStep(str(path))
     require(len(loaded.solids().vals()) == len(shapes) and loaded.val().isValid(), "assembly")
