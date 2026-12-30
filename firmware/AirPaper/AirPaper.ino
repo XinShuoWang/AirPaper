@@ -42,13 +42,13 @@ void setup() {
     }
     memory = new (block) airpaper::Storage;
     static airpaper::Receiver instance(*memory, bootMillis);
-    airpaper::bind(instance);
     if (awdl_begin() != ESP_OK ||
         ad_begin("AirPaper", airpaper::Archive::MaxArchive) != 0) {
         Serial.println("AirDrop startup failed, leaving panel untouched");
         return;
     }
     receiver = &instance;
+    airpaper::bind(instance);
     Serial.println("AirPaper ready, Everyone, window ends at 600 s from boot");
     memoryReport();
 }

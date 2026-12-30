@@ -2,7 +2,7 @@
 #include "receiver.h"
 
 namespace airpaper {
-// Bind before bringing up AWDL. One device, one receiver, one TLS producer.
+// Bind only after AWDL and AirDrop startup succeed. Earlier callbacks reject uploads.
 void bind(Receiver &receiver);
 unsigned failures();
 const char *lastRejectedFormat();

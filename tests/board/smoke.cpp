@@ -24,9 +24,15 @@ static int64_t refreshAt;
 int64_t esp_timer_get_time() { return ms.load() * 1000; }
 void delay(unsigned n) { ms += n; }
 void vTaskDelay(unsigned n) { delay(n); }
-esp_err_t awdl_begin() { ++bootStep; return scenario == "awdl" ? -1 : ESP_OK; }
+esp_err_t awdl_begin() {
+    assert(!airpaper_available() && !airpaper_open());
+    ++bootStep;
+    return scenario == "awdl" ? -1 : ESP_OK;
+}
 int ad_begin(const char *name, uint32_t limit) {
     assert(bootStep == 1 && !strcmp(name, "AirPaper") && limit == airpaper::Archive::MaxArchive);
+    // The listener can call back before ad_begin returns.
+    assert(!airpaper_available() && !airpaper_open());
     ++bootStep;
     return scenario == "drop" ? -1 : 0;
 }
@@ -107,7 +113,13 @@ int main(int argc, char **argv) {
     loop();
     assert(!touches && !dma && psram == 1);
     assert(bootStep == (scenario == "ram" ? 0 : scenario == "awdl" ? 1 : 2));
-    if (bootStep != 2 || scenario == "drop") { assert(!receiver); return 0; }
+    if (bootStep != 2 || scenario == "drop") {
+        assert(!airpaper_available());
+        assert(!airpaper_open());
+        assert(!touches && !dma && !bus && !sent && !refreshes);
+        return 0;
+    }
+    assert(airpaper_available());
 
     std::vector<uint8_t> jpeg(std::istreambuf_iterator<char>(std::cin), {});
     AdPackFile file{"photo.jpg", jpeg.data(), uint32_t(jpeg.size()), 0};
