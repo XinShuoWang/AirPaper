@@ -197,8 +197,8 @@
 <circle cx="1288" cy="641" r="13" fill="#161f23" stroke="#747e82" stroke-width="3" />
 <text x="1287" y="615" fill="#eaf3ef" font-size="14" font-weight="500" text-anchor="middle" >RST</text>
 <text x="1287" y="683" fill="#eaf3ef" font-size="13" font-weight="500" text-anchor="middle" >BOOT</text>
-<use x="0" y="0" xlink:href="#usb" transform="translate(1190 874) scale(.87)"/>
-<use x="0" y="0" xlink:href="#usb" transform="translate(1286 874) scale(.87)"/>
+<g transform="translate(1190 874) scale(.87)"><use x="0" y="0" xlink:href="#usb"/></g>
+<g transform="translate(1286 874) scale(.87)"><use x="0" y="0" xlink:href="#usb"/></g>
 </g>
 <g id="adapter-product-markings" >
 <text x="56" y="196" fill="#142d3c" font-size="24" font-weight="700" text-anchor="start" >屏幕转接板  ·  商品图示意</text>

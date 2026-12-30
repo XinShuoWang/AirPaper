@@ -45,8 +45,8 @@
 <rect x="923" y="332" width="63" height="135" rx="2" fill="#232934" stroke="#1d2f34" stroke-width="2" />
 <path d="M948 346h25v23h-20v22h20v22h-20v22h20v20h-25" stroke="#c1ac81" stroke-width="3" fill="none" />
 <rect x="513" y="295" width="428.6" height="210" rx="6" fill="url(#navy)" stroke="#243942" stroke-width="2" />
-<use x="0" y="0" xlink:href="#usb" transform="translate(523 355) rotate(90) scale(.72)"/>
-<use x="0" y="0" xlink:href="#usb" transform="translate(523 445) rotate(90) scale(.72)"/>
+<g transform="translate(523 355) rotate(90) scale(.72)"><use x="0" y="0" xlink:href="#usb"/></g>
+<g transform="translate(523 445) rotate(90) scale(.72)"><use x="0" y="0" xlink:href="#usb"/></g>
 <circle cx="527" cy="307" r="5.9" fill="url(#copper)" stroke="none" stroke-width="1" />
 <circle cx="527" cy="307" r="3.8" fill="#192834" stroke="none" stroke-width="1" />
 <circle cx="527" cy="493" r="5.9" fill="url(#copper)" stroke="none" stroke-width="1" />
@@ -135,12 +135,12 @@
 <circle cx="927.05" cy="307" r="3.8" fill="#192834" stroke="none" stroke-width="1" />
 <circle cx="927.05" cy="493" r="5.9" fill="url(#copper)" stroke="none" stroke-width="1" />
 <circle cx="927.05" cy="493" r="3.8" fill="#192834" stroke="none" stroke-width="1" />
-<use x="0" y="0" xlink:href="#cap" transform="translate(635 346) scale(.7)"/>
-<use x="0" y="0" xlink:href="#cap" transform="translate(635 366) scale(.7)"/>
-<use x="0" y="0" xlink:href="#cap" transform="translate(635 386) scale(.7)"/>
-<use x="0" y="0" xlink:href="#cap" transform="translate(635 406) scale(.7)"/>
-<use x="0" y="0" xlink:href="#cap" transform="translate(635 426) scale(.7)"/>
-<use x="0" y="0" xlink:href="#cap" transform="translate(635 446) scale(.7)"/>
+<g transform="translate(635 346) scale(.7)"><use x="0" y="0" xlink:href="#cap"/></g>
+<g transform="translate(635 366) scale(.7)"><use x="0" y="0" xlink:href="#cap"/></g>
+<g transform="translate(635 386) scale(.7)"><use x="0" y="0" xlink:href="#cap"/></g>
+<g transform="translate(635 406) scale(.7)"><use x="0" y="0" xlink:href="#cap"/></g>
+<g transform="translate(635 426) scale(.7)"><use x="0" y="0" xlink:href="#cap"/></g>
+<g transform="translate(635 446) scale(.7)"><use x="0" y="0" xlink:href="#cap"/></g>
 <rect x="776" y="330" width="149" height="140" rx="7" fill="url(#shield)" stroke="#7d8789" stroke-width="2" />
 <rect x="780" y="334" width="141" height="132" rx="6" fill="none" stroke="#dbdedc" stroke-width="1" />
 <text x="852" y="396" fill="#142d3c" font-size="20" font-weight="700" text-anchor="middle" >ESP32-S3</text>
