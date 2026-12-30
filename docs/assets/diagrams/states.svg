@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="545" viewBox="0 0 1120 545" role="img" aria-labelledby="title desc">
+<title id="title">接收器的六个状态</title><desc id="desc">上电 600 秒内允许新投送。取消、解码错误或归档错误可回到 Idle，成功取图后保持 Spent。</desc>
+<style>text{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}.code{font-family:Menlo,Consolas,monospace}</style>
+<defs>
+<marker id="a08745f" viewBox="0 0 10 10" markerWidth="8" markerHeight="8" refX="9" refY="5" orient="auto"><path fill="#08745f" d="M0 0L10 5L0 10Z"/></marker>
+<marker id="aa34322" viewBox="0 0 10 10" markerWidth="8" markerHeight="8" refX="9" refY="5" orient="auto"><path fill="#a34322" d="M0 0L10 5L0 10Z"/></marker>
+</defs><rect width="1120" height="545" fill="#f9f8f3"/>
+<text x="44" y="43" font-size="16" font-weight="650" fill="#08745f" text-anchor="start" class="code">AIRPAPER   /   03</text>
+<text x="44" y="92" font-size="32" font-weight="700" fill="#163936" text-anchor="start" class="label">接收器的六个状态</text>
+<path d="M44 118H1076" fill="none" stroke="#becdc7" stroke-width="2" stroke-linejoin="round"/>
+<rect x="44" y="165" width="274" height="88" rx="12" fill="#d9eee5" stroke="#cad6cf"/>
+<text x="181.0" y="200" font-size="21" font-weight="680" fill="#163936" text-anchor="middle" class="code">Idle</text>
+<text x="181.0" y="230" font-size="17" font-weight="500" fill="#45645f" text-anchor="middle" class="label">等待上电窗口内的请求</text>
+<rect x="423" y="165" width="274" height="88" rx="12" fill="#fffefa" stroke="#cad6cf"/>
+<text x="560.0" y="200" font-size="21" font-weight="680" fill="#163936" text-anchor="middle" class="code">Queued</text>
+<text x="560.0" y="230" font-size="17" font-weight="500" fill="#45645f" text-anchor="middle" class="label">等待主循环开始读取</text>
+<rect x="802" y="165" width="274" height="88" rx="12" fill="#fffefa" stroke="#cad6cf"/>
+<text x="939.0" y="200" font-size="21" font-weight="680" fill="#163936" text-anchor="middle" class="code">Decoding</text>
+<text x="939.0" y="230" font-size="17" font-weight="500" fill="#45645f" text-anchor="middle" class="label">边收边解码</text>
+<rect x="802" y="333" width="274" height="88" rx="12" fill="#fffefa" stroke="#cad6cf"/>
+<text x="939.0" y="368" font-size="21" font-weight="680" fill="#163936" text-anchor="middle" class="code">Decoded</text>
+<text x="939.0" y="398" font-size="17" font-weight="500" fill="#45645f" text-anchor="middle" class="label">解码端已退出</text>
+<rect x="423" y="333" width="274" height="88" rx="12" fill="#fffefa" stroke="#cad6cf"/>
+<text x="560.0" y="368" font-size="21" font-weight="680" fill="#163936" text-anchor="middle" class="code">Ready</text>
+<text x="560.0" y="398" font-size="17" font-weight="500" fill="#45645f" text-anchor="middle" class="label">双方确认完整</text>
+<rect x="44" y="333" width="274" height="88" rx="12" fill="#d9eee5" stroke="#cad6cf"/>
+<text x="181.0" y="368" font-size="21" font-weight="680" fill="#163936" text-anchor="middle" class="code">Spent</text>
+<text x="181.0" y="398" font-size="17" font-weight="500" fill="#45645f" text-anchor="middle" class="label">已取图，禁止再次投送</text>
+<path d="M318 210H420" fill="none" stroke="#08745f" stroke-width="2" stroke-linejoin="round" marker-end="url(#a08745f)"/>
+<path d="M697 210H799" fill="none" stroke="#08745f" stroke-width="2" stroke-linejoin="round" marker-end="url(#a08745f)"/>
+<path d="M939 253V330" fill="none" stroke="#08745f" stroke-width="2" stroke-linejoin="round" marker-end="url(#a08745f)"/>
+<path d="M802 378H700" fill="none" stroke="#08745f" stroke-width="2" stroke-linejoin="round" marker-end="url(#a08745f)"/>
+<path d="M423 378H321" fill="none" stroke="#08745f" stroke-width="2" stroke-linejoin="round" marker-end="url(#a08745f)"/>
+<text x="370" y="198" font-size="16" font-weight="600" fill="#08745f" text-anchor="middle" class="code">open</text>
+<text x="749" y="198" font-size="16" font-weight="600" fill="#08745f" text-anchor="middle" class="code">poll</text>
+<text x="751" y="366" font-size="16" font-weight="600" fill="#08745f" text-anchor="middle" class="code">finish</text>
+<text x="370" y="366" font-size="16" font-weight="600" fill="#08745f" text-anchor="middle" class="code">poll</text>
+<text x="952" y="299" font-size="16" font-weight="500" fill="#08745f" text-anchor="start" class="label">退出解码</text>
+<path d="M560 253V288H181V256" fill="none" stroke="#a34322" stroke-width="2" stroke-linejoin="round" marker-end="url(#aa34322)"/>
+<text x="300" y="279" font-size="16" font-weight="600" fill="#a34322" text-anchor="start" class="label">排队时取消</text>
+<path d="M939 421V466H23V210H41" fill="none" stroke="#a34322" stroke-width="2" stroke-linejoin="round" marker-end="url(#aa34322)"/>
+<text x="560" y="456" font-size="17" font-weight="600" fill="#a34322" text-anchor="middle" class="label">传输中止、归档或解码失败、超时，双方退出后回到 Idle</text>
+<text x="44" y="513" font-size="18" font-weight="500" fill="#45645f" text-anchor="start" class="label">600 秒只限制开始时间。已进入 Spent 后，即使刷屏失败也要重新上电才能换图。</text>
+</svg>

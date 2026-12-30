@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="607" viewBox="0 0 1120 607" role="img" aria-labelledby="title desc">
+<title id="title">从 JPEG 到六色电子相纸</title><desc id="desc">按 EXIF 旋转并等比缩放，只对照片区域抖动，余下白边和日期在打包帧中绘制。</desc>
+<style>text{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}.code{font-family:Menlo,Consolas,monospace}</style>
+<defs>
+<marker id="a08745f" viewBox="0 0 10 10" markerWidth="8" markerHeight="8" refX="9" refY="5" orient="auto"><path fill="#08745f" d="M0 0L10 5L0 10Z"/></marker>
+<marker id="aa34322" viewBox="0 0 10 10" markerWidth="8" markerHeight="8" refX="9" refY="5" orient="auto"><path fill="#a34322" d="M0 0L10 5L0 10Z"/></marker>
+</defs><rect width="1120" height="607" fill="#f9f8f3"/>
+<text x="44" y="43" font-size="16" font-weight="650" fill="#08745f" text-anchor="start" class="code">AIRPAPER   /   05</text>
+<text x="44" y="92" font-size="32" font-weight="700" fill="#163936" text-anchor="start" class="label">从 JPEG 到六色电子相纸</text>
+<path d="M44 118H1076" fill="none" stroke="#becdc7" stroke-width="2" stroke-linejoin="round"/>
+<rect x="44" y="148" width="528" height="80" rx="12" fill="#fffefa" stroke="#cad6cf"/>
+<text x="64" y="196" font-size="21" font-weight="680" fill="#08745f" text-anchor="start" class="code">01</text>
+<text x="124" y="179" font-size="20" font-weight="650" fill="#163936" text-anchor="start" class="label">读取元数据</text>
+<text x="124" y="208" font-size="17" font-weight="500" fill="#45645f" text-anchor="start" class="label">EXIF 方向与原始拍摄日期</text>
+<path d="M78 228v20" fill="none" stroke="#08745f" stroke-width="2" stroke-linejoin="round" marker-end="url(#a08745f)"/>
+<rect x="44" y="251" width="528" height="80" rx="12" fill="#fffefa" stroke="#cad6cf"/>
+<text x="64" y="299" font-size="21" font-weight="680" fill="#08745f" text-anchor="start" class="code">02</text>
+<text x="124" y="282" font-size="20" font-weight="650" fill="#163936" text-anchor="start" class="label">解码并等比缩放</text>
+<text x="124" y="311" font-size="17" font-weight="500" fill="#45645f" text-anchor="start" class="label">旋转后居中放入 432 × 576 画布</text>
+<path d="M78 331v20" fill="none" stroke="#08745f" stroke-width="2" stroke-linejoin="round" marker-end="url(#a08745f)"/>
+<rect x="44" y="354" width="528" height="80" rx="12" fill="#fffefa" stroke="#cad6cf"/>
+<text x="64" y="402" font-size="21" font-weight="680" fill="#08745f" text-anchor="start" class="code">03</text>
+<text x="124" y="385" font-size="20" font-weight="650" fill="#163936" text-anchor="start" class="label">照片区六色抖动</text>
+<text x="124" y="414" font-size="17" font-weight="500" fill="#45645f" text-anchor="start" class="label">蛇形扫描，误差传播给相邻像素</text>
+<path d="M78 434v20" fill="none" stroke="#08745f" stroke-width="2" stroke-linejoin="round" marker-end="url(#a08745f)"/>
+<rect x="44" y="457" width="528" height="80" rx="12" fill="#fffefa" stroke="#cad6cf"/>
+<text x="64" y="505" font-size="21" font-weight="680" fill="#08745f" text-anchor="start" class="code">04</text>
+<text x="124" y="488" font-size="20" font-weight="650" fill="#163936" text-anchor="start" class="label">合成整帧</text>
+<text x="124" y="517" font-size="17" font-weight="500" fill="#45645f" text-anchor="start" class="label">先填白，写照片，再按需写日期</text>
+<rect x="640" y="150" width="264" height="396" rx="3" fill="#fffefa" stroke="#cad6cf"/>
+<rect x="653.2" y="163.2" width="237.6" height="316.8" rx="0" fill="#d9eee5" stroke="#cad6cf"/>
+<text x="772" y="297" font-size="22" font-weight="680" fill="#08745f" text-anchor="middle" class="label">432 × 576</text>
+<text x="772" y="331" font-size="18" font-weight="600" fill="#08745f" text-anchor="middle" class="label">照片画布</text>
+<rect x="679" y="357" width="26" height="26" rx="4" fill="#1e2021" stroke="#cad6cf"/>
+<rect x="711" y="357" width="26" height="26" rx="4" fill="#f5f3e9" stroke="#cad6cf"/>
+<rect x="743" y="357" width="26" height="26" rx="4" fill="#f8c426" stroke="#cad6cf"/>
+<rect x="775" y="357" width="26" height="26" rx="4" fill="#ca2b20" stroke="#cad6cf"/>
+<rect x="807" y="357" width="26" height="26" rx="4" fill="#24539f" stroke="#cad6cf"/>
+<rect x="839" y="357" width="26" height="26" rx="4" fill="#1e854c" stroke="#cad6cf"/>
+<text x="772" y="519" font-size="16" font-weight="600" fill="#163936" text-anchor="middle" class="code">2026.08.16</text>
+<path d="M887 161L939 161" fill="none" stroke="#08745f" stroke-width="2" stroke-linejoin="round"/>
+<text x="950" y="168" font-size="16" font-weight="500" fill="#45645f" text-anchor="start" class="label">上边距 24 px</text>
+<path d="M887 480L939 480" fill="none" stroke="#08745f" stroke-width="2" stroke-linejoin="round"/>
+<text x="950" y="485" font-size="16" font-weight="500" fill="#45645f" text-anchor="start" class="label">底部 120 px</text>
+<text x="772" y="579" font-size="17" font-weight="600" fill="#163936" text-anchor="middle" class="code">480 × 720 px</text>
+</svg>

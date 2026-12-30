@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="541" viewBox="0 0 1120 541" role="img" aria-labelledby="title desc">
+<title id="title">一块 PSRAM 工作区的三次使用</title><desc id="desc">固定工作区合计 984832 字节，JPEG 环形缓冲在接收完成后改作滤波误差区。</desc>
+<style>text{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}.code{font-family:Menlo,Consolas,monospace}</style>
+<defs>
+<marker id="a08745f" viewBox="0 0 10 10" markerWidth="8" markerHeight="8" refX="9" refY="5" orient="auto"><path fill="#08745f" d="M0 0L10 5L0 10Z"/></marker>
+<marker id="aa34322" viewBox="0 0 10 10" markerWidth="8" markerHeight="8" refX="9" refY="5" orient="auto"><path fill="#a34322" d="M0 0L10 5L0 10Z"/></marker>
+</defs><rect width="1120" height="541" fill="#f9f8f3"/>
+<text x="44" y="43" font-size="16" font-weight="650" fill="#08745f" text-anchor="start" class="code">AIRPAPER   /   04</text>
+<text x="44" y="92" font-size="32" font-weight="700" fill="#163936" text-anchor="start" class="label">一块 PSRAM 工作区的三次使用</text>
+<path d="M44 118H1076" fill="none" stroke="#becdc7" stroke-width="2" stroke-linejoin="round"/>
+<text x="841" y="89" font-size="28" font-weight="680" fill="#08745f" text-anchor="start" class="code">984,832 B</text>
+<rect x="44" y="152" width="69" height="29" rx="0" fill="#a34322" stroke="#cad6cf"/>
+<rect x="113" y="152" width="782" height="29" rx="0" fill="#08745f" stroke="#cad6cf"/>
+<rect x="895" y="152" width="181" height="29" rx="0" fill="#163936" stroke="#cad6cf"/>
+<text x="44" y="214" font-size="17" font-weight="680" fill="#a34322" text-anchor="start" class="code">64 KiB</text>
+<text x="504" y="214" font-size="17" font-weight="680" fill="#08745f" text-anchor="middle" class="code">729 KiB</text>
+<text x="985" y="214" font-size="17" font-weight="680" fill="#163936" text-anchor="middle" class="code">168.75 KiB</text>
+<text x="44" y="263" font-size="17" font-weight="650" fill="#45645f" text-anchor="start" class="label">阶段</text>
+<text x="255" y="263" font-size="17" font-weight="650" fill="#45645f" text-anchor="start" class="label">环形缓冲</text>
+<text x="540" y="263" font-size="17" font-weight="650" fill="#45645f" text-anchor="start" class="label">RGB888 照片区</text>
+<text x="828" y="263" font-size="17" font-weight="650" fill="#45645f" text-anchor="start" class="label">4 bpp 整帧</text>
+<rect x="44" y="279" width="1032" height="49" rx="6" fill="#fffefa" stroke="#cad6cf"/>
+<text x="61" y="311" font-size="18" font-weight="500" fill="#163936" text-anchor="start" class="label">接收和解码</text>
+<text x="255" y="311" font-size="18" font-weight="500" fill="#163936" text-anchor="start" class="label">读写 JPEG 字节</text>
+<text x="540" y="311" font-size="18" font-weight="500" fill="#163936" text-anchor="start" class="label">写入缩小的照片</text>
+<text x="828" y="311" font-size="18" font-weight="500" fill="#163936" text-anchor="start" class="label">暂未使用</text>
+<rect x="44" y="336" width="1032" height="49" rx="6" fill="#d9eee5" stroke="#cad6cf"/>
+<text x="61" y="368" font-size="18" font-weight="500" fill="#163936" text-anchor="start" class="label">六色渲染</text>
+<text x="255" y="368" font-size="18" font-weight="500" fill="#163936" text-anchor="start" class="label">复用为两行误差区</text>
+<text x="540" y="368" font-size="18" font-weight="500" fill="#163936" text-anchor="start" class="label">按行读取</text>
+<text x="828" y="368" font-size="18" font-weight="500" fill="#163936" text-anchor="start" class="label">写照片、边距和日期</text>
+<rect x="44" y="393" width="1032" height="49" rx="6" fill="#fffefa" stroke="#cad6cf"/>
+<text x="61" y="425" font-size="18" font-weight="500" fill="#163936" text-anchor="start" class="label">输出</text>
+<text x="255" y="425" font-size="18" font-weight="500" fill="#163936" text-anchor="start" class="label">不再使用</text>
+<text x="540" y="425" font-size="18" font-weight="500" fill="#163936" text-anchor="start" class="label">不再使用</text>
+<text x="828" y="425" font-size="18" font-weight="500" fill="#163936" text-anchor="start" class="label">重排送屏或计算 CRC32</text>
+<text x="44" y="498" font-size="18" font-weight="500" fill="#45645f" text-anchor="start" class="label">另计解码池、EXIF、无线任务和正式版的 2,880 B DMA 块。实机峰值需看运行时余量。</text>
+</svg>

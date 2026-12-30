@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="567" viewBox="0 0 1120 567" role="img" aria-labelledby="title desc">
+<title id="title">应用调度与模块边界</title><desc id="desc">入口交给 app 调度。接收、图像和显示模块分别使用 core 中的共享定义，显示控制器通过 PanelBus 访问板级设备。</desc>
+<style>text{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}.code{font-family:Menlo,Consolas,monospace}</style>
+<defs>
+<marker id="a08745f" viewBox="0 0 10 10" markerWidth="8" markerHeight="8" refX="9" refY="5" orient="auto"><path fill="#08745f" d="M0 0L10 5L0 10Z"/></marker>
+<marker id="aa34322" viewBox="0 0 10 10" markerWidth="8" markerHeight="8" refX="9" refY="5" orient="auto"><path fill="#a34322" d="M0 0L10 5L0 10Z"/></marker>
+</defs><rect width="1120" height="567" fill="#f9f8f3"/>
+<text x="44" y="43" font-size="16" font-weight="650" fill="#08745f" text-anchor="start" class="code">AIRPAPER   /   01</text>
+<text x="44" y="92" font-size="32" font-weight="700" fill="#163936" text-anchor="start" class="label">应用调度与模块边界</text>
+<path d="M44 118H1076" fill="none" stroke="#becdc7" stroke-width="2" stroke-linejoin="round"/>
+<rect x="44" y="150" width="245" height="88" rx="12" fill="#fffefa" stroke="#cad6cf"/>
+<text x="166.5" y="185" font-size="21" font-weight="680" fill="#163936" text-anchor="middle" class="code">AirPaper.ino</text>
+<text x="166.5" y="215" font-size="17" font-weight="500" fill="#45645f" text-anchor="middle" class="label">setup 与 loop</text>
+<path d="M289 194H356" fill="none" stroke="#08745f" stroke-width="2" stroke-linejoin="round" marker-end="url(#a08745f)"/>
+<rect x="360" y="150" width="400" height="88" rx="12" fill="#d9eee5" stroke="#cad6cf"/>
+<text x="560.0" y="185" font-size="21" font-weight="680" fill="#163936" text-anchor="middle" class="code">app</text>
+<text x="560.0" y="215" font-size="17" font-weight="500" fill="#45645f" text-anchor="middle" class="label">启动、开放接收、取图、串口诊断</text>
+<text x="805" y="181" font-size="18" font-weight="650" fill="#a34322" text-anchor="start" class="label">调试版在渲染后结束</text>
+<text x="805" y="211" font-size="17" font-weight="500" fill="#45645f" text-anchor="start" class="label">只输出帧大小与 CRC32</text>
+<path d="M560 238V273H192V303" fill="none" stroke="#08745f" stroke-width="2" stroke-linejoin="round" marker-end="url(#a08745f)"/>
+<path d="M560 238V303" fill="none" stroke="#08745f" stroke-width="2" stroke-linejoin="round" marker-end="url(#a08745f)"/>
+<path d="M560 273H872V303" fill="none" stroke="#08745f" stroke-width="2" stroke-linejoin="round" marker-end="url(#a08745f)"/>
+<rect x="44" y="305" width="295" height="88" rx="12" fill="#fffefa" stroke="#cad6cf"/>
+<text x="191.5" y="340" font-size="21" font-weight="680" fill="#163936" text-anchor="middle" class="code">receive</text>
+<text x="191.5" y="370" font-size="17" font-weight="500" fill="#45645f" text-anchor="middle" class="label">回调、归档、传输同步</text>
+<rect x="407" y="305" width="306" height="88" rx="12" fill="#fffefa" stroke="#cad6cf"/>
+<text x="560.0" y="340" font-size="21" font-weight="680" fill="#163936" text-anchor="middle" class="code">image</text>
+<text x="560.0" y="370" font-size="17" font-weight="500" fill="#45645f" text-anchor="middle" class="label">JPEG 解码、缩放、六色排版</text>
+<rect x="773" y="305" width="199" height="88" rx="12" fill="#fffefa" stroke="#cad6cf"/>
+<text x="872.5" y="340" font-size="21" font-weight="680" fill="#163936" text-anchor="middle" class="code">display</text>
+<text x="872.5" y="370" font-size="17" font-weight="500" fill="#45645f" text-anchor="middle" class="label">时序、像素重排</text>
+<path d="M872 393V445" fill="none" stroke="#08745f" stroke-width="2" stroke-linejoin="round" marker-end="url(#a08745f)"/>
+<text x="903" y="424" font-size="16" font-weight="600" fill="#08745f" text-anchor="start" class="code">PanelBus</text>
+<rect x="773" y="447" width="199" height="88" rx="12" fill="#fffefa" stroke="#cad6cf"/>
+<text x="872.5" y="482" font-size="21" font-weight="680" fill="#163936" text-anchor="middle" class="code">board</text>
+<text x="872.5" y="512" font-size="17" font-weight="500" fill="#45645f" text-anchor="middle" class="label">GPIO、SPI、DMA</text>
+<rect x="44" y="447" width="669" height="88" rx="12" fill="#163936" stroke="#cad6cf"/>
+<text x="73" y="482" font-size="21" font-weight="650" fill="#fffefa" text-anchor="start" class="code">core</text>
+<text x="73" y="512" font-size="18" font-weight="500" fill="#fffefa" text-anchor="start" class="label">共用定义     图像类型    /    版式    /    传输上限    /    PSRAM 工作区</text>
+</svg>
