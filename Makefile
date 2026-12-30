@@ -26,10 +26,11 @@ DROP := .work/patched/$(DROP_KEY)/ESP32Drop/src/airdrop/core
 DROPINC := -Itests/support/drop_host -I$(DROP) -Wno-unused-function
 JPEG := $(S)/image/jpeg.cpp $(B)/tjpgd.o
 
-.PHONY: test sanitize prepare preview clean firmware firmware-debug
-test: $(B)/board_test $(B)/board_debug_test $(B)/render_test $(B)/archive_test $(B)/jpeg_test $(B)/panel_test $(B)/drop_test $(B)/pipeline_test $(B)/preview
+.PHONY: test sanitize prepare preview clean firmware firmware-debug firmware-panel-check
+test: $(B)/board_test $(B)/board_debug_test $(B)/render_test $(B)/archive_test $(B)/jpeg_test $(B)/panel_test $(B)/panel_check_test $(B)/drop_test $(B)/pipeline_test $(B)/preview
 	$(B)/archive_test
 	$(B)/panel_test
+	$(B)/panel_check_test
 	$(B)/render_test
 	$(B)/drop_test
 	$(PYTHON) tests/unit/jpeg_test.py $(B)/jpeg_test
@@ -74,6 +75,9 @@ $(B)/archive_test: tests/unit/archive_test.cpp $(S)/receive/archive.cpp $(S)/rec
 $(B)/panel_test: tests/unit/panel_test.cpp tests/support/fake_panel.h $(S)/display/panel.cpp $(S)/display/panel.h $(S)/core/layout.h | $(B)
 	$(CXX) $(CXXOPT) $< $(S)/display/panel.cpp -o $@
 
+$(B)/panel_check_test: tests/board/panel_check.cpp firmware/AirPaper/AirPaper.ino $(wildcard tests/board/*.h tests/support/fake_panel.h) $(S)/display/panel.cpp $(HDR) | $(B)
+	$(CXX) $(CXXOPT) -Itests/board -DARDUINO_ARCH_ESP32 -DCONFIG_IDF_TARGET_ESP32S3=1 -DBOARD_HAS_PSRAM -DAIRPAPER_PANEL_CHECK=1 $< $(S)/display/panel.cpp -o $@
+
 $(DROP_BUILD)/drop_test: tests/integration/drop_test.cpp tests/support/drop_host/miniz.h | $(DROP_BUILD) prepare
 	$(CXX) $(CXXOPT) $(DROPINC) $< -lz -o $@
 
@@ -91,6 +95,9 @@ firmware:
 
 firmware-debug:
 	bash tools/board.sh build-debug
+
+firmware-panel-check:
+	bash tools/board.sh build-panel-check
 
 clean:
 	rm -rf build .work/patched

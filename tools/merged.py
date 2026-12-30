@@ -7,7 +7,7 @@ from pathlib import Path
 from struct import unpack_from
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("target", nargs="?", default="esp32s3", choices=("esp32s3", "esp32s3-debug"))
+parser.add_argument("target", nargs="?", default="esp32s3", choices=("esp32s3", "esp32s3-debug", "esp32s3-panel-check"))
 parser.add_argument("--metadata", nargs=3, metavar=("CLI", "FQBN", "DROP_KEY"))
 args = parser.parse_args()
 target = args.target
@@ -34,7 +34,7 @@ if all(byte == 255 for byte in image[0xe000:0x10000]):
 end = 0x10000 + len(data)
 if len(data) > 0x300000 or image[end:].strip(b"\xff"):
     raise SystemExit("Application too large or unexpected data after it")
-suffix = "-debug" if target == "esp32s3-debug" else ""
+suffix = target[len("esp32s3"):]
 output = root / f"AirPaper-ESP32S3-N16R8{suffix}.bin"
 output.write_bytes(image[:end])
 print(f"{output.name}  offset=0x0 bytes={end} sha256={sha256(image[:end]).hexdigest()}")
@@ -52,7 +52,8 @@ if args.metadata:
     tracked = (project / ".git").exists()
     info = {
         "file": output.name, "bytes": end, "offset": 0,
-        "sha256": sha256(image[:end]).hexdigest(), "no_panel": bool(suffix),
+        "sha256": sha256(image[:end]).hexdigest(), "no_panel": suffix == "-debug",
+        "panel_check": suffix == "-panel-check",
         "revision": run("git", "rev-parse", "HEAD") if tracked else None,
         "dirty": bool(run("git", "status", "--porcelain", "--", "firmware", "tools",
                           "third_party", "patches", "Makefile")) if tracked else None,

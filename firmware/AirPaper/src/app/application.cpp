@@ -1,4 +1,5 @@
 #include "application.h"
+#if !AIRPAPER_PANEL_CHECK
 #include <Arduino.h>
 #include <ESP32AWDL.h>
 #include <ESP32Drop.h>
@@ -150,3 +151,4 @@ void tick() {
     delay(5);
 }
 } // namespace airpaper::app
+#endif

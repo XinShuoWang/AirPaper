@@ -24,8 +24,11 @@ case "${1:-build}" in
     build-debug)
         variant=-debug
         flags+=" -DAIRPAPER_NO_PANEL=1" ;;
+    build-panel-check)
+        variant=-panel-check
+        flags+=" -DAIRPAPER_PANEL_CHECK=1" ;;
     flash) : "${2:?supply a serial port as the second argument}" ;;
-    *) echo "Usage: bash tools/board.sh setup | build | build-debug | flash PORT" >&2; exit 2 ;;
+    *) echo "Usage: bash tools/board.sh setup | build | build-debug | build-panel-check | flash PORT" >&2; exit 2 ;;
 esac
 library=$(bash tools/prepare.sh)
 # Keep Arduino's object cache tied to the same ESP32Drop revision as its headers.

@@ -19,7 +19,7 @@ python3 tests/integration/build_test.py
 | --- | --- |
 | [unit](../tests/unit/) | cpio 分段与截断、JPEG 方向、日期、GPS、离线地名匹配、大图、六色排版、SPI 每个字节、BUSY 和故障清理 |
 | [integration](../tests/integration/) | 从封包到刷屏的双线程流程，传输中断、跨 600 秒、失败重试与一次更新。固定样本分别走预览和无屏启动流程 |
-| [board](../tests/board/) | 编译真实 .ino 和 app，模拟分配、启动、GPIO、SPI 和时钟。检查正式版启动和清理后的空闲电平、GPIO18 未被使用，以及无屏版不操作屏幕引脚 |
+| [board](../tests/board/) | 编译真实 .ino 和 app，模拟分配、启动、GPIO、SPI 和时钟。检查正式版启动和清理后的空闲电平、GPIO18 未被使用，以及无屏版不操作屏幕引脚、接收计数和连续内存统计。独立点屏版测试命令分段、无效输入、整帧图案、失败后锁定与单次刷新 |
 | [support](../tests/support/) | 总线记录器、主机解压适配和输入生成器 |
 | [fixtures](../tests/fixtures/) | 固定输入、逐像素预览和整帧 CRC32。出现差异应先查看失败矩形或帧摘要 |
 

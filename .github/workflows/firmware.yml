@@ -29,6 +29,7 @@ jobs:
       - run: bash tools/board.sh setup
       - run: make firmware
       - run: make firmware-debug
+      - run: make firmware-panel-check
       - run: python3 tests/integration/artifacts_test.py
       - uses: actions/upload-artifact@v4
         with:
@@ -45,6 +46,14 @@ jobs:
             build/esp32s3-debug/AirPaper-ESP32S3-N16R8-debug.bin
             build/esp32s3-debug/AirPaper-ESP32S3-N16R8-debug.json
             build/esp32s3-debug/locations-LICENSE.txt
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AirPaper-ESP32-S3-N16R8-panel-check
+          path: |
+            build/esp32s3-panel-check/AirPaper-ESP32S3-N16R8-panel-check.bin
+            build/esp32s3-panel-check/AirPaper-ESP32S3-N16R8-panel-check.json
+            build/esp32s3-panel-check/locations-LICENSE.txt
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
