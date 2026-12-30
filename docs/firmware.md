@@ -6,24 +6,11 @@
 
 ## 接线前
 
-本工程选择 [SR 六色示例的 PCB20261113 引脚表](https://github.com/super-rocket/SR-EPD37-480X720/blob/15f78d486a2fe27e86e53b9d1e333ccc1d521dcf/software/examples/epd37-jd7601/components/epd37/board_pins.h)，控制器时序按 JD7601 示例实现。[厂商使用说明](https://github.com/super-rocket/SR-EPD37-480X720/blob/15f78d486a2fe27e86e53b9d1e333ccc1d521dcf/docs/guide_CN.md) 提醒，规格表中的名称是 IST7601。先核对实物、控制器和转接板。若手中只有普通 SPI 转接板，先确认其供电和使能电路，不要照搬额外的电源控制线。
-
-| 信号 | ESP32-S3 GPIO | 功能 |
-| --- | ---: | --- |
-| BUSY | 4 | 低电平忙，高电平就绪 |
-| CS / CS-M | 5 | 主片选，低有效 |
-| CLK | 6 | SPI2，模式 0，2 MHz |
-| DIN / MOSI | 7 | 数据输出 |
-| RST | 15 | 复位，低有效 |
-| D/C | 16 | 命令低，数据高 |
-| CS-S | 17 | 工作时保持高 |
-| PWR_N | 18 | 外部电源开关，低有效 |
-
-采用带独立 D/C 的四线 SPI，BS0 置低，与开发板共地。USB 给开发板供电，屏幕使用匹配的供电和升压电路。**GPIO18 只能控制开关，不能给屏幕供电。** 不要把 USB 5 V 接到屏幕 VDD 或逻辑引脚。引脚常量在 [panel.cpp](../firmware/AirPaper/src/panel.cpp)。
+先看[硬件版本与焊接图](hardware.md)。固件选用六色示例 PCB20261113 的 GPIO 定义。所选双 Type-C 开发板的两个接口用途需按实物核对，使用原生 USB 口查看固件日志。商品图上转接板的两处 VCC、控制器及电源开关仍待核实。板型未核实前可以先[无屏调试](#无屏调试)。
 
 ## 写入现成固件
 
-本次发布的 `AirPaper-ESP32S3-N16R8.bin` 是合并镜像，含启动程序、分区表、OTA 选择数据和应用。写入地址为 **0x0**。烧录会覆盖旧程序、分区表和此范围内的配置数据。使用空白开发板，或先备份已有内容。只适用于匹配的、未配置安全启动或 Flash 加密的开发板。
+正式版的 `AirPaper-ESP32S3-N16R8.bin` 是合并镜像，含启动程序、分区表、OTA 选择数据和应用。写入地址为 **0x0**。烧录会覆盖旧程序、分区表和此范围内的配置数据。使用空白开发板，或先备份已有内容。只适用于匹配的、未配置安全启动或 Flash 加密的开发板。
 
 在装有 Python 3 的电脑上连接开发板的原生 USB 口。以下命令适用于 macOS 或 Linux。先用串口列表核对设备，再把示例端口改成实际值。
 
@@ -47,7 +34,7 @@ bash tools/board.sh setup
 make firmware
 ```
 
-脚本使用 [Arduino-ESP32 3.3.8](https://github.com/espressif/arduino-esp32/tree/3.3.8) 和随包固定的 ESP32Drop 源码，在临时目录应用流式接收补丁。请勿直接替换成未修改的 ESP32Drop。编译后使用 `build/esp32s3/AirPaper-ESP32S3-N16R8.bin`。如需通过 Arduino CLI 构建并直接上传，可运行 `bash tools/board.sh flash "$PORT"`。此路径按各自偏移写入分段文件。
+脚本使用 [Arduino-ESP32 3.3.8](https://github.com/espressif/arduino-esp32/tree/3.3.8) 和随包固定的 ESP32Drop 源码，按依赖版本准备带流式接收补丁的副本。请勿直接替换成未修改的 ESP32Drop。编译后使用 `build/esp32s3/AirPaper-ESP32S3-N16R8.bin`。如需通过 Arduino CLI 构建并直接上传，可运行 `bash tools/board.sh flash "$PORT"`。此路径按各自偏移写入分段文件。
 
 ## 无屏调试
 
@@ -79,3 +66,26 @@ python3 -m serial.tools.miniterm "$PORT" 115200
 - 上传使用 10 秒套接字空闲超时和 30 分钟传输上限。它们独立于 10 分钟接收窗口。上述数值是工程初值，需据真机结果调整。
 - 归档允许目录和 AppleDouble 附件。文件按字节识别，读取 EXIF 方向和原始拍摄日期。只对等比缩放后的照片使用 Natural 六色渲染。白边和日期直接写入最终画面。
 - 收包、归档、解码任一步失败均不启动屏幕。全刷已开始后若发生断电、驱动异常或 BUSY 超时，软件无法保证恢复原图。
+
+## 串口排查
+
+先看启动提示，确认无线和内存均已就绪。出现 `rejected` 时记录格式和上电时间，检查本页的传输限制。刷屏失败的示例如下。
+
+```text
+panel=ERROR stage=write_frame cleanup=ERROR elapsed_ms=480
+```
+
+`stage` 是最早失败的位置。即使后续清理也出错，仍保留第一次失败。清理返回成功为 `cleanup=OK`，失败为 `ERROR`，未启动总线为 `SKIPPED`。每次取图只刷新一次，排查后需要重新上电。
+
+| stage | 检查方向 |
+| --- | --- |
+| `invalid_frame` | 检查帧指针及颜色索引。未启动屏幕 |
+| `start`、`reset` | 检查 DMA 可用量、板级初始化、开关和复位 |
+| `reset_ready`、`frame_ready`、`power_on_ready`、`power_off_ready` | 对应阶段等待就绪超时，核对 BUSY 信号和供电 |
+| `prepare`、`write_frame` | 检查控制器命令、SPI 和整帧发送 |
+| `power_on`、`refresh`、`power_off`、`sleep` | 检查相应命令的发送结果 |
+| `busy_assert` | 全刷后 1 秒内未检测到 BUSY 拉低，核对接线与极性 |
+| `refresh_ready` | 全刷后 180 秒内未恢复就绪，记录 BUSY 波形及电压 |
+| `cleanup` | 前序命令成功，释放设备、总线或控制电源时出现错误 |
+
+`panel=ASLEEP` 代表软件执行完成。它无法独立证明屏幕显示正确或硬件已经断电。
