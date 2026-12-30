@@ -1,0 +1,280 @@
+"""Generate the R1 drawing set. Dimensions follow Card, sheet layout is sized for R1."""
+from html import escape
+from model import ROOT, Card, back, cq, envelopes, front, pads
+
+p = Card()
+out = ROOT / "drawings"
+out.mkdir(exist_ok=True)
+ink, grey, thin = "#173c3d", "#527574", "#98b3ae"
+teal, amber, sand = "#007769", "#ab5418", "#f0e9d9"
+paper, milk, copper = "#fcfbf7", "#ffffff", "#e99b43"
+svg = []
+
+
+def add(s):
+    svg.append(s)
+
+
+def text(x, y, s, size=20, color=ink, weight=500, align="start", attr=""):
+    add(f'<text x="{x:g}" y="{y:g}" font-size="{size}" font-weight="{weight}" '
+        f'fill="{color}" text-anchor="{align}" {attr}>{escape(str(s))}</text>')
+
+
+def rect(x, y, w, h, fill="none", line=ink, sw=2, r=0, extra=""):
+    add(f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" rx="{r:g}" '
+        f'fill="{fill}" stroke="{line}" stroke-width="{sw:g}" {extra}/>')
+
+
+def line(x, y, u, v, color=grey, sw=1.5, dash=""):
+    extra = f' stroke-dasharray="{dash}"' if dash else ""
+    add(f'<path d="M{x:g} {y:g}L{u:g} {v:g}" stroke="{color}" '
+        f'stroke-width="{sw:g}" fill="none"{extra}/>')
+
+
+def circle(x, y, r, fill, stroke=ink, sw=1.5):
+    add(f'<circle cx="{x:g}" cy="{y:g}" r="{r:g}" fill="{fill}" '
+        f'stroke="{stroke}" stroke-width="{sw:g}"/>')
+
+
+def dim(x0, x1, y, label, ext, color=teal):
+    for x in (x0, x1):
+        line(x, ext, x, y+(6 if ext < y else -6), thin, 1.1)
+        line(x-4, y+4, x+4, y-4, color, 2)
+    line(x0, y, x1, y, color, 1.2)
+    text((x1+x0)/2, y-8, label, 19, color, 650, "middle")
+
+
+def vertical(y0, y1, x, label, ext):
+    add('<g transform="rotate(-90)">')
+    dim(-y1, -y0, x, label, ext)
+    add('</g>')
+
+
+def header(number, title, sub):
+    svg.clear()
+    add('<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" '
+        'viewBox="0 0 1680 1188" font-family="Arial, PingFang SC, Microsoft YaHei, '
+        'Noto Sans CJK SC, sans-serif">')
+    add(f'<title>AirPaper R1 · {title}</title>')
+    rect(0, 0, 1680, 1188, paper, "none")
+    text(52, 53, "AirPaper   /   R1", 29, teal, 700)
+    text(352, 55, title, 33, ink, 700)
+    text(1628, 50, f"ME  {number}   /   03", 19, grey, 600, "end")
+    line(52, 82, 1628, 82, ink, 2)
+    text(52, 115, sub, 19, grey)
+    line(52, 1112, 1628, 1112, grey, 1.5)
+    text(52, 1154, "试装版     /     单位 mm     /     以标注和 STEP 为准", 19, ink, 550)
+    text(1628, 1154, "装配尺寸待实测      ·      不可直接批量生产", 19, amber, 600, "end")
+
+
+def save(name):
+    (out/f"{name}.svg").write_text("\n".join(svg+["</svg>",""]), encoding="utf-8")
+
+
+def dimensions():
+    header("01", "外形、开窗和内侧定位", "从屏幕正面看向背盖。三视图同高，侧视图左侧为背面，右侧为屏幕。")
+    k, y, a, b, c = 8, 214, 112, 770, 995
+    w, h = p.width*k, p.height*k
+    t = k*p.depth
+    mid = a+w/2
+    for x in (a, c):
+        rect(x, y, w, h, sand, ink, 2.6, p.radius*k)
+    aw, ah = (p.active_w+2*p.reveal)*k, (p.active_h+2*p.reveal)*k
+    ay = y+h/2-p.active_y*k-ah/2
+    rect(mid-aw/2, ay, aw, ah, milk, ink, 2, 0.7*k)
+    rect(mid-aw/2+k*p.reveal, ay+k*p.reveal, p.active_w*k, p.active_h*k,
+         "#e6efec", teal, 1.25, 0, 'stroke-dasharray="6 3"')
+    dim(a, a+w, y-33, f"{p.width:g}", y)
+    vertical(y, y+h, a-34, f"{p.height:g}", a)
+    dim(mid-aw/2, mid+aw/2, ay+85, f"{aw/k:g}  透孔", ay)
+    vertical(ay, ay+ah, mid-aw/2+58, f"{ah/k:g}", mid-aw/2)
+    text(mid, y+330, "可视区   AA", 23, teal, 700, "middle")
+    text(mid, y+365, f"{p.active_w:.2f} × {p.active_h:.2f}", 23, ink, 600, "middle")
+    text(mid, y+410, f"中心  ( 0, +{p.active_y:g} )", 20, grey, 500, "middle")
+    text(mid, y+501, f"开窗圆角  R0.7", 19, ink, 550, "middle")
+    text(mid, y+535, f"四边各放宽  {p.reveal:.2f}", 19, ink, 550, "middle")
+    cut_x = mid+12*k
+    line(cut_x, y-9, cut_x, y+h+12, amber, 1.7, "14 6 2 6")
+    for yy in (y+28, y+h-12):
+        text(cut_x+10, yy, "A", 20, amber, 700)
+    text(a+23, y+h-24, f"外角 R{p.radius:g}     正面外缘 R0.45", 18, grey)
+    # Side view, projected onto the YZ plane.
+    rect(b, y, t, h, sand, ink, 2.5, 3)
+    rect(b+p.lid*k, y, p.seam*k, h, teal, teal, 0.5)
+    sy = y+(p.height/2-p.mcu_y)*k
+    sx = b+p.port_z*k
+    rect(sx-p.port_h*k/2, sy-p.port_w*k/2, p.port_h*k, p.port_w*k, milk, ink, 2, p.port_r*k)
+    for j in (-p.jack_offset, p.jack_offset):
+        rect(sx-1.6*k, sy+j*k-4.6*k, 3.2*k, 9.2*k, "#bdcbc8", grey, 1.4, k*1.5)
+        line(sx-26, sy+j*k, sx+26, sy+j*k, grey, 1.1, "5 3")
+    dim(b, b+t, y-33, f"{p.depth:g}", y)
+    vertical(y, sy, b-27, f"{p.height/2-p.mcu_y:g} 至窗心", b)
+    vertical(sy-p.port_w*k/2, sy+p.port_w*k/2, b+t+40, f"{p.port_w:g}", b+t/2)
+    dim(sx-p.port_h*k/2, sx+p.port_h*k/2, sy+p.port_w*k/2+74, f"{p.port_h:g}", sy+p.port_w*k/2)
+    text(sx, y+515, "USB-C", 20, teal, 700, "middle")
+    text(sx, y+547, "R1.6", 18, grey, 550, "middle")
+    # Inner face of lid. Show nominal board envelopes with dashed outlines.
+    X = lambda x: c+w/2+k*x
+    Y = lambda v: y+h/2-k*v
+    for px, py, pw, ph, pz in pads(p):
+        rect(X(px-pw/2), Y(py+ph/2), pw*k, ph*k, "#b6cfc8", grey, 1.5, 4)
+    for x in (-p.disc_x, p.disc_x):
+        circle(X(x), Y(p.disc_y), k*(p.disc_d/2+p.mag_slack+p.mag_rim), milk)
+        circle(X(x), Y(p.disc_y), k*(p.disc_d/2+p.mag_slack), "#dce7e4", teal)
+    dim(X(-p.disc_x), X(p.disc_x), y-33, f"{2*p.disc_x:g}  中心距", Y(p.disc_y))
+    text(X(0), Y(p.disc_y)+6, f"2 × ⌀{p.disc_d+2*p.mag_slack:g}", 18, teal, 600, "middle")
+    for diff, fill in ((p.mag_rim, milk),(0, "#dce7e4")):
+        sw, sh = (p.strip_w+2*(p.mag_slack+diff))*k, (p.strip_h+2*(p.mag_slack+diff))*k
+        rect(X(0)-sw/2, Y(p.strip_y)-sh/2, sw, sh, fill, teal, 1.5, k*(0.5+diff))
+    text(X(0), Y(p.strip_y)+7, f"磁条槽   {sw/k:g} × {sh/k:g}", 18, teal, 600, "middle")
+    for x, yc, width, height in [(p.mcu_left, p.mcu_y, p.mcu_w, p.mcu_h),
+            (-p.drv_size/2, p.drv_bottom+p.drv_size/2, p.drv_size, p.drv_size),
+            (p.switch_x-p.switch_w/2, p.switch_y, p.switch_w, p.switch_h)]:
+        rect(X(x), Y(yc+height/2), width*k, height*k, "none", teal, 1.8, 0, 'stroke-dasharray="7 5"')
+    text(X(-3), Y(p.mcu_y)+7, "主控板    57.15 × 27.94", 20, teal, 650, "middle")
+    text(X(0), Y(-18), "转接板", 21, teal, 650, "middle")
+    text(X(0), Y(-18)+32, f"{p.drv_size:g} × {p.drv_size:g}   假设", 19, grey, 600, "middle")
+    text(X(p.switch_x), Y(p.switch_y)+7, "开关", 17, ink, 600, "middle")
+    text(X(24), Y(-19), "粘台", 18, grey, 600, "middle")
+    line(X(23), Y(-20), X(15.5), Y(-33.5), grey)
+    for xx, title in [(mid, "正视   /   前框"), (sx,"左视   /   双口共窗"), (X(0),"背盖内面   /   虚线为板件占位")]:
+        text(xx, 1032, title, 22, ink, 650, "middle")
+    text(840, 1084, f"USB 中心距顶 22、34，距背面 {p.port_z:g}   ·   插口间距与高度均为试装假设   ·   开窗标注取最小透孔，正面倒角 0.25", 20, amber, 550, "middle")
+    save("dimensions")
+
+
+def section():
+    header("02", "厚度分解和排线回折", "A—A 取 X = +12。左端是卡片顶部。剖面从实体模型截取，磁体和电子件使用占位尺寸。")
+    colors = {"front":sand, "back":"#d5cbb3", "glass":"#b3d3dd", "driver":"#79b7a5",
+              "FPC_route":copper, "ESP32_S3":"#aad3c7", "disc_R":"#899aab", "strip":"#899aab"}
+    solids = {"front":front(p), "back":back(p), **dict(envelopes(p))}
+    wires = []
+    for name, solid in solids.items():
+        cut = cq.Workplane("YZ", origin=(12, 0, 0)).newObject([solid.val()]).section()
+        for wire in cut.wires().vals():
+            points = wire.sample(0.005)[0]
+            wires.append((name, points))
+
+    def profile(scale, cx, base):
+        for name, points in wires:
+            poly = " ".join(f"{cx-v.y*scale:.2f},{base-v.z*scale:.2f}" for v in points)
+            add(f'<polygon points="{poly}" fill="{colors[name]}" stroke="{ink}" stroke-width="1.4"/>')
+
+    profile(15, 840, 444)
+    for x, a, label in ((235, 421, "圆磁体"),(535, 355, "主控板"),(1080, 350, "转接板"),(1455, 440, "磁条")):
+        line(x, a, x, 478, grey)
+        text(x, 503, label, 20, ink, 600, "middle")
+    for x, y, label in ((194, 274, "前框"), (662, 291, "玻璃"), (1168, 307, "净空"),(1490, 293, "排线")):
+        text(x, 193, label, 20, ink, 650, "middle")
+        line(x, 205, x, y, grey)
+    vertical(444-15*p.depth, 444, 86, f"{p.depth:g}", 120)
+    line(52, 550, 1628, 550, thin)
+    text(60, 606, "01     屏幕与控制板", 24, teal, 700)
+    text(793, 606, "02     排线局部放大", 24, teal, 700)
+    rows = [
+        ("前框  +  窗口胶", f"{p.lip:.2f} + {p.display_tape:.2f}"),
+        ("玻璃  /  不含 PF", f"{p.glass_t:.2f}"),
+        ("玻璃背面到转接板", f"{p.aa_z-p.glass_t-p.drv_base-p.drv_pcb-p.drv_component:.2f}"),
+        ("转接板 PCB  +  元件", f"{p.drv_pcb:.2f} + {p.drv_component:.2f}"),
+        ("元件底到背盖内面", f"{p.drv_base-p.lid:.2f}"),
+        ("背盖底板", f"{p.lid:.2f}"),
+        ("从背面到前框顶面", f"{p.depth:.2f}"),
+    ]
+    for i, (key, value) in enumerate(rows):
+        yy = 670+i*50
+        line(60, yy+15, 704, yy+15, thin, 1)
+        text(63, yy, key, 21, ink if i<6 else teal, 550)
+        text(701, yy, value, 22, ink if i<6 else teal, 650, "end")
+    text(60, 1046, "主控上方 1.20，转接板上方 1.00。", 19, grey)
+    text(60, 1081, "合壳胶缝 0.15 已包含在总厚内。", 19, grey)
+    add('<clipPath id="detail"><rect x="797" y="655" width="810" height="350"/></clipPath>')
+    add('<g clip-path="url(#detail)">')
+    profile(34, 1596-48*34, 1050)
+    add('</g>')
+    text(821, 713, "裸屏", 18, ink, 600)
+    text(927, 791, "PCB", 19, ink, 600)
+    text(1290, 770, f"R {p.bend:.2f}", 20, amber, 650)
+    line(1360, 766, 1501, 760, amber)
+    pos = lambda y: 1596-(48+y)*34
+    dim(pos(p.fpc_tip), pos(p.drv_bottom), 930, f"搭接 {p.fpc_tip-p.drv_bottom:.2f}", 816, amber)
+    text(800, 1046, "回折半径为几何假设。装配前确认允许弯曲区域和最小半径。", 19, amber, 600)
+    text(800, 1081, "FPC 全程按端子宽 26 预留。禁折焊区，禁止强压合盖。", 19, grey)
+    save("section")
+
+
+def assembly():
+    header("03", "分层装配与定位", "沿 Z 轴拉开示意。前框在上，平背盖在下。图中转接板元件面朝背盖，玻璃直接粘在前框内侧。")
+    # Parallel oblique projection. Separation is illustrative, footprints to scale.
+    def layer(x, y, width, height, z, fill, r=0.5, sw=1.8, pen=ink):
+        add(f'<g transform="matrix(6.6 1.9 3.8 -2.1 558 {z:g})">')
+        rect(x-width/2, y-height/2, width, height, fill, pen, sw/5, r)
+        add('</g>')
+
+    def sides(x, y, w, h, z, base, col):
+        # Front- and right-facing walls connect the two projected surfaces.
+        a, b = x+w/2, y-h/2
+        pts = [(a-w,b), (a,b), (a,b+h)]
+        path = " ".join(f"{558+6.6*u+3.8*v:g},{level+1.9*u-2.1*v:g}"
+                        for level, polygon in ((z, pts), (base, pts[::-1])) for u,v in polygon)
+        add(f'<polygon points="{path}" fill="{col}" stroke="{ink}" stroke-width="1.5"/>')
+        line(558+6.6*a+3.8*b, z+1.9*a-2.1*b, 558+6.6*a+3.8*b, base+1.9*a-2.1*b, ink)
+
+    for x, y in ((-32, 45), (32,45),(-32,-45),(32,-45)):
+        xx = 558+6.6*x+3.8*y
+        line(xx, 310+1.9*x-2.1*y, xx, 910+1.9*x-2.1*y, thin, 1.2, "7 8")
+    for z in (925, 918):
+        layer(0, 0, p.width, p.height, z, sand, p.radius)
+    for x, y, w, h, z in pads(p):
+        sides(x, y, w, h, 916-(z-p.lid)*4, 916, "#c5b995")
+        layer(x, y, w, h, 916-(z-p.lid)*4, milk)
+    for x in (-p.disc_x, p.disc_x):
+        layer(x, p.disc_y, 10.6, 10.6, 912, milk, 5.3)
+        layer(x, p.disc_y, p.disc_d, p.disc_d, 907, "#8195a5", p.disc_d/2)
+    layer(0, p.strip_y, p.strip_w+2.6, p.strip_h+2.6, 913, milk, 1.3)
+    layer(0, p.strip_y, p.strip_w, p.strip_h, 907, "#8195a5")
+    for z, fill in ((752, "#629c91"), (729,"#abdbcc")):
+        if z==729:
+            sides(p.mcu_left+p.mcu_w/2, p.mcu_y, p.mcu_w, p.mcu_h, 729, 752, "#629c91")
+            sides(0,p.drv_bottom+p.drv_size/2,p.drv_size,p.drv_size,729,752,"#629c91")
+            sides(p.switch_x,p.switch_y,p.switch_w,p.switch_h,729,752,"#629c91")
+        layer(p.mcu_left+p.mcu_w/2, p.mcu_y, p.mcu_w, p.mcu_h, z, fill)
+        layer(0, p.drv_bottom+p.drv_size/2, p.drv_size, p.drv_size, z, fill)
+        layer(p.switch_x,p.switch_y,p.switch_w,p.switch_h,z,fill)
+    layer(p.mcu_left+p.mcu_w+p.antenna/2, p.mcu_y, p.antenna,18,740, "#375c57")
+    for y in (p.mcu_y-p.jack_offset, p.mcu_y+p.jack_offset):
+        layer(p.mcu_left+1, y, 6, 9.2, 726, "#c4d0d3", 1)
+    layer(0, p.glass_top-p.glass_h/2, p.glass_w, p.glass_h, 534, "#9bbec8")
+    layer(0, p.glass_top-p.glass_h/2, p.glass_w, p.glass_h, 528, "#c2dce1")
+    layer(0, p.active_y, p.active_w, p.active_h, 526, "#f3f7f5")
+    layer(0, p.glass_bottom-10, p.fpc_width, 20, 529, copper)
+    for z, col in ((346, "#cbbfa5"), (311, sand)):
+        if z == 311:
+            sides(0, 0, p.width-1.6, p.height-1.6, 311, 346, "#d8cfbb")
+        add(f'<g transform="matrix(6.6 1.9 3.8 -2.1 558 {z})">')
+        x0,y0 = p.width/2,p.height/2
+        a,b = p.active_w/2+p.reveal,p.active_h/2+p.reveal
+        r = p.radius
+        add(f'<path fill="{col}" stroke="{ink}" stroke-width=".4" fill-rule="evenodd" '
+            f'd="M{-x0+r} {-y0}H{x0-r}q{r} 0 {r} {r}V{y0-r}q0 {r} {-r} {r}H{-x0+r}'
+            f'q{-r} 0 {-r} {-r}V{-y0+r}q0 {-r} {r} {-r}Z M{-a} {p.active_y-b}'
+            f'h{2*a}v{2*b}h{-2*a}Z"/></g>')
+    notes = [
+        ("01", "前框", "先核对开窗与屏幕方向，再贴边胶。", 313, 902),
+        ("02", "屏幕和排线", "排线向底边引出，试折后再定位板件。", 520, 881),
+        ("03", "主控、转接板和开关", "双 USB 朝左，U1 朝上，焊线避开天线。", 708, 855),
+        ("04", "平背盖和磁件", "内嵌圆片、磁条可选装。合盖前先试吸。", 925, 890)
+    ]
+    for index, title, note, yy, start in notes:
+        circle(start, yy, 5, teal, teal)
+        line(start, yy, 1050, yy, teal, 1.5)
+        text(1084, yy+6, index, 23, teal, 700)
+        text(1144, yy+6, title, 25, ink, 650)
+        text(1084, yy+49, note, 20, grey)
+    text(1084, 1069, "图示拉开距离不作尺寸依据。", 18, amber, 600)
+    save("assembly")
+
+
+if __name__ == "__main__":
+    dimensions()
+    section()
+    assembly()

@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 1680 1188" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title>AirPaper R1 · 厚度分解和排线回折</title>
+<rect x="0" y="0" width="1680" height="1188" rx="0" fill="#fcfbf7" stroke="none" stroke-width="2" />
+<text x="52" y="53" font-size="29" font-weight="700" fill="#007769" text-anchor="start" >AirPaper   /   R1</text>
+<text x="352" y="55" font-size="33" font-weight="700" fill="#173c3d" text-anchor="start" >厚度分解和排线回折</text>
+<text x="1628" y="50" font-size="19" font-weight="600" fill="#527574" text-anchor="end" >ME  02   /   03</text>
+<path d="M52 82L1628 82" stroke="#173c3d" stroke-width="2" fill="none"/>
+<text x="52" y="115" font-size="19" font-weight="500" fill="#527574" text-anchor="start" >A—A 取 X = +12。左端是卡片顶部。剖面从实体模型截取，磁体和电子件使用占位尺寸。</text>
+<path d="M52 1112L1628 1112" stroke="#527574" stroke-width="1.5" fill="none"/>
+<text x="52" y="1154" font-size="19" font-weight="550" fill="#173c3d" text-anchor="start" >试装版     /     单位 mm     /     以标注和 STEP 为准</text>
+<text x="1628" y="1154" font-size="19" font-weight="600" fill="#ab5418" text-anchor="end" >装配尺寸待实测      ·      不可直接批量生产</text>
+<polygon points="1385.55,267.00 1553.25,267.00 1554.57,267.13 1555.83,267.51 1557.00,268.14 1558.02,268.98 1558.86,270.00 1559.49,271.17 1559.87,272.43 1560.00,273.75 1560.00,420.75 1536.00,420.75 1536.00,282.00 1381.80,282.00 1381.80,270.75" fill="#f0e9d9" stroke="#173c3d" stroke-width="1.4"/>
+<polygon points="126.75,267.00 204.45,267.00 208.20,270.75 208.20,282.00 144.00,282.00 144.00,420.75 120.00,420.75 120.00,273.75 120.13,272.43 120.51,271.17 121.14,270.00 121.98,268.98 123.00,268.14 124.17,267.51 125.43,267.13" fill="#f0e9d9" stroke="#173c3d" stroke-width="1.4"/>
+<polygon points="1525.50,423.00 1560.00,423.00 1560.00,438.00 1559.88,439.17 1559.54,440.30 1558.99,441.33 1558.24,442.24 1557.33,442.99 1556.30,443.54 1555.17,443.88 1554.00,444.00 126.00,444.00 124.83,443.88 123.70,443.54 122.67,442.99 121.76,442.24 121.01,441.33 120.46,440.30 120.12,439.17 120.00,438.00 120.00,423.00 160.50,423.00 160.50,412.50 175.50,412.50 175.50,432.00 304.50,432.00 304.50,412.50 319.50,412.50 319.50,423.00 390.24,423.00 390.24,411.00 479.76,411.00 479.76,423.00 600.24,423.00 600.24,411.00 689.76,411.00 689.76,423.00 1381.50,423.00 1381.50,412.50 1396.50,412.50 1396.50,432.00 1510.50,432.00 1510.50,412.50 1525.50,412.50" fill="#d5cbb3" stroke="#173c3d" stroke-width="1.4"/>
+<polygon points="178.95,285.00 1463.55,285.00 1463.55,300.00 178.95,300.00" fill="#b3d3dd" stroke="#173c3d" stroke-width="1.4"/>
+<polygon points="1463.55,293.40 1463.55,291.60 1493.55,291.60 1495.96,291.72 1498.35,292.07 1500.69,292.66 1502.96,293.47 1505.15,294.50 1507.22,295.75 1509.16,297.18 1510.94,298.81 1512.57,300.59 1514.00,302.53 1515.25,304.60 1516.28,306.79 1517.09,309.06 1517.68,311.40 1518.03,313.79 1518.15,316.20 1518.03,318.61 1517.68,321.00 1517.09,323.34 1516.28,325.61 1515.25,327.80 1514.00,329.87 1512.57,331.81 1510.94,333.59 1509.16,335.22 1507.22,336.65 1505.15,337.90 1502.96,338.93 1500.69,339.74 1498.35,340.33 1495.96,340.68 1493.55,340.80 1298.01,340.80 1298.01,339.00 1493.55,339.00 1495.78,338.89 1498.00,338.56 1500.17,338.02 1502.28,337.26 1504.30,336.31 1506.22,335.16 1508.01,333.82 1509.67,332.32 1511.17,330.66 1512.51,328.87 1513.66,326.95 1514.61,324.93 1515.37,322.82 1515.91,320.65 1516.24,318.43 1516.35,316.20 1516.24,313.97 1515.91,311.75 1515.37,309.58 1514.61,307.47 1513.66,305.45 1512.51,303.53 1511.17,301.74 1509.67,300.08 1508.01,298.58 1506.22,297.24 1504.30,296.09 1502.28,295.14 1500.17,294.38 1498.00,293.84 1495.78,293.51 1493.55,293.40" fill="#e99b43" stroke="#173c3d" stroke-width="1.4"/>
+<polygon points="330.45,318.00 749.55,318.00 749.55,318.35 749.55,318.70 749.55,319.41 749.55,320.81 749.55,323.62 749.55,329.25 749.55,340.50 749.55,363.00 749.55,408.00 330.45,408.00" fill="#aad3c7" stroke="#173c3d" stroke-width="1.4"/>
+<polygon points="892.50,315.00 1417.50,315.00 1417.50,339.00 1290.00,339.00 1290.00,406.50 892.50,406.50" fill="#79b7a5" stroke="#173c3d" stroke-width="1.4"/>
+<polygon points="180.00,429.75 180.00,414.75 300.00,414.75 300.00,429.75" fill="#899aab" stroke="#173c3d" stroke-width="1.4"/>
+<polygon points="1401.00,414.75 1506.00,414.75 1506.00,429.75 1401.00,429.75" fill="#899aab" stroke="#173c3d" stroke-width="1.4"/>
+<path d="M235 421L235 478" stroke="#527574" stroke-width="1.5" fill="none"/>
+<text x="235" y="503" font-size="20" font-weight="600" fill="#173c3d" text-anchor="middle" >圆磁体</text>
+<path d="M535 355L535 478" stroke="#527574" stroke-width="1.5" fill="none"/>
+<text x="535" y="503" font-size="20" font-weight="600" fill="#173c3d" text-anchor="middle" >主控板</text>
+<path d="M1080 350L1080 478" stroke="#527574" stroke-width="1.5" fill="none"/>
+<text x="1080" y="503" font-size="20" font-weight="600" fill="#173c3d" text-anchor="middle" >转接板</text>
+<path d="M1455 440L1455 478" stroke="#527574" stroke-width="1.5" fill="none"/>
+<text x="1455" y="503" font-size="20" font-weight="600" fill="#173c3d" text-anchor="middle" >磁条</text>
+<text x="194" y="193" font-size="20" font-weight="650" fill="#173c3d" text-anchor="middle" >前框</text>
+<path d="M194 205L194 274" stroke="#527574" stroke-width="1.5" fill="none"/>
+<text x="662" y="193" font-size="20" font-weight="650" fill="#173c3d" text-anchor="middle" >玻璃</text>
+<path d="M662 205L662 291" stroke="#527574" stroke-width="1.5" fill="none"/>
+<text x="1168" y="193" font-size="20" font-weight="650" fill="#173c3d" text-anchor="middle" >净空</text>
+<path d="M1168 205L1168 307" stroke="#527574" stroke-width="1.5" fill="none"/>
+<text x="1490" y="193" font-size="20" font-weight="650" fill="#173c3d" text-anchor="middle" >排线</text>
+<path d="M1490 205L1490 293" stroke="#527574" stroke-width="1.5" fill="none"/>
+<g transform="rotate(-90)">
+<path d="M-444 120L-444 80" stroke="#98b3ae" stroke-width="1.1" fill="none"/>
+<path d="M-448 90L-440 82" stroke="#007769" stroke-width="2" fill="none"/>
+<path d="M-267 120L-267 80" stroke="#98b3ae" stroke-width="1.1" fill="none"/>
+<path d="M-271 90L-263 82" stroke="#007769" stroke-width="2" fill="none"/>
+<path d="M-444 86L-267 86" stroke="#007769" stroke-width="1.2" fill="none"/>
+<text x="-355.5" y="78" font-size="19" font-weight="650" fill="#007769" text-anchor="middle" >11.8</text>
+</g>
+<path d="M52 550L1628 550" stroke="#98b3ae" stroke-width="1.5" fill="none"/>
+<text x="60" y="606" font-size="24" font-weight="700" fill="#007769" text-anchor="start" >01     屏幕与控制板</text>
+<text x="793" y="606" font-size="24" font-weight="700" fill="#007769" text-anchor="start" >02     排线局部放大</text>
+<path d="M60 685L704 685" stroke="#98b3ae" stroke-width="1" fill="none"/>
+<text x="63" y="670" font-size="21" font-weight="550" fill="#173c3d" text-anchor="start" >前框  +  窗口胶</text>
+<text x="701" y="670" font-size="22" font-weight="650" fill="#173c3d" text-anchor="end" >1.00 + 0.20</text>
+<path d="M60 735L704 735" stroke="#98b3ae" stroke-width="1" fill="none"/>
+<text x="63" y="720" font-size="21" font-weight="550" fill="#173c3d" text-anchor="start" >玻璃  /  不含 PF</text>
+<text x="701" y="720" font-size="22" font-weight="650" fill="#173c3d" text-anchor="end" >1.00</text>
+<path d="M60 785L704 785" stroke="#98b3ae" stroke-width="1" fill="none"/>
+<text x="63" y="770" font-size="21" font-weight="550" fill="#173c3d" text-anchor="start" >玻璃背面到转接板</text>
+<text x="701" y="770" font-size="22" font-weight="650" fill="#173c3d" text-anchor="end" >1.00</text>
+<path d="M60 835L704 835" stroke="#98b3ae" stroke-width="1" fill="none"/>
+<text x="63" y="820" font-size="21" font-weight="550" fill="#173c3d" text-anchor="start" >转接板 PCB  +  元件</text>
+<text x="701" y="820" font-size="22" font-weight="650" fill="#173c3d" text-anchor="end" >1.60 + 4.50</text>
+<path d="M60 885L704 885" stroke="#98b3ae" stroke-width="1" fill="none"/>
+<text x="63" y="870" font-size="21" font-weight="550" fill="#173c3d" text-anchor="start" >元件底到背盖内面</text>
+<text x="701" y="870" font-size="22" font-weight="650" fill="#173c3d" text-anchor="end" >1.10</text>
+<path d="M60 935L704 935" stroke="#98b3ae" stroke-width="1" fill="none"/>
+<text x="63" y="920" font-size="21" font-weight="550" fill="#173c3d" text-anchor="start" >背盖底板</text>
+<text x="701" y="920" font-size="22" font-weight="650" fill="#173c3d" text-anchor="end" >1.40</text>
+<path d="M60 985L704 985" stroke="#98b3ae" stroke-width="1" fill="none"/>
+<text x="63" y="970" font-size="21" font-weight="550" fill="#007769" text-anchor="start" >从背面到前框顶面</text>
+<text x="701" y="970" font-size="22" font-weight="650" fill="#007769" text-anchor="end" >11.80</text>
+<text x="60" y="1046" font-size="19" font-weight="500" fill="#527574" text-anchor="start" >主控上方 1.20，转接板上方 1.00。</text>
+<text x="60" y="1081" font-size="19" font-weight="500" fill="#527574" text-anchor="start" >合壳胶缝 0.15 已包含在总厚内。</text>
+<clipPath id="detail"><rect x="797" y="655" width="810" height="350"/></clipPath>
+<g clip-path="url(#detail)">
+<polygon points="1200.58,648.80 1580.70,648.80 1583.68,649.09 1586.56,649.96 1589.20,651.38 1591.52,653.28 1593.42,655.60 1594.84,658.24 1595.71,661.12 1596.00,664.10 1596.00,997.30 1541.60,997.30 1541.60,682.80 1192.08,682.80 1192.08,657.30" fill="#f0e9d9" stroke="#173c3d" stroke-width="1.4"/>
+<polygon points="-1652.70,648.80 -1476.58,648.80 -1468.08,657.30 -1468.08,682.80 -1613.60,682.80 -1613.60,997.30 -1668.00,997.30 -1668.00,664.10 -1667.71,661.12 -1666.84,658.24 -1665.42,655.60 -1663.52,653.28 -1661.20,651.38 -1658.56,649.96 -1655.68,649.09" fill="#f0e9d9" stroke="#173c3d" stroke-width="1.4"/>
+<polygon points="1517.80,1002.40 1596.00,1002.40 1596.00,1036.40 1595.74,1039.05 1594.96,1041.60 1593.71,1043.96 1592.02,1046.02 1589.96,1047.71 1587.60,1048.96 1585.05,1049.74 1582.40,1050.00 -1654.40,1050.00 -1657.05,1049.74 -1659.60,1048.96 -1661.96,1047.71 -1664.02,1046.02 -1665.71,1043.96 -1666.96,1041.60 -1667.74,1039.05 -1668.00,1036.40 -1668.00,1002.40 -1576.20,1002.40 -1576.20,978.60 -1542.20,978.60 -1542.20,1022.80 -1249.80,1022.80 -1249.80,978.60 -1215.80,978.60 -1215.80,1002.40 -1055.45,1002.40 -1055.45,975.20 -852.55,975.20 -852.55,1002.40 -579.45,1002.40 -579.45,975.20 -376.55,975.20 -376.55,1002.40 1191.40,1002.40 1191.40,978.60 1225.40,978.60 1225.40,1022.80 1483.80,1022.80 1483.80,978.60 1517.80,978.60" fill="#d5cbb3" stroke="#173c3d" stroke-width="1.4"/>
+<polygon points="-1534.38,689.60 1377.38,689.60 1377.38,723.60 -1534.38,723.60" fill="#b3d3dd" stroke="#173c3d" stroke-width="1.4"/>
+<polygon points="1377.38,708.64 1377.38,704.56 1445.38,704.56 1450.85,704.83 1456.26,705.63 1461.57,706.96 1466.72,708.80 1471.67,711.14 1476.36,713.96 1480.75,717.22 1484.81,720.89 1488.48,724.95 1491.74,729.34 1494.56,734.03 1496.90,738.98 1498.74,744.13 1500.07,749.44 1500.87,754.85 1501.14,760.32 1500.87,765.79 1500.07,771.20 1498.74,776.51 1496.90,781.66 1494.56,786.61 1491.74,791.30 1488.48,795.69 1484.81,799.75 1480.75,803.42 1476.36,806.68 1471.67,809.50 1466.72,811.84 1461.57,813.68 1456.26,815.01 1450.85,815.81 1445.38,816.08 1002.15,816.08 1002.15,812.00 1445.38,812.00 1450.45,811.75 1455.46,811.01 1460.38,809.77 1465.16,808.07 1469.74,805.90 1474.09,803.29 1478.17,800.27 1481.92,796.86 1485.33,793.11 1488.35,789.03 1490.96,784.68 1493.13,780.10 1494.83,775.32 1496.07,770.40 1496.81,765.39 1497.06,760.32 1496.81,755.25 1496.07,750.24 1494.83,745.32 1493.13,740.54 1490.96,735.96 1488.35,731.61 1485.33,727.53 1481.92,723.78 1478.17,720.37 1474.09,717.35 1469.74,714.74 1465.16,712.57 1460.38,710.87 1455.46,709.63 1450.45,708.89 1445.38,708.64" fill="#e99b43" stroke="#173c3d" stroke-width="1.4"/>
+<polygon points="-1190.98,764.40 -241.02,764.40 -241.02,765.20 -241.02,765.99 -241.02,767.59 -241.02,770.77 -241.02,777.15 -241.02,789.90 -241.02,815.40 -241.02,866.40 -241.02,968.40 -1190.98,968.40" fill="#aad3c7" stroke="#173c3d" stroke-width="1.4"/>
+<polygon points="83.00,757.60 1273.00,757.60 1273.00,812.00 984.00,812.00 984.00,965.00 83.00,965.00" fill="#79b7a5" stroke="#173c3d" stroke-width="1.4"/>
+<polygon points="-1532.00,1017.70 -1532.00,983.70 -1260.00,983.70 -1260.00,1017.70" fill="#899aab" stroke="#173c3d" stroke-width="1.4"/>
+<polygon points="1235.60,983.70 1473.60,983.70 1473.60,1017.70 1235.60,1017.70" fill="#899aab" stroke="#173c3d" stroke-width="1.4"/>
+</g>
+<text x="821" y="713" font-size="18" font-weight="600" fill="#173c3d" text-anchor="start" >裸屏</text>
+<text x="927" y="791" font-size="19" font-weight="600" fill="#173c3d" text-anchor="start" >PCB</text>
+<text x="1290" y="770" font-size="20" font-weight="650" fill="#ab5418" text-anchor="start" >R 1.58</text>
+<path d="M1360 766L1501 760" stroke="#ab5418" stroke-width="1.5" fill="none"/>
+<path d="M1002.15 816L1002.15 936" stroke="#98b3ae" stroke-width="1.1" fill="none"/>
+<path d="M998.146 934L1006.15 926" stroke="#ab5418" stroke-width="2" fill="none"/>
+<path d="M1273 816L1273 936" stroke="#98b3ae" stroke-width="1.1" fill="none"/>
+<path d="M1269 934L1277 926" stroke="#ab5418" stroke-width="2" fill="none"/>
+<path d="M1002.15 930L1273 930" stroke="#ab5418" stroke-width="1.2" fill="none"/>
+<text x="1137.57" y="922" font-size="19" font-weight="650" fill="#ab5418" text-anchor="middle" >搭接 7.97</text>
+<text x="800" y="1046" font-size="19" font-weight="600" fill="#ab5418" text-anchor="start" >回折半径为几何假设。装配前确认允许弯曲区域和最小半径。</text>
+<text x="800" y="1081" font-size="19" font-weight="500" fill="#527574" text-anchor="start" >FPC 全程按端子宽 26 预留。禁折焊区，禁止强压合盖。</text>
+</svg>

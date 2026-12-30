@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 1680 1188" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title>AirPaper R1 · 分层装配与定位</title>
+<rect x="0" y="0" width="1680" height="1188" rx="0" fill="#fcfbf7" stroke="none" stroke-width="2" />
+<text x="52" y="53" font-size="29" font-weight="700" fill="#007769" text-anchor="start" >AirPaper   /   R1</text>
+<text x="352" y="55" font-size="33" font-weight="700" fill="#173c3d" text-anchor="start" >分层装配与定位</text>
+<text x="1628" y="50" font-size="19" font-weight="600" fill="#527574" text-anchor="end" >ME  03   /   03</text>
+<path d="M52 82L1628 82" stroke="#173c3d" stroke-width="2" fill="none"/>
+<text x="52" y="115" font-size="19" font-weight="500" fill="#527574" text-anchor="start" >沿 Z 轴拉开示意。前框在上，平背盖在下。图中转接板元件面朝背盖，玻璃直接粘在前框内侧。</text>
+<path d="M52 1112L1628 1112" stroke="#527574" stroke-width="1.5" fill="none"/>
+<text x="52" y="1154" font-size="19" font-weight="550" fill="#173c3d" text-anchor="start" >试装版     /     单位 mm     /     以标注和 STEP 为准</text>
+<text x="1628" y="1154" font-size="19" font-weight="600" fill="#ab5418" text-anchor="end" >装配尺寸待实测      ·      不可直接批量生产</text>
+<path d="M517.8 154.7L517.8 754.7" stroke="#98b3ae" stroke-width="1.2" fill="none" stroke-dasharray="7 8"/>
+<path d="M940.2 276.3L940.2 876.3" stroke="#98b3ae" stroke-width="1.2" fill="none" stroke-dasharray="7 8"/>
+<path d="M175.8 343.7L175.8 943.7" stroke="#98b3ae" stroke-width="1.2" fill="none" stroke-dasharray="7 8"/>
+<path d="M598.2 465.3L598.2 1065.3" stroke="#98b3ae" stroke-width="1.2" fill="none" stroke-dasharray="7 8"/>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 925)">
+<rect x="-34.2" y="-48" width="68.4" height="96" rx="4" fill="#f0e9d9" stroke="#173c3d" stroke-width="0.36" />
+</g>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 918)">
+<rect x="-34.2" y="-48" width="68.4" height="96" rx="4" fill="#f0e9d9" stroke="#173c3d" stroke-width="0.36" />
+</g>
+<polygon points="407.24,836.66 460.04,851.86 482.84,839.26 482.84,843.26 460.04,855.86 407.24,840.66" fill="#c5b995" stroke="#173c3d" stroke-width="1.5"/>
+<path d="M460.04 851.86L460.04 855.86" stroke="#173c3d" stroke-width="1.5" fill="none"/>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 912)">
+<rect x="-28.6" y="10" width="8" height="6" rx="0.5" fill="#ffffff" stroke="#173c3d" stroke-width="0.36" />
+</g>
+<polygon points="460.44,807.26 513.24,822.46 536.04,809.86 536.04,813.86 513.24,826.46 460.44,811.26" fill="#c5b995" stroke="#173c3d" stroke-width="1.5"/>
+<path d="M513.24 822.46L513.24 826.46" stroke="#173c3d" stroke-width="1.5" fill="none"/>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 912)">
+<rect x="-28.6" y="24" width="8" height="6" rx="0.5" fill="#ffffff" stroke="#173c3d" stroke-width="0.36" />
+</g>
+<polygon points="626.03,899.645 678.83,914.845 701.63,902.245 701.63,906.245 678.83,918.845 626.03,903.645" fill="#c5b995" stroke="#173c3d" stroke-width="1.5"/>
+<path d="M678.83 914.845L678.83 918.845" stroke="#173c3d" stroke-width="1.5" fill="none"/>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 912)">
+<rect x="4.55" y="10" width="8" height="6" rx="0.5" fill="#ffffff" stroke="#173c3d" stroke-width="0.36" />
+</g>
+<polygon points="679.23,870.245 732.03,885.445 754.83,872.845 754.83,876.845 732.03,889.445 679.23,874.245" fill="#c5b995" stroke="#173c3d" stroke-width="1.5"/>
+<path d="M732.03 885.445L732.03 889.445" stroke="#173c3d" stroke-width="1.5" fill="none"/>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 912)">
+<rect x="4.55" y="24" width="8" height="6" rx="0.5" fill="#ffffff" stroke="#173c3d" stroke-width="0.36" />
+</g>
+<polygon points="310.9,935.85 330.7,941.55 345.9,933.15 345.9,955.55 330.7,963.95 310.9,958.25" fill="#c5b995" stroke="#173c3d" stroke-width="1.5"/>
+<path d="M330.7 941.55L330.7 963.95" stroke="#173c3d" stroke-width="1.5" fill="none"/>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 893.6)">
+<rect x="-17" y="-35.5" width="3" height="4" rx="0.5" fill="#ffffff" stroke="#173c3d" stroke-width="0.36" />
+</g>
+<polygon points="409.7,881.25 429.5,886.95 444.7,878.55 444.7,900.95 429.5,909.35 409.7,903.65" fill="#c5b995" stroke="#173c3d" stroke-width="1.5"/>
+<path d="M429.5 886.95L429.5 909.35" stroke="#173c3d" stroke-width="1.5" fill="none"/>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 893.6)">
+<rect x="-17" y="-9.5" width="3" height="4" rx="0.5" fill="#ffffff" stroke="#173c3d" stroke-width="0.36" />
+</g>
+<polygon points="515.5,994.75 535.3,1000.45 550.5,992.05 550.5,1014.45 535.3,1022.85 515.5,1017.15" fill="#c5b995" stroke="#173c3d" stroke-width="1.5"/>
+<path d="M535.3 1000.45L535.3 1022.85" stroke="#173c3d" stroke-width="1.5" fill="none"/>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 893.6)">
+<rect x="14" y="-35.5" width="3" height="4" rx="0.5" fill="#ffffff" stroke="#173c3d" stroke-width="0.36" />
+</g>
+<polygon points="614.3,940.15 634.1,945.85 649.3,937.45 649.3,959.85 634.1,968.25 614.3,962.55" fill="#c5b995" stroke="#173c3d" stroke-width="1.5"/>
+<path d="M634.1 945.85L634.1 968.25" stroke="#173c3d" stroke-width="1.5" fill="none"/>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 893.6)">
+<rect x="14" y="-9.5" width="3" height="4" rx="0.5" fill="#ffffff" stroke="#173c3d" stroke-width="0.36" />
+</g>
+<polygon points="268.7,916.15 321.5,931.35 378.5,899.85 378.5,904.25 321.5,935.75 268.7,920.55" fill="#c5b995" stroke="#173c3d" stroke-width="1.5"/>
+<path d="M321.5 931.35L321.5 935.75" stroke="#173c3d" stroke-width="1.5" fill="none"/>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 911.6)">
+<rect x="-28" y="-27.5" width="8" height="15" rx="0.5" fill="#ffffff" stroke="#173c3d" stroke-width="0.36" />
+</g>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 912)">
+<rect x="-17.3" y="34.7" width="10.6" height="10.6" rx="5.3" fill="#ffffff" stroke="#173c3d" stroke-width="0.36" />
+</g>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 907)">
+<rect x="-16" y="36" width="8" height="8" rx="4" fill="#8195a5" stroke="#173c3d" stroke-width="0.36" />
+</g>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 912)">
+<rect x="6.7" y="34.7" width="10.6" height="10.6" rx="5.3" fill="#ffffff" stroke="#173c3d" stroke-width="0.36" />
+</g>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 907)">
+<rect x="8" y="36" width="8" height="8" rx="4" fill="#8195a5" stroke="#173c3d" stroke-width="0.36" />
+</g>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 913)">
+<rect x="-20.3" y="-45.7" width="40.6" height="9.6" rx="1.3" fill="#ffffff" stroke="#173c3d" stroke-width="0.36" />
+</g>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 907)">
+<rect x="-19" y="-44.4" width="38" height="7" rx="0.5" fill="#8195a5" stroke="#173c3d" stroke-width="0.36" />
+</g>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 752)">
+<rect x="-31.6" y="6.03" width="57.15" height="27.94" rx="0.5" fill="#629c91" stroke="#173c3d" stroke-width="0.36" />
+</g>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 752)">
+<rect x="-17.5" y="-38.5" width="35" height="35" rx="0.5" fill="#629c91" stroke="#173c3d" stroke-width="0.36" />
+</g>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 752)">
+<rect x="-29" y="-29" width="10" height="18" rx="0.5" fill="#629c91" stroke="#173c3d" stroke-width="0.36" />
+</g>
+<polygon points="372.354,656.297 749.544,764.882 855.716,706.208 855.716,729.208 749.544,787.882 372.354,679.297" fill="#629c91" stroke="#173c3d" stroke-width="1.5"/>
+<path d="M749.544 764.882L749.544 787.882" stroke="#173c3d" stroke-width="1.5" fill="none"/>
+<polygon points="296.2,776.6 527.2,843.1 660.2,769.6 660.2,792.6 527.2,866.1 296.2,799.6" fill="#629c91" stroke="#173c3d" stroke-width="1.5"/>
+<path d="M527.2 843.1L527.2 866.1" stroke="#173c3d" stroke-width="1.5" fill="none"/>
+<polygon points="256.4,734.8 322.4,753.8 390.8,716 390.8,739 322.4,776.8 256.4,757.8" fill="#629c91" stroke="#173c3d" stroke-width="1.5"/>
+<path d="M322.4 753.8L322.4 776.8" stroke="#173c3d" stroke-width="1.5" fill="none"/>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 729)">
+<rect x="-31.6" y="6.03" width="57.15" height="27.94" rx="0.5" fill="#abdbcc" stroke="#173c3d" stroke-width="0.36" />
+</g>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 729)">
+<rect x="-17.5" y="-38.5" width="35" height="35" rx="0.5" fill="#abdbcc" stroke="#173c3d" stroke-width="0.36" />
+</g>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 729)">
+<rect x="-29" y="-29" width="10" height="18" rx="0.5" fill="#abdbcc" stroke="#173c3d" stroke-width="0.36" />
+</g>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 740)">
+<rect x="25.55" y="11" width="6" height="18" rx="0.5" fill="#375c57" stroke="#173c3d" stroke-width="0.36" />
+</g>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 726)">
+<rect x="-33.6" y="21.4" width="6" height="9.2" rx="1" fill="#c4d0d3" stroke="#173c3d" stroke-width="0.36" />
+</g>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 726)">
+<rect x="-33.6" y="9.4" width="6" height="9.2" rx="1" fill="#c4d0d3" stroke="#173c3d" stroke-width="0.36" />
+</g>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 534)">
+<rect x="-29" y="-41.57" width="58" height="85.64" rx="0.5" fill="#9bbec8" stroke="#173c3d" stroke-width="0.36" />
+</g>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 528)">
+<rect x="-29" y="-41.57" width="58" height="85.64" rx="0.5" fill="#c2dce1" stroke="#173c3d" stroke-width="0.36" />
+</g>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 526)">
+<rect x="-25.8" y="-35.52" width="51.6" height="77.04" rx="0.5" fill="#f3f7f5" stroke="#173c3d" stroke-width="0.36" />
+</g>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 529)">
+<rect x="-13" y="-61.57" width="26" height="20" rx="0.5" fill="#e99b43" stroke="#173c3d" stroke-width="0.36" />
+</g>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 346)">
+<path fill="#cbbfa5" stroke="#173c3d" stroke-width=".4" fill-rule="evenodd" d="M-30.200000000000003 -48.0H30.200000000000003q4 0 4 4V44.0q0 4 -4 4H-30.200000000000003q-4 0 -4 -4V-44.0q0 -4 4 -4Z M-26.400000000000002 -36.120000000000005h52.800000000000004v78.24000000000001h-52.800000000000004Z"/></g>
+<polygon points="158.2,346.66 599.08,473.58 957.8,275.34 957.8,310.34 599.08,508.58 158.2,381.66" fill="#d8cfbb" stroke="#173c3d" stroke-width="1.5"/>
+<path d="M599.08 473.58L599.08 508.58" stroke="#173c3d" stroke-width="1.5" fill="none"/>
+<g transform="matrix(6.6 1.9 3.8 -2.1 558 311)">
+<path fill="#f0e9d9" stroke="#173c3d" stroke-width=".4" fill-rule="evenodd" d="M-30.200000000000003 -48.0H30.200000000000003q4 0 4 4V44.0q0 4 -4 4H-30.200000000000003q-4 0 -4 -4V-44.0q0 -4 4 -4Z M-26.400000000000002 -36.120000000000005h52.800000000000004v78.24000000000001h-52.800000000000004Z"/></g>
+<circle cx="902" cy="313" r="5" fill="#007769" stroke="#007769" stroke-width="1.5"/>
+<path d="M902 313L1050 313" stroke="#007769" stroke-width="1.5" fill="none"/>
+<text x="1084" y="319" font-size="23" font-weight="700" fill="#007769" text-anchor="start" >01</text>
+<text x="1144" y="319" font-size="25" font-weight="650" fill="#173c3d" text-anchor="start" >前框</text>
+<text x="1084" y="362" font-size="20" font-weight="500" fill="#527574" text-anchor="start" >先核对开窗与屏幕方向，再贴边胶。</text>
+<circle cx="881" cy="520" r="5" fill="#007769" stroke="#007769" stroke-width="1.5"/>
+<path d="M881 520L1050 520" stroke="#007769" stroke-width="1.5" fill="none"/>
+<text x="1084" y="526" font-size="23" font-weight="700" fill="#007769" text-anchor="start" >02</text>
+<text x="1144" y="526" font-size="25" font-weight="650" fill="#173c3d" text-anchor="start" >屏幕和排线</text>
+<text x="1084" y="569" font-size="20" font-weight="500" fill="#527574" text-anchor="start" >排线向底边引出，试折后再定位板件。</text>
+<circle cx="855" cy="708" r="5" fill="#007769" stroke="#007769" stroke-width="1.5"/>
+<path d="M855 708L1050 708" stroke="#007769" stroke-width="1.5" fill="none"/>
+<text x="1084" y="714" font-size="23" font-weight="700" fill="#007769" text-anchor="start" >03</text>
+<text x="1144" y="714" font-size="25" font-weight="650" fill="#173c3d" text-anchor="start" >主控、转接板和开关</text>
+<text x="1084" y="757" font-size="20" font-weight="500" fill="#527574" text-anchor="start" >双 USB 朝左，U1 朝上，焊线避开天线。</text>
+<circle cx="890" cy="925" r="5" fill="#007769" stroke="#007769" stroke-width="1.5"/>
+<path d="M890 925L1050 925" stroke="#007769" stroke-width="1.5" fill="none"/>
+<text x="1084" y="931" font-size="23" font-weight="700" fill="#007769" text-anchor="start" >04</text>
+<text x="1144" y="931" font-size="25" font-weight="650" fill="#173c3d" text-anchor="start" >平背盖和磁件</text>
+<text x="1084" y="974" font-size="20" font-weight="500" fill="#527574" text-anchor="start" >内嵌圆片、磁条可选装。合盖前先试吸。</text>
+<text x="1084" y="1069" font-size="18" font-weight="600" fill="#ab5418" text-anchor="start" >图示拉开距离不作尺寸依据。</text>
+</svg>
