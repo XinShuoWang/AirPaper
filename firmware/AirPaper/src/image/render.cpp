@@ -1,7 +1,9 @@
 #include "render.h"
+#include "places.h"
 #include <algorithm>
 #include <cstring>
 #include <cstdlib>
+#include <iterator>
 #include <new>
 
 namespace airpaper {
@@ -26,7 +28,7 @@ constexpr uint8_t digits[][9] = {
     {62,65,65,65,62,65,65,65,62}, {62,65,65,65,63,1,1,2,60}
 };
 
-void stamp(uint8_t *frame, const char *date) {
+void dateOnly(uint8_t *frame, const char *date) {
     if (!date[0]) return;
     constexpr int width = 8 * 14 + 2 * 4 + 9 * 4;
     int x = (PanelWidth - width) / 2;
@@ -43,6 +45,68 @@ void stamp(uint8_t *frame, const char *date) {
                         pixel(frame, x + col, DateTop + row, 0);
             x += 18;
         }
+    }
+}
+
+// The date and city use the same handwritten glyphs. The pin is drawn directly
+// in panel red, leaving its center and the surrounding margin paper white.
+void letter(uint8_t *frame, char16_t c, int center, int top) {
+    const auto rows = places::glyph(c);
+    if (!rows) return;
+    for (int y = 0; y < places::Cell; ++y)
+        for (int x = 0; x < places::Cell; ++x)
+            if (rows[y] & (1u << (places::Cell - 1 - x)))
+                pixel(frame, center - places::Cell / 2 + x, top + y, 0);
+}
+
+constexpr int PinWidth = 22;
+void pin(uint8_t *frame, int left, int top) {
+    // Symmetric half-widths, one pair of spans per row.
+    constexpr uint8_t outer[] = {3,5,7,8,9,10,10,11,11,11,11,11,11,10,10,9,9,8,7,6,6,5,4,3,2,2,1};
+    constexpr uint8_t hole[] = {0,0,0,0,0,2,4,5,5,6,6,5,5,4,2};
+    for (int y = 0; y < int(std::size(outer)); ++y) {
+        const int from = y < int(std::size(hole)) ? hole[y] : 0;
+        for (int x = from; x < outer[y]; ++x) {
+            pixel(frame, left + PinWidth / 2 - 1 - x, top + y, 3);
+            pixel(frame, left + PinWidth / 2 + x, top + y, 3);
+        }
+    }
+}
+
+void stamp(uint8_t *frame, const Photo &p) {
+    const auto name = places::nearby(p.gps);
+    if (name.empty()) {
+        dateOnly(frame, p.date);
+        return;
+    }
+
+    constexpr int top = DateTop + (DateHeight - places::Cell) / 2;
+    constexpr int dateGap = 22, pinGap = 12;
+    constexpr int digit = 20, dot = 10, lineOffset = 20;
+    constexpr int dateWidth = 8 * digit + 2 * dot;
+    constexpr int maxText = CanvasWidth - PinWidth - pinGap;
+    static_assert(14 * places::Cell <= maxText, "longest city name must fit next to pin");
+    const int spacing = int(name.size()) * (places::Cell + 4) <= maxText ? 4 : 0;
+    const int cityWidth = int(name.size()) * (places::Cell + spacing) - spacing;
+    const int locationWidth = PinWidth + pinGap + cityWidth;
+    const int total = dateWidth + dateGap + locationWidth;
+    const bool wrap = p.date[0] && total > CanvasWidth;
+    int x = (PanelWidth - locationWidth) / 2;
+    if (p.date[0]) {
+        int dx = (PanelWidth - (wrap ? dateWidth : total)) / 2;
+        for (char c : std::string_view(p.date)) {
+            int advance = c == '.' ? dot : digit;
+            letter(frame, c, dx + advance / 2, top - (wrap ? lineOffset : 0));
+            dx += advance;
+        }
+        if (!wrap) x = dx + dateGap;
+    }
+    const int y = top + (wrap ? lineOffset : 0);
+    pin(frame, x, y);
+    x += PinWidth + pinGap;
+    for (char16_t c : name) {
+        letter(frame, c, x + places::Cell / 2, y);
+        x += places::Cell + spacing;
     }
 }
 
@@ -111,6 +175,6 @@ void render(const Photo &p, Frame &frame, Scratch &scratch) {
             }
         }
     }
-    stamp(frame, p.date);
+    stamp(frame, p);
 }
 } // namespace airpaper

@@ -1,4 +1,4 @@
-"""Compare pre-refactor images with both preview and the headless sketch."""
+"""Compare fixed reference frames with both preview and the headless sketch."""
 import re
 import subprocess
 import sys

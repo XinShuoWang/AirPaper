@@ -97,8 +97,8 @@ void tick() {
         memoryReport();
     }
     if (photo) {
-        Serial.printf("original=%dx%d orientation=%d\n", photo->originalWidth,
-                      photo->originalHeight, photo->orientation);
+        Serial.printf("original=%dx%d orientation=%d gps=%s\n", photo->originalWidth,
+                      photo->originalHeight, photo->orientation, photo->gps.valid ? "present" : "none");
         Serial.printf("JPEG bytes=%u receive_ms=%lu ring_peak=%u rect=(%d,%d) %dx%d date=%s\n",
             unsigned(receiver->bytes()), (unsigned long)receiver->elapsed(),
             unsigned(receiver->peak()), frameX(photo->x), frameY(photo->y),

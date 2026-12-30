@@ -38,7 +38,7 @@ text{font:500 18px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaH
 <text x="578" y="322" class="sub">传输与归档结果</text><text x="944" y="322" class="sub">边收边读</text>
 <rect x="778" y="356" width="298" height="106" rx="12" fill="#e3ecf6" stroke="#c1d1e2"/>
 <g transform="translate(804 384)" stroke="#386c94" fill="none" stroke-width="2"><path d="M0 0h24m-24 0v38h16m30-28V0H33" stroke-dasharray="3 2"/><path d="M6 6l18 16m-11 0h11V12"/><rect x="26" y="26" width="22" height="27" rx="2"/><path d="M26 48l8-9 7 6 7-4"/></g>
-<text x="872" y="401" class="label">JPEG 解码与缩图</text><text x="872" y="431" class="sub">方向、日期、432 × 576</text>
+<text x="872" y="401" class="label">JPEG 解码与缩图</text><text x="872" y="431" class="sub">方向、日期、GPS 和缩放</text>
 <rect x="411" y="356" width="298" height="106" rx="12" fill="#124f49"/>
 <text x="560" text-anchor="middle" y="400" class="label" style="fill:#fff">传输、归档、解码均成功？</text>
 <text x="560" text-anchor="middle" y="431" class="mono" style="fill:#c0e5da">Decoded → Ready</text>

@@ -57,6 +57,10 @@ int mutate(int n) {
             assert(s.used == bytes.size());
             assert(p.w > 0 && p.h > 0 && p.x >= 0 && p.y >= 0);
             assert(p.x + p.w <= CanvasWidth && p.y + p.h <= CanvasHeight);
+            if (p.gps.valid) {
+                assert(p.gps.latitude >= -90 && p.gps.latitude <= 90);
+                assert(p.gps.longitude >= -180 && p.gps.longitude <= 180);
+            }
         }
     }
     std::cout << n << " mutations, " << accepted << " decodable\n";
@@ -74,9 +78,13 @@ int main(int argc, char **argv) {
     std::vector<uint8_t> storage(airpaper::PhotoSize);
     airpaper::Photo p{};
     p.rgb = storage.data();
-    p.date[0] = 'X';  // Absent or invalid metadata must clear a previous date.
+    // Absent or invalid metadata must clear a previous photo's stamps.
+    p.date[0] = 'X';
+    p.gps = {1, 2, true};
     if (!airpaper::decode(input, &limit, p)) return 1;
     if (std::ferror(stdin) || !std::feof(stdin)) return 2;
-    std::printf("%d %d %d %d %s\n", p.x, p.y, p.w, p.h, p.date);
+    std::printf("%d %d %d %d %s ", p.x, p.y, p.w, p.h, p.date);
+    if (p.gps.valid) std::printf("%.8f,%.8f", p.gps.latitude, p.gps.longitude);
+    std::putchar('\n');
     return std::fwrite(p.rgb, 1, storage.size(), stdout) == storage.size() ? 0 : 3;
 }

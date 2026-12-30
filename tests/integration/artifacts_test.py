@@ -6,6 +6,7 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[2]
 for suffix in ("", "-debug"):
     directory = root / "build" / ("esp32s3" + suffix)
+    assert (directory / "locations-LICENSE.txt").read_bytes() == (root / "third_party/locations/LICENSE").read_bytes()
     image = directory / ("AirPaper-ESP32S3-N16R8" + suffix + ".bin")
     data = image.read_bytes()
     info = json.loads(image.with_suffix(".json").read_text())

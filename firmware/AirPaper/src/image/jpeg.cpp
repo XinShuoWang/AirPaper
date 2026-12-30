@@ -46,7 +46,7 @@ bool dateValid(const uint8_t *s) {
 }
 
 // Offsets are relative to the TIFF header, never to the JPEG or the APP1 header.
-// Only IFD0 and the ExifIFD it directly references matter. No thumbnail traversal.
+// Only follow the Exif and GPS directories referenced by IFD0, never thumbnails.
 struct Exif {
     const uint8_t *base;
     size_t size;
@@ -74,7 +74,32 @@ struct Exif {
         return nullptr;
     }
 
-    void extract(int &orientation, char *date) const {
+    bool coordinate(uint32_t ifd, bool latitude, double &value) const {
+        // GPSLatitudeRef/LongitudeRef are inline ASCII. The next tag points
+        // to three unsigned TIFF rationals for degrees, minutes and seconds.
+        int tag = latitude ? 1 : 3;
+        auto ref = entry(ifd, tag, 2, 2);
+        auto data = entry(ifd, tag + 1, 5, 3);
+        if (!ref || ref[1] || !data) return false;
+        bool negative = ref[0] == (latitude ? 'S' : 'W');
+        if (!negative && ref[0] != (latitude ? 'N' : 'E')) return false;
+        uint32_t offset = u32(data);
+        if (offset < 8 || offset > size || size - offset < 24) return false;
+        double dms[3];
+        for (int i = 0; i < 3; ++i) {
+            const uint8_t *r = base + offset + i * 8;
+            uint32_t denominator = u32(r + 4);
+            if (!denominator) return false;
+            dms[i] = double(u32(r)) / denominator;
+        }
+        if (dms[1] >= 60 || dms[2] >= 60) return false;
+        double degrees = dms[0] + dms[1] / 60 + dms[2] / 3600;
+        if (degrees > (latitude ? 90 : 180)) return false;
+        value = negative ? -degrees : degrees;
+        return true;
+    }
+
+    void extract(int &orientation, Photo &photo) const {
         if (size < 8 || base[0] != base[1] || (base[0] != 'I' && base[0] != 'M')
             || u16(base + 2) != 42) return;
         uint32_t ifd = u32(base + 4);
@@ -82,14 +107,19 @@ struct Exif {
             int value = u16(p);
             if (value >= 1 && value <= 8) orientation = value;
         }
+        if (auto gps = entry(ifd, 0x8825, 4, 1)) {
+            double lat, lon;
+            if (coordinate(u32(gps), true, lat) && coordinate(u32(gps), false, lon))
+                photo.gps = {lat, lon, true};
+        }
         auto exif = entry(ifd, 0x8769, 4, 1);
         auto value = entry(exif ? u32(exif) : ifd, 0x9003, 2, 20);
         if (!value) return;
         uint32_t offset = u32(value);
         if (offset > size || size - offset < 20 || !dateValid(base + offset)) return;
-        std::memcpy(date, base + offset, 10);
-        date[4] = date[7] = '.';
-        date[10] = '\0';
+        std::memcpy(photo.date, base + offset, 10);
+        photo.date[4] = photo.date[7] = '.';
+        photo.date[10] = '\0';
     }
 };
 
@@ -122,7 +152,7 @@ struct Decoder {
                 // APP1 carries a 16-bit segment length, so this cannot exceed 65527.
                 auto data = allocate(left);
                 if (!data || fill(data.get(), left) != left) return 0;
-                Exif{data.get(), left, data.get()[0] == 'I'}.extract(orientation, photo.date);
+                Exif{data.get(), left, data.get()[0] == 'I'}.extract(orientation, photo);
                 return size;
             }
         }
@@ -225,6 +255,7 @@ struct Decoder {
 bool decode(Read read, void *context, Photo &photo) {
     if (!read || !photo.rgb) return false;
     photo.date[0] = '\0';
+    photo.gps = {};
     auto pool = allocate(PoolSize);
     if (!pool) return false;
     Decoder decoder{read, context, photo};

@@ -36,6 +36,7 @@ jobs:
           path: |
             build/esp32s3/AirPaper-ESP32S3-N16R8.bin
             build/esp32s3/AirPaper-ESP32S3-N16R8.json
+            build/esp32s3/locations-LICENSE.txt
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
@@ -43,6 +44,7 @@ jobs:
           path: |
             build/esp32s3-debug/AirPaper-ESP32S3-N16R8-debug.bin
             build/esp32s3-debug/AirPaper-ESP32S3-N16R8-debug.json
+            build/esp32s3-debug/locations-LICENSE.txt
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()

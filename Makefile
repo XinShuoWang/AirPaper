@@ -5,12 +5,13 @@ CXXFLAGS ?= -O2
 CFLAGS ?= -O2
 CXXOPT := -std=c++17 -ffp-contract=off -I$(S) -Itests/support -Wall -Wextra -Werror -pthread $(CXXFLAGS)
 RECEIVE := $(S)/receive/archive.cpp $(S)/receive/receiver.cpp $(S)/receive/hooks.cpp
-CORE := $(RECEIVE) $(S)/image/jpeg.cpp $(S)/image/render.cpp $(S)/display/panel.cpp
+RENDER := $(S)/image/render.cpp $(S)/image/places.cpp
+CORE := $(RECEIVE) $(S)/image/jpeg.cpp $(RENDER) $(S)/display/panel.cpp
 BOARD := $(S)/app/application.cpp $(S)/board/spi_panel.cpp
 CORE_HDR := $(wildcard $(S)/core/*.h)
 TJPGD_HDR := $(S)/tjpgd/tjpgd.h $(S)/tjpgd/tjpgdcnf.h
 JPEG_HDR := $(CORE_HDR) $(S)/image/jpeg.h $(TJPGD_HDR)
-RENDER_HDR := $(CORE_HDR) $(S)/image/render.h
+RENDER_HDR := $(CORE_HDR) $(S)/image/render.h $(S)/image/places.h $(S)/image/places_data.h
 HDR := $(wildcard $(S)/*/*.h)
 DROP_TESTS := $(addprefix $(B)/,drop_test pipeline_test board_test board_debug_test)
 # Plain make defaults to test. Unrelated goals can run without the Python helper.
@@ -79,8 +80,8 @@ $(DROP_BUILD)/drop_test: tests/integration/drop_test.cpp tests/support/drop_host
 $(DROP_BUILD)/pipeline_test: tests/integration/pipeline_test.cpp $(CORE) $(HDR) tests/support/fake_panel.h $(B)/tjpgd.o tests/support/drop_host/miniz.h | $(DROP_BUILD) prepare
 	$(CXX) $(CXXOPT) $(DROPINC) $< $(CORE) $(B)/tjpgd.o -lz -o $@
 
-$(B)/preview: tools/preview.cpp $(JPEG) $(S)/image/render.cpp $(JPEG_HDR) $(RENDER_HDR) | $(B)
-	$(CXX) $(CXXOPT) $< $(JPEG) $(S)/image/render.cpp -o $@
+$(B)/preview: tools/preview.cpp $(JPEG) $(RENDER) $(JPEG_HDR) $(RENDER_HDR) | $(B)
+	$(CXX) $(CXXOPT) $< $(JPEG) $(RENDER) -o $@
 
 preview: $(B)/preview
 	$< "$(IMAGE)" "$(B)/preview.ppm"
@@ -94,8 +95,8 @@ firmware-debug:
 clean:
 	rm -rf build .work/patched
 
-$(B)/render_test: tests/unit/render_test.cpp $(S)/image/render.cpp $(RENDER_HDR) | $(B)
-	$(CXX) $(CXXOPT) $< $(S)/image/render.cpp -o $@
+$(B)/render_test: tests/unit/render_test.cpp $(RENDER) $(RENDER_HDR) | $(B)
+	$(CXX) $(CXXOPT) $< $(RENDER) -o $@
 
 $(DROP_BUILD)/board_debug_test: BOARD_FLAGS := -DAIRPAPER_NO_PANEL=1
 $(DROP_BUILD)/board_test $(DROP_BUILD)/board_debug_test: firmware/AirPaper/AirPaper.ino $(wildcard tests/board/*.cpp tests/board/*.h tests/board/*/*.h) $(CORE) $(BOARD) $(HDR) $(B)/tjpgd.o tests/support/drop_host/miniz.h | $(DROP_BUILD) prepare
@@ -108,5 +109,5 @@ reference: | $(B)
 	for src in image_style image_style_low_noise image_style_experimental; do \
 	    $(CC) -O2 -ffp-contract=off -c "$(STYLE)/$$src.c" -o "$(B)/$$src.o" || exit 1; \
 	done
-	$(CXX) $(CXXOPT) -I"$(STYLE)" tests/integration/natural_reference.cpp $(S)/image/render.cpp $(B)/image_style*.o -o $(B)/reference
+	$(CXX) $(CXXOPT) -I"$(STYLE)" tests/integration/natural_reference.cpp $(RENDER) $(B)/image_style*.o -o $(B)/reference
 	$(B)/reference

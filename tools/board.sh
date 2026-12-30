@@ -38,6 +38,7 @@ mkdir -p "$out"
     --output-dir "$out" firmware/AirPaper
 test -s "$out/AirPaper.ino.bin"
 python3 tools/merged.py "esp32s3$variant" --metadata "$cli" "$fqbn" "$revision"
+cp third_party/locations/LICENSE "$out/locations-LICENSE.txt"
 if [[ ${1:-} == flash ]]; then
     "$cli" upload --fqbn "$fqbn" --port "$2" --input-dir "$out" firmware/AirPaper
 fi

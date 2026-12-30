@@ -35,6 +35,7 @@ int main(int argc, char **argv) {
     }
     const bool failed = std::ferror(out);
     if (std::fclose(out) || failed) return 1;
-    std::printf("%dx%d at (%d,%d), date=%s\n", photo.w, photo.h,
-                frameX(photo.x), frameY(photo.y), photo.date[0] ? photo.date : "none");
+    std::printf("%dx%d at (%d,%d), date=%s gps=%s\n", photo.w, photo.h,
+                frameX(photo.x), frameY(photo.y), photo.date[0] ? photo.date : "none",
+                photo.gps.valid ? "present" : "none");
 }

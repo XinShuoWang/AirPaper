@@ -13,7 +13,7 @@ AirPaper 在上电后接收一张照片。接收和解码可以并行，屏幕�
 | 上电、就绪、串口诊断 | [app](../firmware/AirPaper/src/app/) | Arduino 的 setup 和 loop 各转发一次。启动失败时所有接收入口保持关闭 |
 | 时限、画面坐标、共享内存 | [core](../firmware/AirPaper/src/core/) | 改动后同时检查静态断言、测试中的独立期望与文档 |
 | 回调、归档、生产者与消费者同步 | [receive](../firmware/AirPaper/src/receive/) | 保持 C 回调契约，收发双方都退出后才能复用缓冲 |
-| EXIF、缩放、抖动、日期 | [image](../firmware/AirPaper/src/image/) | 预览工具和固件调用同一实现，解码器配置见 [TJpgDec](../firmware/AirPaper/src/tjpgd/README.md) |
+| EXIF、缩放、抖动、日期和地点 | [image](../firmware/AirPaper/src/image/) | 预览工具和固件调用同一实现，参见 [TJpgDec 配置](../firmware/AirPaper/src/tjpgd/README.md)和[地名表生成方式](../third_party/README.md#离线地名和字形) |
 | 控制器命令、BUSY 超时、列重排 | [display](../firmware/AirPaper/src/display/) | 只通过 PanelBus 执行 I/O，可用主机模拟屏逐字节验证 |
 | 引脚、供电、SPI、DMA | [board](../firmware/AirPaper/src/board/) | [板级配置](../firmware/AirPaper/src/board/pcb20261113.h) 需要与实板版本、接线表和三张接线图一致 |
 

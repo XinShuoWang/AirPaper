@@ -17,7 +17,7 @@ python3 tests/integration/build_test.py
 
 | 目录 | 检查什么 |
 | --- | --- |
-| [unit](../tests/unit/) | cpio 分段与截断、JPEG 方向和日期、大图、六色排版、SPI 每个字节、BUSY 和故障清理 |
+| [unit](../tests/unit/) | cpio 分段与截断、JPEG 方向、日期、GPS、离线地名匹配、大图、六色排版、SPI 每个字节、BUSY 和故障清理 |
 | [integration](../tests/integration/) | 从封包到刷屏的双线程流程，传输中断、跨 600 秒、失败重试与一次更新。固定样本分别走预览和无屏启动流程 |
 | [board](../tests/board/) | 编译真实 .ino 和 app，模拟分配、启动、GPIO、SPI、时钟和电源控制。正式与调试分别编译 |
 | [support](../tests/support/) | 总线记录器、主机解压适配和输入生成器 |
@@ -28,7 +28,7 @@ python3 tests/integration/build_test.py
 ## 预览自己的照片
 
 ```bash
-make preview IMAGE=tests/fixtures/portrait.jpg
+make preview IMAGE=tests/fixtures/location.jpg
 ```
 
 将输入换成基线 JPEG 路径即可。输出为 `build/host/preview.ppm`。同一图像在电脑预览和目标固件中共用解码器与渲染器。预览调色板只模拟颜色。要比较同一文件的整帧摘要，请看[无屏调试](firmware.md#无屏调试)。

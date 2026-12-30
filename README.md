@@ -1,6 +1,6 @@
 # AirPaper
 
-**一张能用 iPhone 隔空投送换照片的电子相纸。** 插上 USB，投送一张照片。设计目标是在刷新完成后拔掉线，让六色墨水屏继续展示照片和拍摄日期。机身没有电池或支架。
+**一张能用 iPhone 隔空投送换照片的电子相纸。** 插上 USB，投送一张照片。设计目标是在刷新完成后拔掉线，让六色墨水屏继续展示照片、拍摄日期和地点。机身没有电池或支架。
 
 ![AirPaper 在桌面平放的概念图](docs/assets/renders/hero.png)
 
@@ -19,13 +19,15 @@
 3. **等待。** 手机提示已发送时屏幕可能还在刷新。调试时查看串口 `panel=ASLEEP`，并确认驱动板完成下电。实际等待时长仍需测定。
 4. **拔线。** 换图需重新上电。传输中断或解码失败不会触发刷屏，在原窗口内可以重试。取图后即使显示出错也不会再接收第二张。
 
-照片只在内存中处理。画面按 EXIF 方向旋转并等比缩放，居中放入 432 × 576 的照片区。日期取自有效的原始拍摄时间，缺失时留白。查看[横竖版与日期样本](tests/fixtures/README.md)。
+照片只在内存中处理。画面按 EXIF 方向旋转并等比缩放，居中放入 432 × 576 的照片区。底部居中显示拍摄日期、红色定位图标和中文城市名。缺少日期或城市时，另一项单独居中，两项都没有则留白。
+
+设备根据照片里的 GPS 离线匹配附近城市，不显示经纬度。若不想展示城市，请在分享时移除定位信息。[查看排版预览和城市匹配范围](docs/image-processing.md#底部的日期和地点)。
 
 ## 快速上手
 
 | 你手边有什么 | 从这里开始 |
 | --- | --- |
-| 只有电脑 | 按[测试指南](docs/testing.md)准备工具，运行 `make preview IMAGE=tests/fixtures/portrait.jpg`，打开 `build/host/preview.ppm` |
+| 只有电脑 | 按[测试指南](docs/testing.md)准备工具，运行 `make preview IMAGE=tests/fixtures/location.jpg`，打开 `build/host/preview.ppm` |
 | ESP32-S3-N16R8 开发板 | [安装工具链](docs/firmware.md#从源码构建)，运行 `make firmware-debug`，按[无屏调试](docs/firmware.md#无屏调试)检查接收与整帧 CRC32 |
 | 开发板和墨水屏 | [核实转接板与电源](docs/hardware.md)，再用 `make firmware` 或[获取构建产物](docs/firmware.md#获取构建产物)，按[烧录说明](docs/firmware.md#写入现成固件)操作 |
 

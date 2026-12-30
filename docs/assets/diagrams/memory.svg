@@ -28,7 +28,7 @@
 <text x="61" y="368" font-size="18" font-weight="500" fill="#163936" text-anchor="start" class="label">六色渲染</text>
 <text x="255" y="368" font-size="18" font-weight="500" fill="#163936" text-anchor="start" class="label">复用为两行误差区</text>
 <text x="540" y="368" font-size="18" font-weight="500" fill="#163936" text-anchor="start" class="label">按行读取</text>
-<text x="828" y="368" font-size="18" font-weight="500" fill="#163936" text-anchor="start" class="label">写照片、边距和日期</text>
+<text x="828" y="368" font-size="18" font-weight="500" fill="#163936" text-anchor="start" class="label">写照片、边距、日期和城市</text>
 <rect x="44" y="393" width="1032" height="49" rx="6" fill="#fffefa" stroke="#cad6cf"/>
 <text x="61" y="425" font-size="18" font-weight="500" fill="#163936" text-anchor="start" class="label">输出</text>
 <text x="255" y="425" font-size="18" font-weight="500" fill="#163936" text-anchor="start" class="label">不再使用</text>
