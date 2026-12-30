@@ -12,9 +12,13 @@ TJPGD_HDR := $(S)/tjpgd/tjpgd.h $(S)/tjpgd/tjpgdcnf.h
 JPEG_HDR := $(CORE_HDR) $(S)/image/jpeg.h $(TJPGD_HDR)
 RENDER_HDR := $(CORE_HDR) $(S)/image/render.h
 HDR := $(wildcard $(S)/*/*.h)
+DROP_TESTS := $(addprefix $(B)/,drop_test pipeline_test board_test board_debug_test)
+# Plain make defaults to test. Unrelated goals can run without the Python helper.
+ifneq ($(filter test prepare $(DROP_TESTS),$(if $(MAKECMDGOALS),$(MAKECMDGOALS),test)),)
 DROP_KEY := $(shell $(PYTHON) tools/prepare.py --key)
 ifeq ($(DROP_KEY),)
 $(error Cannot identify ESP32Drop inputs)
+endif
 endif
 DROP_BUILD := $(B)/drop-$(DROP_KEY)
 DROP := .work/patched/$(DROP_KEY)/ESP32Drop/src/airdrop/core
@@ -47,7 +51,6 @@ $(DROP)/ad_airpaper.h:
 
 # Keep the public test paths stable, including when switching back to a cached
 # dependency version. macOS Make 3.81 cannot distinguish edits in one second.
-DROP_TESTS := $(addprefix $(B)/,drop_test pipeline_test board_test board_debug_test)
 .PHONY: $(DROP_TESTS)
 $(DROP_TESTS): $(B)/%: $(DROP_BUILD)/%
 	@test "$@" -ef "$<" || ln -sf "drop-$(DROP_KEY)/$*" "$@"

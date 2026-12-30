@@ -26,6 +26,10 @@ with tempfile.TemporaryDirectory() as tmp:
     for folder in ("firmware", "third_party", "patches", "tools", "tests"):
         shutil.copytree(root / folder, work / folder)
 
+    # Cleaning or previewing a single file needs no Python build helpers.
+    subprocess.run(["make", "-n", "PYTHON=false", "clean", "build/host/preview"],
+                   cwd=work, check=True, stdout=subprocess.DEVNULL)
+
     def times():
         return {name: (work / "build/host" / name).stat().st_mtime_ns
                 for name in (*consumers, "render_test")}
@@ -42,7 +46,9 @@ with tempfile.TemporaryDirectory() as tmp:
 
     header = work / "third_party/ESP32Drop/ESP32Drop/src/airdrop/core/ad_pack.h"
     patch = work / "patches/esp32drop-stream.patch"
-    for source in (header, patch, work / "tools/prepare.sh"):
+    inputs = (header, patch, work / "tools/prepare.sh")
+    originals = {path: path.read_bytes() for path in inputs}
+    for source in inputs:
         before = times()
         with source.open("a") as f:
             f.write("\n")
@@ -59,4 +65,9 @@ with tempfile.TemporaryDirectory() as tmp:
     patch.write_bytes(valid)
     build(work)
     assert times() == after, "failed preparation invalidated the last good build"
-    print("build: parallel builds, dependency edits, reuse and patch recovery passed")
+    # Both keys are valid. Public paths must now return to the first generation.
+    for path, data in originals.items():
+        path.write_bytes(data)
+    build(work)
+    assert times() == baseline, "returning to the first key left stale links or rebuilt it"
+    print("build: nested, parallel, input edits, recovery and cache switching passed")
