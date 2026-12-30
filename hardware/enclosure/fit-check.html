@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AirPaper R1 · 到货尺寸初筛</title>
+<style>
+:root{font:16px/1.55 system-ui,sans-serif;color:#163a39;background:#f3f5f1;--line:#d3dfdb;--accent:#006d5d;--risk:#a03912}
+*{box-sizing:border-box}
+body{max-width:1060px;margin:0 auto;padding:clamp(14px,4vw,42px)}
+header,footer,.group,section{margin-bottom:20px}
+header,.group{display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,34px)}h2{font-size:20px}
+p,footer{font-size:14px;color:#455f61}
+section{background:white;border:1px solid var(--line);border-radius:14px;padding:clamp(14px,3vw,28px)}
+small,output{font-weight:600;color:var(--accent);letter-spacing:.04em}
+button{font:inherit;color:white;background:var(--accent);padding:10px 18px;border:none;border-radius:7px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:16px;margin:18px 0}
+label{font-size:14px}input{display:block;width:100%;font:inherit;font-size:16px;font-variant-numeric:tabular-nums;color:inherit;background:#f8faf8;padding:9px 12px;margin-top:4px;border:1px solid #afbfbc;border-radius:6px}
+input:invalid{border-color:var(--risk)}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:6px 24px;margin-top:14px}
+.results div{border-top:1px solid var(--line);padding:10px 0;font-size:14px}
+strong{display:block;font:600 21px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.warn{color:var(--risk)}
+svg{width:100%;max-width:430px;display:block;margin:auto}
+.diagram{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:14px}
+@media(max-width:720px){.diagram{grid-template-columns:1fr}}
+@media print{body{padding:0;background:white}button{display:none}section{break-inside:avoid}input{padding:3px}}
+</style>
+<header>
+  <div><small>AIRPAPER　/　R1　·　mm</small><h1>到货尺寸初筛</h1></div>
+  <button type="button" onclick="window.print()">打印或存为 PDF</button>
+</header>
+<div class="group"><p>空格按灰字中的模型值估算。数值仅在本页计算，关页前请保存记录。</p><output id="summary" aria-live="polite">待测</output></div>
+<noscript>需启用 JavaScript 才能计算。请勿据空表送印。</noscript>
+<section>
+<h2>01　原装排线能否回折</h2>
+<div class="diagram">
+<svg viewBox="0 0 360 162" role="img" aria-label="屏幕朝上，排线从玻璃底边直出后绕至转接板下方。搭接量从板边量至排线物理末端。">
+  <rect x="22" y="22" width="210" height="20" rx="2" fill="#cfe0ea"/>
+  <rect x="22" y="60" width="148" height="32" rx="2" fill="#bddbd1"/>
+  <path d="M335 12V115" stroke="#d8ccb4" stroke-width="15"/>
+  <path d="M232 30H271A32 32 0 0 1 271 94H54" fill="none" stroke="#b85416" stroke-width="4"/>
+  <path d="M54 99V127M170 99V127M54 120H170M232 7V21M271 7V25M232 12H271" stroke="#527874" fill="none"/>
+  <g fill="#163a39" font-size="13" text-anchor="middle">
+    <text x="127" y="37">屏幕</text><text x="96" y="80">转接板</text><text x="252" y="26">S</text>
+    <text x="259" y="67">内半径</text><text x="112" y="143">C · 搭接量</text><text x="317" y="137">底壁</text>
+  </g>
+</svg>
+<p>右侧是机身底部。量 <b>C</b> 时从转接板靠近弯弧的板边量到排线物理末端，金手指长度不能代替 C。<b>S</b> 是玻璃底边到弧起点的直段。示意图不按比例。<br><br>保持 R1 定位和胶厚，两下沿错开 3.07，屏面至转接板元件面为 3.60。焊在另一面、排线横向错位或堆叠改变时请改 CAD。</p>
+</div>
+<div id="flex" class="grid"></div>
+<div class="results" id="bend" aria-live="polite"></div>
+<p>按两直段加半圆估算。S 至少留 2.00，距底壁至少留 0.30，搭接须落在 2 至 8.50 之间。前两项是 R1 设计目标。另查补强区、焊区和厂家要求的禁弯长度。若厂家给的是中心半径，请先减去半个排线厚度。</p>
+</section>
+<section>
+<h2>02　挡角、天线与上下净空</h2>
+<div id="boards" class="grid"></div>
+<div class="results" id="clearance" aria-live="polite"></div>
+<p>主控按板身在挡角内居中估算。挡角总内距按询价目标扣 0.15，显示直边余量，另按方板角与 R0.25 内圆角检查干涉。高度以主控 PCB 底面或转接板元件面为基准。用无外力状态下向后最大翘曲估算屏后净空，另计壳体误差。未计线束、局部凸起和背盖内的加工误差。转接板按下沿定位，尺寸变化时还需复核粘台。</p>
+</section>
+<section>
+<h2>03　双 USB-C 与线缆</h2>
+<div id="ports" class="grid"></div>
+<div class="results" id="usb" aria-live="polite"></div>
+<p>两口分别试插同一条线。按共窗 26 × 6.40、R1.60，主控居中、包胶进入窗口计算。包胶半径未知可填 0 做矩形估算。检查插座端面伸出量、金属插入深度、下沿细梁和线缆晃动。两口高度不一致时分两次填。</p>
+</section>
+<footer>只适用于此版 R1 的尺寸初筛。算出正间隙仍需核对打印偏差、玻璃与有效区、屏板插头和线束、胶、磁件与整套装配路径。先用等厚假件试合，勿让玻璃或排线承力。</footer>
+<script>
+"use strict";
+const fields = {
+  flex: [
+    ["L","玻璃边至排线末端 L",20], ["C","板边至排线末端 C",7.966], ["t","排线厚度",0.12],
+    ["root","屏面至排线中心深度",0.50], ["limit","厂家最小静态内半径",null], ["lead","厂家要求的出根直段",null,true]
+  ],
+  boards: [
+    ["w","主控板长，不含天线",57.15], ["h","主控板宽",27.94], ["a","天线外伸",6,true],
+    ["top","主控底面到最高点",6], ["solder","主控底面以下焊点高度",0,true],
+    ["dw","转接板宽",35], ["dh","转接板长",35], ["bottom","转接板向后凸出含线座",4.5],
+    ["pcb","转接板向屏厚度含焊点",1.6], ["glass","屏总厚，含保留膜层",1],
+    ["bow","相对贴胶边向后翘曲",0,true], ["loss","壳翘曲等额外净空损失",0,true]
+  ],
+  ports: [
+    ["j1","PCB 上边到上口中心",7.97], ["j2","PCB 上边到下口中心",19.97],
+    ["z","插座中心离 PCB 底面",3.2], ["pw","包胶宽",13], ["ph","包胶厚",5.4], ["r","包胶圆角半径",1.3,true]
+  ]
+};
+const el = id => document.getElementById(id);
+for (const [id, group] of Object.entries(fields)) for (const [key,label,model,allowZero] of group) {
+  const field=document.createElement("label");
+  field.textContent=label;
+  const input=document.createElement("input");
+  Object.assign(input,{id:key,type:"number",min:allowZero?"0":"0.00001",step:"any",placeholder:model??"待厂家确认"});
+  field.append(input);
+  el(id).append(field);
+}
+function margins(v) {
+  const R=(3.6-v.root+v.t/2)/2, inner=R-v.t/2;
+  const S=(v.L-Math.PI*R-3.07-v.C)/2, gap=4.83-S-R-v.t/2;
+  // Inset each edge for the quoted total undersize. Check a square PCB
+  // against the inside fillet as well as the two straight stop faces.
+  const stops=(w,h)=>{
+    const x=(w-0.15)/2, y=(h-0.15)/2;
+    return [Math.min(x,y),Math.hypot(Math.max(0,0.25-x),Math.max(0,0.25-y))>=0.25-1e-8];
+  };
+  const [side,mcuHit]=stops(57.65-v.w,28.44-v.h);
+  const [driver,driverHit]=stops(35.50-v.dw,35.50-v.dh);
+  const antenna=32.60-(-2.675+v.w/2+v.a);
+  const top=10.6-v.glass-v.bow-v.loss-Math.max(2.4+v.top,7+v.pcb);
+  const bottom=Math.min(1-v.solder,5.6-v.bottom);
+  function plug(j) {
+    // Farthest point of the rounded plug's core rectangle, including its corner disc.
+    const x=Math.abs(j-v.h/2)+v.pw/2-v.r-(13-1.6);
+    const y=Math.abs(v.z-3.2)+v.ph/2-v.r-(3.2-1.6);
+    return 1.6-v.r-Math.hypot(Math.max(x,0),Math.max(y,0))-Math.min(0,Math.max(x,y));
+  }
+  const invalidPlug=v.r>Math.min(v.pw,v.ph)/2 || v.j1>=v.j2 || v.j2>v.h;
+  return {
+    bend:[
+      ["内半径",inner,inner<=0 || v.root>v.glass || (v.limit!==null && inner<v.limit)],
+      ["出根直段 S",S,S<Math.max(2,v.lead??0) || v.C<=2 || v.C>=8.5],
+      ["距底壁",gap,gap<0.30]
+    ],
+    clearance:[
+      ["主控最小单边余量",side,mcuHit],["转接板最小单边余量",driver,driverHit],
+      ["天线距侧壁",antenna,antenna<0.30],["两板距玻璃最小值",top,top<1e-8],["两板距背盖最小值",bottom,bottom<1e-8]
+    ],
+    usb:[["上口包胶余量",plug(v.j1),invalidPlug || plug(v.j1)<1e-8],["下口包胶余量",plug(v.j2),invalidPlug || plug(v.j2)<1e-8]]
+  };
+}
+function update() {
+  const v={};
+  let empty=0,invalid=false;
+  for (const [key,,model] of Object.values(fields).flat()) {
+    const input=el(key);
+    invalid ||= !input.validity.valid;
+    if (!input.value) empty++;
+    v[key]=input.value?input.valueAsNumber:model;
+  }
+  let flags=0;
+  for (const [key,rows] of Object.entries(margins(v))) {
+    el(key).replaceChildren();
+    if (invalid) continue;
+    for (const [label,value,warning] of rows) {
+      const item=document.createElement("div"),n=document.createElement("strong");
+      item.textContent=label;
+      n.textContent=value.toFixed(3)+(warning?" · 复核":"");
+      if (warning) {flags++;item.className="warn"}
+      item.append(n);
+      el(key).append(item);
+    }
+  }
+  const summary=el("summary");
+  summary.className=(invalid||flags||empty)?"warn":"";
+  summary.textContent=invalid?"有无效数值，请检查输入":(empty?"含假设 · "+empty+" 项待填":"已填完 · 仍需试装")+" · "+flags+" 项复核";
+}
+document.addEventListener("input",update);
+update();
+</script>
+</html>

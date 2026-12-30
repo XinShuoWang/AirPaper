@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from itertools import combinations
 from math import pi
 from pathlib import Path
+from typing import Optional
 
 import cadquery as cq
 import trimesh
@@ -64,7 +65,11 @@ class Card:
     fpc_length: float = 20
     fpc_width: float = 26
     fpc_t: float = 0.12
-    fpc_lead: float = 2.00
+    # Once measured, the soldered end fixes the straight length, not vice versa.
+    fpc_overlap: Optional[float] = None  # PCB lower edge to physical tip
+    fpc_root_depth: Optional[float] = None  # screen face to flex centre
+    fpc_min_inner: Optional[float] = None  # supplier's static inner bend limit
+    fpc_min_lead: float = 2.00  # design assumption pending supplier data
     disc_d: float = 8
     disc_top_x: float = 12
     disc_bottom_x: float = 25.5
@@ -98,7 +103,8 @@ class Card:
 
     @property
     def fpc_start(self):
-        return self.aa_z - self.glass_t / 2
+        depth = self.glass_t / 2 if self.fpc_root_depth is None else self.fpc_root_depth
+        return self.aa_z - depth
 
     @property
     def fpc_end(self):
@@ -107,6 +113,13 @@ class Card:
     @property
     def bend(self):
         return (self.fpc_start - self.fpc_end) / 2
+
+    @property
+    def fpc_lead(self):
+        if self.fpc_overlap is None:
+            return self.fpc_min_lead
+        return (self.fpc_length - pi*self.bend - self.drv_bottom +
+                self.glass_bottom - self.fpc_overlap) / 2
 
     @property
     def fpc_tip(self):
@@ -254,6 +267,11 @@ def ribbon(p):
     y = y0 - p.fpc_lead
     z = (p.fpc_start + p.fpc_end) / 2
     ro, ri = p.bend + p.fpc_t/2, p.bend - p.fpc_t/2
+    require(ri > 0 and p.fpc_t > 0, "Invalid FPC thickness or bend")
+    require(p.fpc_min_inner is None or ri >= p.fpc_min_inner,
+            "FPC inner radius is below the specified limit")
+    require(0 < p.fpc_min_lead <= p.fpc_lead, "FPC bends too near the glass")
+    require(p.aa_z-p.glass_t <= p.fpc_start <= p.aa_z, "Check FPC exit plane")
     return (cq.Workplane("YZ", origin=(-p.fpc_width/2, 0, 0))
             .moveTo(y0, z+ro).lineTo(y, z+ro)
             .threePointArc((y-ro, z), (y, z-ro))
@@ -319,24 +337,41 @@ def check_fit(p, shapes):
         require(lid.intersect(path.val()).Volume() < 1e-5, name+" insertion")
     print(f"Both boards: paired stops at ±{p.stop_play:g} mm in X/Y, disc paths clear")
 
-    # The closed USB window cannot pass straight down through the sockets.
-    # Sample the frame + glass approaching from the left, then rotating down.
-    # The flex changes shape during closure and must be checked with a sample.
-    hinge = (-p.width/2, 0, p.lid+p.seam)
-    axis = (hinge[0], 1, hinge[2])
-    moving = ("front", "REF_glass")
-    fixed = cq.Compound.makeCompound([obj.val() for name, obj in shapes.items()
-                                     if name not in (*moving, "REF_FPC_route")])
-    # Keep clear of the seam adhesive until the frame is level.
-    poses = ([(3.25, -1.2, z) for z in (7, 5, 3, 1)] +
-             [(3.25, x, 0.3) for x in (-1.2, -0.8, -0.4, 0)] +
-             [(a, 0, 0.3) for a in (3, 2, 1, 0)] + [(0, 0, 0)])
+    # Front face down. Keep the glass, folded flex and driver together at
+    # their final positions. Moving the glass alone could pull on the flex.
+    stack = [shapes[name].val() for name in
+             ("front", "REF_glass", "REF_FPC_route", "REF_driver")]
+    offsets = [-i/4 for i in range(40, -1, -1)]
+    module = cq.Compound.makeCompound(stack[1:])
+    for z in offsets:
+        require(module.translate((0, 0, z)).intersect(stack[0]).Volume() < 1e-5,
+                f"Folded display insertion clash: Z offset {z:g} mm")
+    fixed = cq.Compound.makeCompound(stack)
+    mcu = shapes["REF_ESP32_S3"].val()
+    # Tilt the antenna away from the glass, enter from the open back, slide
+    # the USB sockets into the side window and level about their common axis.
+    face = p.mcu_left-p.jack_overhang
+    pivot, axis = (face, 0, p.port_z), (face, 1, p.port_z)
+    poses = ([(15, 1.5, -i/4) for i in range(45, -1, -1)] +
+             [(15, i/10, 0) for i in range(14, -1, -1)] +
+             [(i/2, 0, 0) for i in range(29, -1, -1)])
     for angle, x, z in poses:
-        for name in moving:
-            part = shapes[name].rotate(hinge, axis, -angle).translate((x, 0, z))
-            require(part.val().intersect(fixed).Volume() < 1e-5,
-                    f"Closure clash: {name}, {angle:g}°, offset ({x:g}, {z:g}) mm")
-    print(f"Frame + glass: {len(poses)} closure poses clear of rigid parts")
+        part = mcu.rotate(pivot, axis, angle).translate((x, 0, z))
+        require(part.intersect(fixed).Volume() < 1e-5,
+                f"MCU insertion clash: {angle:g}°, offset ({x:g}, {z:g}) mm")
+
+    # Hold both boards in registration while lowering the back with its
+    # magnets. The wiring, temporary supports and adhesive need a dry fit.
+    fixed = cq.Compound.makeCompound([*stack, mcu])
+    rear = cq.Compound.makeCompound([lid, *(shapes["REF_"+name].val()
+                                           for name, _, _ in magnets(p))])
+    for z in offsets:
+        part = rear.translate((0, 0, z))
+        require(part.intersect(fixed).Volume() < 1e-5,
+                f"Back closure clash: Z offset {z:g} mm")
+    print(f"Display insertion: {len(offsets)} poses, MCU insertion: {len(poses)} poses, "
+          f"back closure: {len(offsets)} poses, "
+          "clear with folded flex in place")
 
 
 def check_clearance(p, shapes):
@@ -366,6 +401,10 @@ def check_clearance(p, shapes):
 
 
 def export(p):
+    if None in (p.fpc_overlap, p.fpc_root_depth, p.fpc_min_inner):
+        print("FIT STUDY ONLY: FPC attachment or bend limit unverified")
+    print(f"FPC straight {p.fpc_lead:.3f}, inner R{p.bend-p.fpc_t/2:.3f}, "
+          f"bottom gap {p.glass_bottom-p.fpc_lead-p.bend-p.fpc_t/2+p.height/2-p.wall:.3f} mm")
     parts = {"front": front(p), "back": back(p)}
     refs = {"REF_"+name: solid for name, solid in envelopes(p)}
     shapes = {**parts, **refs}
