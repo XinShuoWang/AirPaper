@@ -12,14 +12,33 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install 'Pillow>=10.2'
-      - run: make -j2 test && make -j2 sanitize
-      - run: python3 tests/integration/build_test.py
+      - name: Check host, sanitizer and build behavior
+        shell: bash
+        run: |
+          make -j2 test | tee host.log
+          make -j2 sanitize | tee sanitizer.log
+          python3 tests/integration/build_test.py | tee incremental.log
       - uses: arduino/setup-arduino-cli@v2
       - run: bash tools/board.sh setup
       - run: make firmware
       - run: make firmware-debug
+      - run: python3 tests/integration/artifacts_test.py
       - uses: actions/upload-artifact@v4
         with:
           name: AirPaper-ESP32-S3-N16R8
-          path: build/esp32s3/AirPaper-ESP32S3-N16R8.bin
+          path: |
+            build/esp32s3/AirPaper-ESP32S3-N16R8.bin
+            build/esp32s3/AirPaper-ESP32S3-N16R8.json
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AirPaper-ESP32-S3-N16R8-debug
+          path: |
+            build/esp32s3-debug/AirPaper-ESP32S3-N16R8-debug.bin
+            build/esp32s3-debug/AirPaper-ESP32S3-N16R8-debug.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: AirPaper-test-logs
+          path: '*.log'

@@ -89,3 +89,13 @@ panel=ERROR stage=write_frame cleanup=ERROR elapsed_ms=480
 | `cleanup` | 前序命令成功，释放设备、总线或控制电源时出现错误 |
 
 `panel=ASLEEP` 代表软件执行完成。它无法独立证明屏幕显示正确或硬件已经断电。
+
+## 获取构建产物
+
+在 [GitHub Actions](https://github.com/XinShuoWang/AirPaper/actions/workflows/firmware.yml) 选择包含本次更改的成功运行。正式版归档为 `AirPaper-ESP32-S3-N16R8`，调试版单独带 `-debug` 后缀。运行日志另存为 `AirPaper-test-logs`。本地尚未推送的提交不会出现在远端。
+
+每个合并镜像旁的同名 JSON 记录了文件大小、SHA-256、写入地址、构建参数、工具链、源码提交及补丁输入摘要。构建来源没有 Git 记录时，提交号和修改状态为 null。若 dirty 为 true，仅靠提交号无法复原这次构建。把两个版本从同一份源码构建完成后，可运行以下命令核对。
+
+```bash
+python3 tests/integration/artifacts_test.py
+```
